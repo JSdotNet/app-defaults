@@ -1,11 +1,11 @@
 {
     "version": "1.0",
-    "generated": "2026-11-26T12:00:00Z",
+    "generated": "2026-12-01T12:00:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
             "title": "ADR 0001: Platform and Build",
-            "description": "Follows the newest GA .NET release (today .NET 11 and C# 15) pinned in global.json, with Central Package Management, lock files, a 72-hour NuGet minimum publish age, warnings as errors, a single .editorconfig, locked CI restore and C# file-based scripts.",
+            "description": "Follows the newest GA .NET release (today .NET 11 and C# 15) pinned in global.json, with Central Package Management, lock files, a 72-hour NuGet minimum publish age, warnings as errors, a single .editorconfig, locked CI restore, regenerated lock files on Dependabot NuGet updates and C# file-based scripts.",
             "category": "adrs",
             "relativePath": "arc42/adr/0001-platform-and-build.md",
             "tags": [
@@ -20,6 +20,7 @@
                 "editorconfig",
                 "scripts",
                 "file-based-apps",
+                "lock-files",
                 "adr"
             ]
         },
@@ -482,7 +483,7 @@
         {
             "id": "07-deployment-view",
             "title": "07 Deployment View",
-            "description": "Makes Aspire the infrastructure code deployed with aspire deploy to Azure Container Apps, with per-environment secrets, a GitHub Actions pipeline, weekly grouped Dependabot updates with an Aspire group, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
+            "description": "Makes Aspire the infrastructure code deployed with aspire deploy to Azure Container Apps, with per-environment secrets, a GitHub Actions pipeline, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
             "category": "designs",
             "relativePath": "arc42/07-deployment-view.md",
             "tags": [
@@ -496,6 +497,7 @@
                 "ci-cd",
                 "github-actions",
                 "dependabot",
+                "lock-files",
                 "auto-merge",
                 "rollback"
             ]
