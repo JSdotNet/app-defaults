@@ -1,8 +1,8 @@
 ---
 title: "07 Deployment View"
-date: 2026-11-19
+date: 2026-12-01
 status: Accepted
-tags: [arc42, deployment, aspire, aspire-deploy, azure-container-apps, bicep, secrets, ci-cd, github-actions, dependabot, auto-merge, rollback]
+tags: [arc42, deployment, aspire, aspire-deploy, azure-container-apps, bicep, secrets, ci-cd, github-actions, dependabot, lock-files, auto-merge, rollback]
 ---
 # 07 Deployment View
 
@@ -113,6 +113,64 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+```
+
+### Lock files on NuGet updates
+
+Dependabot's NuGet updater rewrites `Directory.Packages.props` and the lock files of the
+projects that reference the bumped package directly, but not the `CentralTransitive` pins that
+transitive pinning ([ADR 0001](adr/0001-platform-and-build.md)) writes into every other
+`packages.lock.json`. Locked restore then fails with NU1004 and the pull request arrives red.
+The `dependabot-lockfiles.yml` workflow below fixes every Dependabot NuGet pull request:
+
+- it regenerates every committed lock file with `dotnet restore --force-evaluate`, on the
+  runner OS the pull-request restore uses, and commits the ones that changed;
+- it pushes with `LOCKFILE_TOKEN`, a **Dependabot secret** holding a fine-grained or GitHub App
+  token with Contents read/write on the repository. A push with `GITHUB_TOKEN` starts no
+  workflow, and a dispatched CodeQL run does not produce the required `CodeQL` check, so the
+  pull request would stay blocked;
+- it fails when the secret is missing, and skips the run its own push starts, whose actor is
+  the token's owner rather than `dependabot[bot]`.
+
+Dependabot stops rebasing a branch someone else pushed to; comment `@dependabot recreate` for
+a fresh one, which the workflow fixes again.
+
+```yaml
+name: Dependabot lock files
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: dependabot-lockfiles-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  lockfiles:
+    if: ${{ github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/nuget/') }}
+    runs-on: ubuntu-latest # the OS the pull-request restore runs on
+    steps:
+      - name: Require the push token
+        env: { LOCKFILE_TOKEN: "${{ secrets.LOCKFILE_TOKEN }}" }
+        run: |
+          [ -n "$LOCKFILE_TOKEN" ] || { echo "::error::LOCKFILE_TOKEN Dependabot secret is not set"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.LOCKFILE_TOKEN }}
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - run: dotnet restore --force-evaluate
+      - name: Push the lock files
+        env: { BRANCH: "${{ github.head_ref }}" }
+        run: |
+          git add -- '*packages.lock.json'
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build(deps): regenerate the lock files for the bump'
+          git push origin "HEAD:$BRANCH"
 ```
 
 ## Auto-merge

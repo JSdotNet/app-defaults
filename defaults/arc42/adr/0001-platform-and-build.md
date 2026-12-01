@@ -1,8 +1,8 @@
 ---
 title: "ADR 0001: Platform and Build"
-date: 2026-11-25
+date: 2026-12-01
 status: Accepted
-tags: [dotnet, csharp, global-json, central-package-management, nuget, publish-age, build, analyzers, editorconfig, scripts, file-based-apps, adr]
+tags: [dotnet, csharp, global-json, central-package-management, nuget, publish-age, build, analyzers, editorconfig, scripts, file-based-apps, lock-files, adr]
 ---
 # ADR 0001: Platform and Build
 
@@ -60,6 +60,9 @@ A package the team publishes itself goes in `<minPublishAgeExceptions>` as
 - Aspire's analyzers are part of the build like any other; an obsolete Aspire API fails it
   (ADR 0002).
 - CI restores with `--locked-mode`, so a lock file that does not match fails the build.
+- A Dependabot NuGet pull request regenerates every lock file before its checks run, because
+  Dependabot rewrites only the direct consumers' and leaves the transitive pins stale (NU1004):
+  [07 Lock files on NuGet updates](../07-deployment-view.md#lock-files-on-nuget-updates).
 
 **Scripts.** Repository automation is C# file-based apps: one `verb-noun.cs` per script in
 `scripts/`, run with `dotnet run scripts/<name>.cs`, packages declared with `#:package`
@@ -84,6 +87,8 @@ A package the team publishes itself goes in `<minPublishAgeExceptions>` as
   with `--vulnerable`, until it ages; pinning the fixed version by hand bypasses it.
 - The publish age protects the choice of a version, not every restore; it is no substitute
   for reviewing a pin change.
+- Transitive pinning puts every package's pin in every lock file, so a Dependabot NuGet
+  update needs a workflow and a `LOCKFILE_TOKEN` secret to regenerate them all.
 
 ## References
 
