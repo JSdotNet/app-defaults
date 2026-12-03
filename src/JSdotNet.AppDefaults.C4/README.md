@@ -12,6 +12,7 @@ dnx JSdotNet.AppDefaults.C4 --yes -- <level> [options]
 | Level | Reads | Writes |
 |---|---|---|
 | `containers` | An isolated AppHost instance (`--apphost`), or saved `aspire describe --format mermaid` output (`--describe`), mapped through `.devbook/arc42/c4/aspire-map.json` | `containers.dsl` |
+| `components` | Every `.csproj` (no build): `<Description>`, `<C4Tags>`, `ProjectReference`; and the building blocks' `c4` and `code` | `components.dsl` |
 
 Every level takes `--root <repository>` (default: the current folder) and `--check`, which
 writes nothing and exits `1` when a committed file differs. Each report line goes to standard

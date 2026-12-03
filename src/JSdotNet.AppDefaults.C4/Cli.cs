@@ -1,4 +1,5 @@
 using System.Text.Json;
+using JSdotNet.AppDefaults.C4.Components;
 using JSdotNet.AppDefaults.C4.Containers;
 
 namespace JSdotNet.AppDefaults.C4;
@@ -14,7 +15,6 @@ internal static class Cli
         usage: jsdotnet-c4 <level> [options]
           containers [--root <repo>] (--apphost <project> | --describe <file>|-) [--map <file>] [--output <file>] [--aspire <cli>] [--check]
           components [--root <repo>] [--blocks <folder>] [--output <file>] [--check]
-          code --solution <path> [--root <repo>] [--markers <root>,<entity>,<value>,<event>] [--check]
         """;
 
     public static Task<int> RunAsync(string[] args, TextWriter output, TextWriter error) =>
@@ -28,6 +28,7 @@ internal static class Cli
             return args.Count == 0 ? Fail("a level is required", error) : args[0] switch
             {
                 "containers" => await ContainersAsync(args.Skip(1).ToList(), output, error, runner, input, currentDirectory, cancellationToken).ConfigureAwait(false),
+                "components" => Components(args.Skip(1).ToList(), output, error, currentDirectory),
                 "-h" or "--help" or "help" => Help(output),
                 _ => Fail($"unknown level: {args[0]}", error),
             };
@@ -84,6 +85,16 @@ internal static class Cli
         var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/containers.dsl", root);
         var (text, reports) = ContainersLevel.Generate(describe, map);
         return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "containers", output, error);
+    }
+
+    private static int Components(List<string> args, TextWriter output, TextWriter error, string currentDirectory)
+    {
+        var a = Arguments.Parse(args, ["--root", "--blocks", "--output"], ["--check"]);
+        var root = a.Root(currentDirectory);
+        var blocks = Path.GetFullPath(a.Value("--blocks") ?? ComponentsLevel.BlocksFolder, root);
+        var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/components.dsl", root);
+        var (text, reports) = ComponentsLevel.Generate(ComponentsLevel.ReadProjects(root), ComponentsLevel.ReadBlocks(root, blocks));
+        return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "components", output, error);
     }
 
     private static int Help(TextWriter output)
