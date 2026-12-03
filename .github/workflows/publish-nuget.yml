@@ -48,6 +48,8 @@ jobs:
             defaults:
               - 'src/JSdotNet.MCP.Shared/**'
               - 'src/JSdotNet.AppDefaults.Mcp/**'
+              # The served skills are embedded in the server package.
+              - 'plugins/app-defaults/skills/c4-*/**'
             hosting:
               - 'aspire/integrations/**'
             retired:

@@ -32,7 +32,8 @@ No install needed on .NET 11:
 |---|---|
 | Tools | `list_guides`, `list_guides_by_type` (`adrs`, `designs`, `structures`, `ai`, `config`, `tech`, `design`), `search_guides`, `search_guides_by_tag`, `get_guide`, `get_usage_logs` |
 | Resources | every document at `defaults://<relative path without .md>`, e.g. `defaults://arc42/adr/0001-platform-and-build` |
-| Prompts | `new-app`, `review-against-defaults`, `propose-adr` |
+| Prompts | `new-app`, `review-against-defaults`, `propose-adr`; and one per served skill: `c4-containers`, `c4-components`, `c4-code` |
+| Skill resources | each file of a served skill at `skill://<name>/<file>`, e.g. `skill://c4-code/SKILL.md` |
 
 List results carry `ttlMs` (five minutes). `ServerInfo.Version` is the package version.
 

@@ -17,6 +17,13 @@ The catalog the `jsdotnet-app-defaults` skill works over. `defaults/index.json` 
 Every document is also a resource at `defaults://<path without .md>`, for example
 `defaults://arc42/adr/0003-solution-structure`.
 
+## Prompts
+
+| Prompt | Workflow |
+|---|---|
+| `new-app`, `review-against-defaults`, `propose-adr` | The server's own workflows |
+| `c4-containers`, `c4-components`, `c4-code` | The C4 skills, served whole; each file is also a resource at `skill://<name>/<file>` |
+
 ## Categories
 
 | Category | Holds |

@@ -13,4 +13,9 @@
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Embedded the way the server embeds the plugin skills, for SkillCatalog.Load. -->
+    <EmbeddedResource Include="SkillFixtures\**\*.md" LogicalName="skills/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

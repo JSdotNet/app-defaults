@@ -1,6 +1,7 @@
 using System.Reflection;
 using JSdotNet.MCP.Shared.Abstractions;
 using JSdotNet.MCP.Shared.Resources;
+using JSdotNet.MCP.Shared.Skills;
 using JSdotNet.MCP.Shared.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
@@ -9,7 +10,8 @@ namespace JSdotNet.MCP.Shared.Hosting;
 
 /// <summary>
 /// Wires the defaults server's primitives onto an MCP server builder: the tools, the prompts,
-/// every document as a <c>defaults://</c> resource, and a <c>ttlMs</c> on every list result.
+/// every document as a <c>defaults://</c> resource, each embedded skill as a prompt and
+/// <c>skill://</c> resources (ADR 0011), and a <c>ttlMs</c> on every list result.
 /// </summary>
 public static class DefaultsServer
 {
@@ -29,6 +31,7 @@ public static class DefaultsServer
         return builder
             .WithToolsFromAssembly(assembly)
             .WithPromptsFromAssembly(assembly)
+            .WithPrompts(SkillCatalog.Prompts())
             .WithListResourcesHandler((request, ct) =>
                 DefaultsResources.ListAsync(Catalog(request.Services), ListTimeToLive, ct))
             .WithReadResourceHandler((request, ct) =>
