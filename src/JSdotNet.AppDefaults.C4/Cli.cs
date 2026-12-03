@@ -1,4 +1,5 @@
 using System.Text.Json;
+using JSdotNet.AppDefaults.C4.Code;
 using JSdotNet.AppDefaults.C4.Components;
 using JSdotNet.AppDefaults.C4.Containers;
 
@@ -15,6 +16,7 @@ internal static class Cli
         usage: jsdotnet-c4 <level> [options]
           containers [--root <repo>] (--apphost <project> | --describe <file>|-) [--map <file>] [--output <file>] [--aspire <cli>] [--check]
           components [--root <repo>] [--blocks <folder>] [--output <file>] [--check]
+          code --solution <path> [--root <repo>] [--markers <root>,<entity>,<value>,<event>] [--check]
         """;
 
     public static Task<int> RunAsync(string[] args, TextWriter output, TextWriter error) =>
@@ -29,6 +31,7 @@ internal static class Cli
             {
                 "containers" => await ContainersAsync(args.Skip(1).ToList(), output, error, runner, input, currentDirectory, cancellationToken).ConfigureAwait(false),
                 "components" => Components(args.Skip(1).ToList(), output, error, currentDirectory),
+                "code" => await CodeAsync(args.Skip(1).ToList(), output, error, currentDirectory, cancellationToken).ConfigureAwait(false),
                 "-h" or "--help" or "help" => Help(output),
                 _ => Fail($"unknown level: {args[0]}", error),
             };
@@ -95,6 +98,14 @@ internal static class Cli
         var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/components.dsl", root);
         var (text, reports) = ComponentsLevel.Generate(ComponentsLevel.ReadProjects(root), ComponentsLevel.ReadBlocks(root, blocks));
         return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "components", output, error);
+    }
+
+    private static Task<int> CodeAsync(List<string> args, TextWriter output, TextWriter error, string currentDirectory, CancellationToken cancellationToken)
+    {
+        var a = Arguments.Parse(args, ["--root", "--solution", "--markers"], ["--check"]);
+        var solution = a.Value("--solution") ?? throw new ArgumentException("code: --solution <path> is required, a .sln, .slnx or .csproj restored beforehand");
+        var root = a.Root(currentDirectory);
+        return CodeLevel.RunAsync(Path.GetFullPath(solution, currentDirectory), root, Markers.Parse(a.Value("--markers")), a.Has("--check"), output, error, cancellationToken);
     }
 
     private static int Help(TextWriter output)

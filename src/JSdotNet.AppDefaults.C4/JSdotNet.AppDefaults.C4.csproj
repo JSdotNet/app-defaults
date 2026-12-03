@@ -26,6 +26,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="JSdotNet.AppDefaults.C4.Tests" />
   </ItemGroup>
 
