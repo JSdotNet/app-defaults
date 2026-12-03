@@ -18,7 +18,7 @@ edits it.
 
 | Key | Meaning |
 |---|---|
-| `drop` | Resource names a container view leaves out; `*` matches any run of characters |
+| `drop` | Resource names a container view leaves out; `*` matches any run of characters. A name starting `__` is Aspire's own and always left out |
 | `resources.<name>.element` | The container, `<system>.<container>`, declared under `!element <system>` |
 | `name`, `description`, `technology` | The container's fields; the first resource that gives one wins |
 

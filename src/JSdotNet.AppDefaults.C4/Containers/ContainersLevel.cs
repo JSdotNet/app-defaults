@@ -44,7 +44,8 @@ internal static class ContainersLevel
         var containers = new OrderedDictionary<string, Dictionary<string, string?>>(StringComparer.Ordinal);
         foreach (var (id, name) in chart.Resources.OrderBy(r => r.Value, StringComparer.Ordinal))
         {
-            if (drops.Any(d => d.IsMatch(name))) continue;
+            // A `__` name is Aspire's own, such as the project build it shows while an instance starts.
+            if (name.StartsWith("__", StringComparison.Ordinal) || drops.Any(d => d.IsMatch(name))) continue;
             if (!mapping.TryGetValue(name, out var entry) || entry.ValueKind != JsonValueKind.Object)
             {
                 reports.Add($"resource `{name}` has no mapping: add it to `resources` or `drop`");

@@ -82,6 +82,17 @@ public sealed class ContainersLevelTests
     }
 
     [Fact]
+    public void Generate_SkipsAspiresOwnResources()
+    {
+        var (text, reports) = ContainersLevel.Generate(
+            "flowchart LR\n  r0[\"__dotnet-project-build\"]\n  r1[\"api\"]\n  r0 --> r1",
+            Map("""{ "resources": { "api": { "element": "s.api", "description": "Serves." } } }"""));
+
+        Assert.Empty(reports);
+        Assert.DoesNotContain("References", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Generate_ReadsAMappingWithoutResourcesAsMappingNothing()
     {
         var (text, reports) = ContainersLevel.Generate("flowchart LR\n  a[\"api\"]", Map("[]"));
