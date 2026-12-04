@@ -16,7 +16,7 @@ Every domain type implements one empty marker interface from `Company.Product.Co
 reader and the generated C4 code level (ADR 0014) see its role without reading its body.
 
 ```csharp
-namespace Contoso.Orders.Core.DomainModels;
+namespace Contoso.Orders.Core;
 
 public interface IAggregateRoot;
 public interface IEntity;

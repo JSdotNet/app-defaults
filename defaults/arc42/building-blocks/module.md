@@ -84,9 +84,9 @@ public static class OrdersModule
 
 ## Project properties
 
-Every production project describes itself in one line; the module's main project also
-carries its subdomain class (`Core`, `Supporting` or `Generic`). Both become the module's
-component in the generated C4 model (ADR 0014).
+The module's main project describes the module in one line and carries its subdomain class
+(`Core`, `Supporting` or `Generic`). Both become the module's component in the generated C4
+model (ADR 0014).
 
 ```xml
 <PropertyGroup>
@@ -95,8 +95,12 @@ component in the generated C4 model (ADR 0014).
 </PropertyGroup>
 ```
 
-The app's own building-block page for the module names its component in `c4`
-(`orders.api.orders`) and its folder in `code` (`src/Orders/`).
+The app's own building-block pages give the module, its [Api](api.md) and its
+[Data.{Provider}](data-provider.md) a component each, so each project's description lands on
+its own component. The module's page names its component in `c4` (`orders.api.orders`) and
+its two folders in `code` (`src/Orders/Contoso.Orders/`, `src/Orders/Contoso.Orders.Abstractions/`).
+The generator describes a component from the first of its projects in ordinal path order,
+which is `Abstractions`, so `Abstractions` carries no `<Description>` of its own.
 
 ## Rules
 
@@ -107,6 +111,7 @@ The app's own building-block page for the module names its component in `c4`
 - One `Add{Module}Module` registers every handler of the module.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
   named after it (ADR 0007).
-- Every production project has a `<Description>`; the main project has `<C4Tags>` (ADR 0014).
+- Every production project except `Abstractions` has a `<Description>`; the main project has
+  `<C4Tags>` (ADR 0014).
 - Create a new module for a distinct capability with its own data and rules, not for a
   technical layer.

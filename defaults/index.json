@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-04T12:40:00Z",
+    "generated": "2026-12-04T13:00:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -362,7 +362,7 @@
         {
             "id": "module",
             "title": "Building Block: Module",
-            "description": "Prescribes a module's implementation and Abstractions projects, its feature-slice layout, handler and registration shape, the Description and C4Tags every project carries, and its boundary rules.",
+            "description": "Prescribes a module's implementation and Abstractions projects, its feature-slice layout, handler and registration shape, the Description and C4Tags its projects carry for the generated C4 model, and its boundary rules.",
             "category": "structures",
             "relativePath": "arc42/building-blocks/module.md",
             "tags": [

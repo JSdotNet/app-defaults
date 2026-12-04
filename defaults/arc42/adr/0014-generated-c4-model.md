@@ -39,9 +39,9 @@ level, which starts the AppHost, runs with devbook's `c4-update`.
 - **`.devbook/arc42/c4/aspire-map.json`**, hand-written: one entry per AppHost resource
   naming its `<system>.<container>`, name, description and technology, and a `drop` list for
   resources the container view leaves out ([AppHost](../building-blocks/apphost.md)).
-- **`<Description>` on every production `.csproj`**, one line, and **`<C4Tags>`** on a
-  module's main project with its subdomain class: `Core`, `Supporting` or `Generic`
-  ([Module](../building-blocks/module.md)).
+- **`<Description>` on every production `.csproj`** but a module's `Abstractions`, one line,
+  and **`<C4Tags>`** on a module's main project with its subdomain class: `Core`,
+  `Supporting` or `Generic` ([Module](../building-blocks/module.md)).
 - **One building block per component**: the app's own building-block page names its
   component in `c4` (`<system>.<container>.<component>`) and its source folders in `code`.
 - **Domain marker interfaces** in `Company.Product.Core`: `IAggregateRoot`, `IEntity`,
