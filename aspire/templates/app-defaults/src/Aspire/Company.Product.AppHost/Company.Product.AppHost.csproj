@@ -2,6 +2,7 @@
 
   <!-- ADR 0002: a plain Microsoft.NET.Sdk project; projects are added by path, so no ProjectReference. -->
   <PropertyGroup>
+    <Description>The Aspire model of every resource Company.Product needs, locally and in Azure.</Description>
     <OutputType>Exe</OutputType>
     <UserSecretsId>Company.Product.AppHost</UserSecretsId>
   </PropertyGroup>

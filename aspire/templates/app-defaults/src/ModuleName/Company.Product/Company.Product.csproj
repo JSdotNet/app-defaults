@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The ModuleName module: its domain model and feature slices.</Description>
+    <C4Tags>Core</C4Tags>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Company.Product.Core\Company.Product.Core.csproj" />
     <ProjectReference Include="..\Company.Product.Abstractions\Company.Product.Abstractions.csproj" />

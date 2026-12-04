@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Result types, handler interfaces and domain marker interfaces every module shares.</Description>
+  </PropertyGroup>
+
 </Project>

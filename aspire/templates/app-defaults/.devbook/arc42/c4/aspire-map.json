@@ -1,0 +1,8 @@
+{
+  "drop": [],
+  "resources": {
+    "modulename-api": { "element": "system.api", "name": "Company.Product.Api", "description": "The HTTP edge of the ModuleName module.", "technology": "ASP.NET Core Minimal APIs" },
+    "sql": { "element": "system.db", "name": "modulename-db", "description": "The ModuleName module's schema.", "technology": "SQL Server" },
+    "modulename-db": { "element": "system.db" }
+  }
+}
