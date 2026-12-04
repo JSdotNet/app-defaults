@@ -1,8 +1,8 @@
 ---
 title: "Tooling Technologies"
-date: 2026-11-25
+date: 2026-12-04
 status: Accepted
-tags: [tech, ratings, tooling, aspire, testing, xunit, nsubstitute, bogus, testcontainers, netarchtest, playwright, moq]
+tags: [tech, ratings, tooling, aspire, testing, xunit, nsubstitute, bogus, testcontainers, netarchtest, playwright, moq, c4, jsdotnet-c4]
 ---
 # Tooling Technologies
 
@@ -25,6 +25,14 @@ Orchestration, build and test tooling. Ratings and layers:
 - **Used for:** nothing. Obsolete in Aspire 17; an existing AppHost migrates to
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
 - **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
+
+## JSdotNet.AppDefaults.C4
+
+- **Rating:** adopted (`jsdotnet-c4`, run through `dnx`)
+- **Depends on:** [Aspire](#aspire)
+- **Used for:** generating the container, component and code levels of the devbook C4 model,
+  run by the `c4-containers`, `c4-components` and `c4-code` skills.
+- **Why:** [ADR 0014](../arc42/adr/0014-generated-c4-model.md).
 
 ## xUnit v3 on Microsoft Testing Platform
 

@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-04T12:30:00Z",
+    "generated": "2026-12-04T12:40:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -816,7 +816,7 @@
         {
             "id": "tooling",
             "title": "Tooling Technologies",
-            "description": "Rates orchestration and test tooling: Aspire 17, xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq, Aspire.AppHost.Sdk and AddProject on hold.",
+            "description": "Rates orchestration and test tooling: Aspire 17, the jsdotnet-c4 C4 generator, xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq, Aspire.AppHost.Sdk and AddProject on hold.",
             "category": "tech",
             "relativePath": "tech/tooling.md",
             "tags": [
@@ -831,7 +831,9 @@
                 "testcontainers",
                 "netarchtest",
                 "playwright",
-                "moq"
+                "moq",
+                "c4",
+                "jsdotnet-c4"
             ]
         }
     ]
