@@ -1,6 +1,6 @@
 ---
 title: "ADR Number Map"
-date: 2026-11-19
+date: 2026-12-04
 status: Accepted
 tags: [adr, index, numbering, retired]
 ---
@@ -32,5 +32,5 @@ history keeps the old text.
 | 0018 | Configuration and Options Binding | [0002: Aspire, Configuration and Infrastructure](0002-aspire-configuration-and-infrastructure.md) |
 | 0019 | C# Standalone Script Files | [0001: Platform and Build](0001-platform-and-build.md) |
 
-ADRs 0010 (Testing), 0011 (Setting Up MCP), 0012 (Agents in Applications) and 0013
-(Agent-Ready Repository) replace no old ADR.
+ADRs 0010 (Testing), 0011 (Setting Up MCP), 0012 (Agents in Applications), 0013
+(Agent-Ready Repository) and 0014 (Generated C4 Model) replace no old ADR.
