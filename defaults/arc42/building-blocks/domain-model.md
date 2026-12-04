@@ -1,8 +1,8 @@
 ---
 title: "Building Block: Domain Model"
-date: 2026-11-19
+date: 2026-12-04
 status: Accepted
-tags: [building-blocks, ddd, domain-model, aggregates, value-objects, domain-events, invariants]
+tags: [building-blocks, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4]
 ---
 # Building Block: Domain Model
 
@@ -10,15 +10,31 @@ The `DomainModels/` folder of a [module](module.md): the aggregates, entities an
 objects that hold the module's state and guard its invariants. The approach is in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design).
 
+## Marker interfaces
+
+Every domain type implements one empty marker interface from `Company.Product.Core`, so a
+reader and the generated C4 code level (ADR 0014) see its role without reading its body.
+
+```csharp
+namespace Contoso.Orders.Core.DomainModels;
+
+public interface IAggregateRoot;
+public interface IEntity;
+public interface IValueObject;
+public interface IDomainEvent;
+```
+
+An aggregate root implements `IAggregateRoot` alone; a child entity `IEntity`.
+
 ## An aggregate root
 
 ```csharp
 namespace Contoso.Orders.DomainModels;
 
-public sealed class Order
+public sealed class Order : IAggregateRoot
 {
     private readonly List<OrderLine> _lines = [];
-    private readonly List<object> _domainEvents = [];
+    private readonly List<IDomainEvent> _domainEvents = [];
 
     private Order() { } // EF Core
 
@@ -28,7 +44,7 @@ public sealed class Order
     public Address ShippingAddress { get; private set; } = null!;
     public uint Version { get; private set; }
     public IReadOnlyList<OrderLine> Lines => _lines;
-    public IReadOnlyList<object> DomainEvents => _domainEvents;
+    public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents;
     public decimal Total => _lines.Sum(l => l.LineTotal);
 
     public static Order Create(Guid customerId, Address shippingAddress) =>
@@ -62,7 +78,7 @@ public sealed class Order
     public void ClearDomainEvents() => _domainEvents.Clear();
 }
 
-public sealed class OrderLine
+public sealed class OrderLine : IEntity
 {
     internal OrderLine(Guid productId, int quantity, decimal unitPrice) =>
         (ProductId, Quantity, UnitPrice) = (productId, quantity, unitPrice);
@@ -88,6 +104,8 @@ public sealed class OrderLine
   passes in what they need (the time from `TimeProvider`).
 - The model carries no EF Core attributes; mapping lives in [Data.{Provider}](data-provider.md).
 - Every aggregate has a concurrency token (`Version`, ADR 0006).
+- Every domain type implements its marker interface, and its name is in a `domain/`
+  chapter's `aliases` (ADR 0014).
 
 ## Value objects
 
@@ -96,6 +114,7 @@ belong together or a rule spans them.
 
 ```csharp
 public sealed record Address(string Street, string City, string PostalCode, string Country)
+    : IValueObject
 {
     public static Result<Address> Create(string street, string city, string postalCode, string country) =>
         string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(city)
@@ -117,7 +136,8 @@ the aggregate. The [Data.{Provider}](data-provider.md) repository writes the eve
 cross the module to the outbox in the same transaction (ADR 0006).
 
 ```csharp
-public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt);
+public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
+    : IDomainEvent;
 ```
 
 ## Specifications
@@ -157,3 +177,4 @@ public void Submit_without_lines_is_invalid()
 | A repository for a child entity | Load the root and go through it |
 | Handlers that set properties directly | Call one domain method and map its `Result` |
 | EF Core attributes or `DbContext` in the model | Mapping in the data project |
+| A domain type with no marker interface | Implement its role's marker, or the code level leaves it out |

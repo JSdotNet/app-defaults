@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-04T12:00:00Z",
+    "generated": "2026-12-04T12:10:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -377,7 +377,7 @@
         {
             "id": "domain-model",
             "title": "Building Block: Domain Model",
-            "description": "Prescribes aggregate roots that guard invariants through Result-returning methods, value objects only where they earn it, domain events, specifications and their tests.",
+            "description": "Prescribes aggregate roots that guard invariants through Result-returning methods, value objects only where they earn it, domain events, specifications and their tests, each domain type marked by IAggregateRoot, IEntity, IValueObject or IDomainEvent from Core.",
             "category": "structures",
             "relativePath": "arc42/building-blocks/domain-model.md",
             "tags": [
@@ -387,7 +387,9 @@
                 "aggregates",
                 "value-objects",
                 "domain-events",
-                "invariants"
+                "invariants",
+                "markers",
+                "c4"
             ]
         },
         {
