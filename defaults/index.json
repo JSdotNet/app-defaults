@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-04T13:00:00Z",
+    "generated": "2026-12-04T15:04:27Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -179,7 +179,7 @@
         {
             "id": "0010-testing",
             "title": "ADR 0010: Testing",
-            "description": "Prescribes xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests on one module Api with WebApplicationFactory and throwaway containers, and a Playwright E2E suite as the only tests run through aspire start, with Playwright's healer agent and Azure App Testing on watch.",
+            "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, a Playwright E2E suite as the only tests run through aspire start, evidence on evidence/main through the devbook procedures, and four testing levels.",
             "category": "adrs",
             "relativePath": "arc42/adr/0010-testing.md",
             "tags": [
@@ -197,6 +197,11 @@
                 "architecture-tests",
                 "playwright-agents",
                 "azure-app-testing",
+                "test-pyramid",
+                "app-seam",
+                "red-first",
+                "evidence",
+                "testing-levels",
                 "adr"
             ]
         },
