@@ -1,8 +1,8 @@
 ---
 title: "Building Block: AppHost"
-date: 2026-11-19
+date: 2026-12-04
 status: Accepted
-tags: [building-blocks, aspire, apphost, orchestration, deployment, structure]
+tags: [building-blocks, aspire, apphost, orchestration, deployment, structure, c4, aspire-map]
 ---
 # Building Block: AppHost
 
@@ -52,6 +52,26 @@ builder.AddViteApp("app", "../../App")
 builder.Build().Run();
 ```
 
+## The container map
+
+`.devbook/arc42/c4/aspire-map.json` maps each resource to the C4 container it is, and is the
+only hand-written input of the generated container level (ADR 0014). Resources sharing an
+`element` fold into one container; `drop` leaves resources out of the view.
+
+```json
+{
+  "drop": ["*-browser-logs"],
+  "resources": {
+    "orders-api":        { "element": "orders.api", "name": "Contoso.Orders.Api", "description": "HTTP edge of the Orders module.", "technology": "ASP.NET Core Minimal APIs" },
+    "orders-migrations": { "element": "orders.migrations", "name": "MigrationRunner", "description": "Applies every module's migrations, then exits.", "technology": ".NET worker" },
+    "postgres":          { "element": "orders.db", "name": "orders-db", "description": "The Orders module's schema, outbox and notifications.", "technology": "PostgreSQL" },
+    "orders-db":         { "element": "orders.db" },
+    "orders-files":      { "element": "orders.files", "name": "orders-files", "description": "File bytes behind IFileStorage.", "technology": "Azure Blob Storage" },
+    "app":               { "element": "orders.app", "name": "App", "description": "The UI under src/App/.", "technology": "React + Vite" }
+  }
+}
+```
+
 ## Rules
 
 - Projects are added by path with `AddDotnetProject`; frontends with `AddViteApp` (React) or
@@ -66,3 +86,5 @@ builder.Build().Run();
   tool; alert rules are modelled here too.
 - Hot reload uses `dotnet watch` until `aspire run --watch` supports `AddDotnetProject`.
 - The E2E suite starts this host with `aspire start`, detached and isolated (ADR 0010).
+- A resource added, renamed or removed changes `aspire-map.json` in the same pull request
+  (ADR 0014).

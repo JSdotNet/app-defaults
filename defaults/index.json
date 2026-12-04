@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-04T12:10:00Z",
+    "generated": "2026-12-04T12:20:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -362,7 +362,7 @@
         {
             "id": "module",
             "title": "Building Block: Module",
-            "description": "Prescribes a module's implementation and Abstractions projects, its feature-slice layout, handler and registration shape, and its boundary rules.",
+            "description": "Prescribes a module's implementation and Abstractions projects, its feature-slice layout, handler and registration shape, the Description and C4Tags every project carries, and its boundary rules.",
             "category": "structures",
             "relativePath": "arc42/building-blocks/module.md",
             "tags": [
@@ -371,7 +371,9 @@
                 "feature-slices",
                 "cqrs",
                 "abstractions",
-                "structure"
+                "structure",
+                "c4",
+                "csproj"
             ]
         },
         {
@@ -428,7 +430,7 @@
         {
             "id": "apphost",
             "title": "Building Block: AppHost",
-            "description": "Prescribes the Microsoft.NET.Sdk AppHost with Aspire.Hosting.Dotnet and AddDotnetProject, the migration runner, resource commands and browser logs.",
+            "description": "Prescribes the Microsoft.NET.Sdk AppHost with Aspire.Hosting.Dotnet and AddDotnetProject, the migration runner, resource commands, browser logs and the aspire-map.json that maps resources to C4 containers.",
             "category": "structures",
             "relativePath": "arc42/building-blocks/apphost.md",
             "tags": [
@@ -437,7 +439,9 @@
                 "apphost",
                 "orchestration",
                 "deployment",
-                "structure"
+                "structure",
+                "c4",
+                "aspire-map"
             ]
         },
         {
