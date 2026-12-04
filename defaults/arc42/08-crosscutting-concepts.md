@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-11-19
+date: 2026-12-04
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation]
 ---
@@ -117,6 +117,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | Type | Proves | Runs against |
 |---|---|---|
 | Unit | One behaviour in isolation | Concrete domain objects; NSubstitute only for ports |
+| App seam | A requirement scenario, one test each | A use case through its handler in the module's unit test project, ports faked |
 | Architecture | Module and slice boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
 | E2E (with a UI) | The critical business journeys | The app started by `aspire start`, driven by Playwright |
@@ -129,6 +130,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   Another test library needs an ADR first.
 - **Shape.** Every test marks `// Arrange`, `// Act`, `// Assert`, with one act. Names state
   behaviour: `Should_ExpectedBehavior_When_State` for unit tests,
+  the scenario's own title for app seam tests,
   `Scenario_ShouldOutcome_WhenCondition` for integration tests, and
   `ModuleOrLayer_Should_EnforcePolicy` for architecture tests.
 - **Data.** Builders and factories create test objects; a test never news up an aggregate a
