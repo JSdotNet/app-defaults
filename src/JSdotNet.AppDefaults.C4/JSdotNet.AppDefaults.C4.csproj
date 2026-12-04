@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>JSdotNet.AppDefaults.C4</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- A repository on an older runtime than the one this tool targets still runs it. -->
+    <RollForward>LatestMajor</RollForward>
+
+    <!-- NuGet Package Metadata: a .NET tool, run with dnx JSdotNet.AppDefaults.C4 and its yes flag -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>jsdotnet-c4</ToolCommandName>
+    <PackageId>JSdotNet.AppDefaults.C4</PackageId>
+    <Title>JSdotNet Application Defaults C4 Generators</Title>
+    <Authors>Job Schepers</Authors>
+    <Company>JSdotNet</Company>
+    <Description>Generates the container, component and code levels of a devbook C4 model from a .NET repository: the Aspire AppHost, the .csproj graph and the domain types. The c4-containers, c4-components and c4-code skills of the jsdotnet-app-defaults MCP server run it.</Description>
+    <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>c4;structurizr;devbook;aspire;roslyn;architecture;dotnet</PackageTags>
+    <Copyright>Copyright © Job Schepers 2026</Copyright>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JSdotNet.AppDefaults.C4.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

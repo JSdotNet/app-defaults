@@ -57,13 +57,15 @@ The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constrain
 ```
 
 It serves the tools `list_guides`, `search_guides` and `get_guide`, every document as a
-`defaults://` resource, and the prompts `new-app`, `review-against-defaults` and `propose-adr`.
+`defaults://` resource, the prompts `new-app`, `review-against-defaults` and `propose-adr`, and
+the C4 skills `c4-containers`, `c4-components` and `c4-code` as prompts and `skill://` resources.
 Per-host setup (Claude Code, GitHub Copilot CLI, VS Code, Visual Studio, the Copilot coding
 agent), the agent plugin and running from source are in [docs/install.md](docs/install.md).
 
 **The agent plugin.** [plugins/app-defaults](plugins/app-defaults/README.md) ships the server's
 own skill, `jsdotnet-app-defaults`, beside `gap-analysis`, `migration-planning`,
-`feedback-loop`, `test-server` and the three design-token skills. Claude Code and GitHub
+`feedback-loop`, `test-server`, the three design-token skills, and the three C4 skills that run
+the [`jsdotnet-c4`](src/JSdotNet.AppDefaults.C4/README.md) generators. Claude Code and GitHub
 Copilot CLI both install it from this repository's marketplace:
 `app-defaults@jsdotnet-app-defaults`.
 

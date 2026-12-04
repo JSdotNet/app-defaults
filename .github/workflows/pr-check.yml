@@ -46,7 +46,8 @@ jobs:
           for project in \
             tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj \
             tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj \
-            tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj; do
+            tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj \
+            tests/JSdotNet.AppDefaults.C4.Tests/JSdotNet.AppDefaults.C4.Tests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
               --coverlet \

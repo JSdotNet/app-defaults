@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ADR 0011: the plugin skills a client without the plugin gets as prompts and skill:// resources. -->
+    <EmbeddedResource Include="..\..\plugins\app-defaults\skills\c4-*\*.md" LogicalName="skills/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="JSdotNet.MCP.Shared.Tests" />
   </ItemGroup>
 

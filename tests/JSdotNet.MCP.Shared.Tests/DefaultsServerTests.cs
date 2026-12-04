@@ -4,6 +4,7 @@ using JSdotNet.MCP.Shared.Abstractions;
 using JSdotNet.MCP.Shared.Hosting;
 using JSdotNet.MCP.Shared.Logging;
 using JSdotNet.MCP.Shared.Resources;
+using JSdotNet.MCP.Shared.Skills;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
@@ -72,10 +73,9 @@ public sealed class DefaultsServerTests : IAsyncLifetime
     {
         var result = await Client.ListResourcesAsync(new ListResourcesRequestParams(), TestContext.Current.CancellationToken);
 
-        Assert.Equal(
-            ["defaults://arc42/adr/0003-aspire", "defaults://design/01-color"],
-            result.Resources.Select(r => r.Uri));
-        Assert.Equal(["0003-aspire", "01-color"], result.Resources.Select(r => r.Name));
+        var documents = result.Resources.Where(r => r.Uri.StartsWith(DefaultsResources.Scheme, StringComparison.Ordinal)).ToList();
+        Assert.Equal(["defaults://arc42/adr/0003-aspire", "defaults://design/01-color"], documents.Select(r => r.Uri));
+        Assert.Equal(["0003-aspire", "01-color"], documents.Select(r => r.Name));
         Assert.All(result.Resources, r => Assert.Equal(DefaultsResources.MarkdownMimeType, r.MimeType));
         Assert.Equal(DefaultsServer.ListTimeToLive, result.TimeToLive);
     }
@@ -109,13 +109,13 @@ public sealed class DefaultsServerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Prompts_ListCarriesTtlAndTheThreePrompts()
+    public async Task Prompts_ListCarriesTtlTheWorkflowPromptsAndOnePerSkill()
     {
         var result = await Client.ListPromptsAsync(new ListPromptsRequestParams(), TestContext.Current.CancellationToken);
 
         Assert.Equal(DefaultsServer.ListTimeToLive, result.TimeToLive);
         Assert.Equal(
-            ["new-app", "propose-adr", "review-against-defaults"],
+            ["c4-code", "c4-components", "c4-containers", "new-app", "propose-adr", "review-against-defaults"],
             result.Prompts.Select(p => p.Name).Order());
     }
 
@@ -131,6 +131,41 @@ public sealed class DefaultsServerTests : IAsyncLifetime
         var message = Assert.Single(result.Messages);
         var text = Assert.IsType<TextContentBlock>(message.Content);
         Assert.Contains(value, text.Text);
+    }
+
+    [Theory]
+    [InlineData("c4-containers", "containers --apphost")]
+    [InlineData("c4-components", "-- components")]
+    [InlineData("c4-code", "code --solution")]
+    public async Task Prompts_GetServesTheSkillWithItsReferenceAndSources(string skill, string command)
+    {
+        var result = await Client.GetPromptAsync(skill, cancellationToken: TestContext.Current.CancellationToken);
+
+        var text = Assert.IsType<TextContentBlock>(Assert.Single(result.Messages).Content).Text;
+        Assert.DoesNotContain("description:", text, StringComparison.Ordinal);
+        Assert.Contains(command, text, StringComparison.Ordinal);
+        Assert.Contains($"<!-- source: skill://{skill}/SKILL.md -->", text, StringComparison.Ordinal);
+        Assert.Contains($"<!-- source: skill://{skill}/reference.md -->", text, StringComparison.Ordinal);
+        Assert.Contains("## Report lines", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Resources_ListAndReadEverySkillFile()
+    {
+        var result = await Client.ListResourcesAsync(new ListResourcesRequestParams(), TestContext.Current.CancellationToken);
+
+        var skills = result.Resources.Where(r => r.Uri.StartsWith(SkillCatalog.Scheme, StringComparison.Ordinal)).ToList();
+        Assert.Equal(6, skills.Count);
+        var main = Assert.Single(skills, r => r.Uri == "skill://c4-code/SKILL.md");
+        Assert.Equal("c4-code", main.Name);
+        Assert.StartsWith("Generate the C4 code level", main.Description, StringComparison.Ordinal);
+        Assert.Equal("c4-code/reference", Assert.Single(skills, r => r.Uri == "skill://c4-code/reference.md").Name);
+
+        var read = await Client.ReadResourceAsync("skill://c4-code/SKILL.md", cancellationToken: TestContext.Current.CancellationToken);
+        var text = Assert.IsType<TextResourceContents>(Assert.Single(read.Contents));
+        Assert.StartsWith("---\nname: c4-code\n", text.Text, StringComparison.Ordinal);
+        Assert.Equal("skill://c4-code/SKILL.md", text.Uri);
+        Assert.Equal(DefaultsServer.ListTimeToLive, read.TimeToLive);
     }
 
     [Fact]

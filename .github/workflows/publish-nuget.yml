@@ -19,6 +19,7 @@ env:
   SOLUTION_PATH: 'JSdotNet.AppDefaults.slnx'
   DEFAULTS_PROJECT_PATH: 'src/JSdotNet.AppDefaults.Mcp/JSdotNet.AppDefaults.Mcp.csproj'
   HOSTING_PROJECT_PATH: 'aspire/integrations/JSdotNet.AppDefaults.Hosting/JSdotNet.AppDefaults.Hosting.csproj'
+  C4_PROJECT_PATH: 'src/JSdotNet.AppDefaults.C4/JSdotNet.AppDefaults.C4.csproj'
   # The retired packages: each ships one final notice version (pinned in retired/Directory.Build.props).
   RETIRED_PACKAGE_IDS: 'JSdotNet.MCP.Guidelines JSdotNet.MCP.Design'
 
@@ -35,6 +36,7 @@ jobs:
     outputs:
       defaults: ${{ steps.filter.outputs.defaults }}
       hosting: ${{ steps.filter.outputs.hosting }}
+      c4: ${{ steps.filter.outputs.c4 }}
       retired: ${{ steps.filter.outputs.retired }}
     steps:
       - uses: actions/checkout@v7
@@ -48,8 +50,12 @@ jobs:
             defaults:
               - 'src/JSdotNet.MCP.Shared/**'
               - 'src/JSdotNet.AppDefaults.Mcp/**'
+              # The served skills are embedded in the server package.
+              - 'plugins/app-defaults/skills/c4-*/**'
             hosting:
               - 'aspire/integrations/**'
+            c4:
+              - 'src/JSdotNet.AppDefaults.C4/**'
             retired:
               - 'retired/**'
 
@@ -106,7 +112,8 @@ jobs:
           for project in \
             tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj \
             tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj \
-            tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj; do
+            tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj \
+            tests/JSdotNet.AppDefaults.C4.Tests/JSdotNet.AppDefaults.C4.Tests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
               --coverlet \
@@ -160,7 +167,7 @@ jobs:
       - name: Pack NuGet packages
         run: |
           mkdir -p ./artifacts
-          for project in "${{ env.DEFAULTS_PROJECT_PATH }}" "${{ env.HOSTING_PROJECT_PATH }}"; do
+          for project in "${{ env.DEFAULTS_PROJECT_PATH }}" "${{ env.HOSTING_PROJECT_PATH }}" "${{ env.C4_PROJECT_PATH }}"; do
             dotnet pack "$project" --configuration Release --no-build --output ./artifacts /p:PackageVersion=${{ steps.gitversion.outputs.fullSemVer }} /p:Version=${{ steps.gitversion.outputs.fullSemVer }}
           done
 
@@ -269,6 +276,44 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
+  # 3b2. Publish the C4 generators the c4-* skills run (only when they changed)
+  publish-c4:
+    name: Publish C4 generators
+    runs-on: ubuntu-latest
+    needs: [detect-changes, build-test]
+    permissions:
+      contents: read
+      id-token: write
+    if: |
+      needs.detect-changes.outputs.c4 == 'true' ||
+      (github.event_name == 'workflow_dispatch' && inputs.since == '')
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Download NuGet packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-${{ needs.build-test.outputs.fullSemVer }}
+          path: ./artifacts
+
+      - name: Log in to NuGet.org (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: JSdotNet
+
+      - name: Push to NuGet.org
+        run: |
+          dotnet nuget push ./artifacts/JSdotNet.AppDefaults.C4.*.nupkg \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+
   # 3c. Publish the final notice version of each retired package and unlist its earlier
   #     versions (when retired/ changed, or on a dispatch without `since`). Pushing is idempotent (--skip-duplicate).
   publish-retired:
@@ -335,11 +380,11 @@ jobs:
   create-release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
-    needs: [build-test, publish-defaults, publish-hosting]
+    needs: [build-test, publish-defaults, publish-hosting, publish-c4]
     if: |
       always() &&
       needs.build-test.result == 'success' &&
-      (needs.publish-defaults.result == 'success' || needs.publish-hosting.result == 'success')
+      (needs.publish-defaults.result == 'success' || needs.publish-hosting.result == 'success' || needs.publish-c4.result == 'success')
     steps:
       - name: Download NuGet packages
         uses: actions/download-artifact@v4
@@ -361,6 +406,7 @@ jobs:
             ### Published packages
             ${{ needs.publish-defaults.result == 'success' && format('- **JSdotNet.AppDefaults.Mcp** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Mcp/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Mcp - not updated' }}
             ${{ needs.publish-hosting.result == 'success' && format('- **JSdotNet.AppDefaults.Hosting** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Hosting/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Hosting - not updated' }}
+            ${{ needs.publish-c4.result == 'success' && format('- **JSdotNet.AppDefaults.C4** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.C4/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.C4 - not updated' }}
 
             ### Build info
             | | |
@@ -373,7 +419,7 @@ jobs:
   # 5. Report pipeline failure as a GitHub issue
   report-failure:
     name: Report Pipeline Failure
-    needs: [build-test, publish-defaults, publish-hosting, publish-retired, create-release]
+    needs: [build-test, publish-defaults, publish-hosting, publish-c4, publish-retired, create-release]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
