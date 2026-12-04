@@ -1,6 +1,6 @@
 ---
 title: "05 Building Block View"
-date: 2026-11-19
+date: 2026-12-04
 status: Accepted
 tags: [arc42, building-blocks, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
@@ -9,7 +9,8 @@ tags: [arc42, building-blocks, solution-structure, modular-monolith, feature-sli
 The one solution structure for a JSdotNet application (ADR 0003): a modular monolith with
 feature slices per module. A small app is the same shape with one module. Each block has its
 own page under [building-blocks/](building-blocks/); the C4 seed a project starts from is
-[workspace.dsl](workspace.dsl).
+[workspace.dsl](workspace.dsl), whose container, component and code levels are generated
+from this structure (ADR 0014).
 
 `Company.Product` is the placeholder; `Contoso.Orders` is the worked example throughout.
 
@@ -24,7 +25,7 @@ Company.Product/
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # building-blocks/service-defaults.md
 │   ├── Core/
-│   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler, Result<T>
+│   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler, Result<T>, domain markers
 │   ├── Harness/                                # building-blocks/test-harness.md
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
