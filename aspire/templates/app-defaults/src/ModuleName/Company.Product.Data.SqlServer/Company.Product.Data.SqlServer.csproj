@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>EF Core persistence and migrations of the ModuleName module on SQL Server.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Company.Product\Company.Product.csproj" />
   </ItemGroup>

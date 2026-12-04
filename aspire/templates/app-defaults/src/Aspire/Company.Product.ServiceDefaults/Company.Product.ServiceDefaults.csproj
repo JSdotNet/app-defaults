@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>Telemetry, health checks, service discovery and resilience for every service.</Description>
     <IsAspireSharedProject>true</IsAspireSharedProject>
   </PropertyGroup>
 

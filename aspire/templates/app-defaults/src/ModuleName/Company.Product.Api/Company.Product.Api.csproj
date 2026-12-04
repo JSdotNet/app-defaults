@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <Description>The HTTP edge of the ModuleName module: endpoints, validation and Problem Details.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\Aspire\Company.Product.ServiceDefaults\Company.Product.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Company.Product\Company.Product.csproj" />

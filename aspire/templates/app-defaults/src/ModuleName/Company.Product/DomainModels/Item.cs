@@ -4,7 +4,7 @@ using Company.Product.Core;
 namespace Company.Product.DomainModels;
 
 /// <summary>The module's sample aggregate; replace it with the first real one.</summary>
-public sealed class Item
+public sealed class Item : IAggregateRoot
 {
     public const int MaxNameLength = CreateItemRequest.MaxNameLength;
 
