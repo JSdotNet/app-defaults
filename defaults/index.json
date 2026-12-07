@@ -158,16 +158,16 @@
         {
             "id": "0009-frontend",
             "title": "ADR 0009: Frontend",
-            "description": "Sets frontend rules rather than a framework: its own app under src/App/ run as an Aspire resource, a generated OpenAPI client, design/ tokens as CSS variables and a component catalog, with Blazor or React 19 + Vite + Tailwind 4, both rated adopted in tech/, picked per app.",
+            "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by design/ tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
             "category": "adrs",
             "relativePath": "arc42/adr/0009-frontend.md",
             "tags": [
                 "frontend",
                 "ui",
                 "blazor",
-                "react",
-                "vite",
-                "tailwind",
+                "maui",
+                "blazor-hybrid",
+                "razor-class-library",
                 "design-tokens",
                 "css-variables",
                 "openapi",
@@ -804,7 +804,7 @@
         {
             "id": "web",
             "title": "Web Technologies",
-            "description": "Rates the UI options: Blazor and React 19 + Vite + Tailwind 4 adopted, Angular, Vue and Svelte on hold.",
+            "description": "Rates the UI technologies: Blazor and .NET MAUI Blazor Hybrid adopted; React, Angular, Vue, Svelte and their toolchains on hold.",
             "category": "tech",
             "relativePath": "tech/web.md",
             "tags": [
@@ -813,9 +813,8 @@
                 "frontend",
                 "ui",
                 "blazor",
-                "react",
-                "vite",
-                "tailwind"
+                "maui",
+                "blazor-hybrid"
             ]
         },
         {

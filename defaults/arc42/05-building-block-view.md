@@ -1,6 +1,6 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-04
+date: 2026-12-06
 status: Accepted
 tags: [arc42, building-blocks, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
@@ -20,8 +20,12 @@ from this structure (ADR 0014).
 Company.Product/
 ├── src/
 │   ├── App/                                    # the UI, when there is one (ADR 0009)
+│   │   ├── Company.Product.App.Components/     # Razor Class Library: every page and component
+│   │   ├── Company.Product.App.Web/            # Blazor Web App host
+│   │   └── Company.Product.App.Maui/           # MAUI Blazor Hybrid host, for desktop and phone
 │   ├── Aspire/
 │   │   ├── Company.Product.AppHost/            # building-blocks/apphost.md
+│   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # building-blocks/service-defaults.md
 │   ├── Core/
@@ -52,8 +56,12 @@ Worked example, one module:
 Contoso.Orders/
 ├── src/
 │   ├── App/
+│   │   ├── Contoso.Orders.App.Components/
+│   │   ├── Contoso.Orders.App.Web/
+│   │   └── Contoso.Orders.App.Maui/
 │   ├── Aspire/
 │   │   ├── Contoso.Orders.AppHost/
+│   │   ├── Contoso.Orders.MauiServiceDefaults/
 │   │   ├── Contoso.Orders.MigrationRunner/
 │   │   └── Contoso.Orders.ServiceDefaults/
 │   ├── Core/Contoso.Orders.Core/
