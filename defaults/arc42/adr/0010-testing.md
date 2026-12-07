@@ -82,8 +82,8 @@ Devbook journeys reuse this suite rather than a second one.
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,
 `publish-evidence`, `pr-evidence`, `notify-evidence`). Devbook fixes each procedure's goal and
 its output, a `manifest.json` listing every item with its claim, kind, path and outcome; the app
-owns the recipe in `.agents/skills/<name>.md`, and app-defaults supplies variants for other
-runners. The nightly build publishes to `evidence/main`, which keeps only the latest run;
+owns the recipe in `.agents/skills/<name>.md`, and app-defaults supplies
+[variants](../../ai/procedures/evidence-recipes.md) for other runners and stores. The nightly build publishes to `evidence/main`, which keeps only the latest run;
 nothing is committed to a code branch. A pull request's Evidence section, the notifications and
 the devbook viewers read only the manifest.
 

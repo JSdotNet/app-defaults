@@ -23,6 +23,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 | `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The one solution structure and one page per block | `structures` |
 | `defaults/ai/` | Instruction-file setup and skill authoring | `ai` |
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
+| `defaults/ai/procedures/` | Recipe variants for devbook's evidence procedures, named `<procedure>-<variant>.md`, front matter carrying devbook's `name`, `description` and `goal` verbatim beside the four keys above | `ai` |
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
 | `defaults/design/` | The UX style guide | `design` |
 
