@@ -40,10 +40,11 @@ A claim is an invariant chapter. Read each chapter's address, `rule`, and `tests
 `id` belongs to the chapter whose `rule` names it; one no chapter names is claimed as
 `rule:<id>`.
 
-Take the verdict from the row's `tests[].verdict`, not from the row's own `verdict`: the package
-ranks a failure that proves nothing below one that never reached the rule, and devbook ranks the
-other way. A test whose verdict is `BROKEN` failed with its rule on: it gives the claim no
-verdict and is `test-evidence`'s to report. A claim whose every test is `BROKEN` gets no item.
+Take the verdict from the row's own `verdict`: the package combines its tests in devbook's order,
+`VACUOUS`, then `MISWIRED`, then `INCONCLUSIVE`, then `PROVEN`. A row reads `BROKEN` when one of
+its tests failed with its rule on; that test gives the claim no verdict and is
+`test-evidence`'s to report. For a `BROKEN` row, take the weakest verdict across its other
+`tests[].verdict` in the same order; a row whose every test is `BROKEN` gets no item.
 
 ## Return
 
@@ -54,7 +55,7 @@ One manifest item per claim, paths relative to the worktree root:
 | `claim` | the chapter address, `<path>#<slug>`, or `rule:<id>` |
 | `kind` | `proof` |
 | `path` | the copied `rule-proofs.json` the row is in |
-| `verdict` | the weakest verdict across the claim's non-`BROKEN` tests: `VACUOUS`, then `MISWIRED`, then `INCONCLUSIVE`, then `PROVEN` |
+| `verdict` | the row's verdict, as Map reads it |
 | `outcome` | `passed` for `PROVEN`, `failed` for the rest |
 
 Beside the items, name the test behind every verdict but `PROVEN`. Then list every claim with a
