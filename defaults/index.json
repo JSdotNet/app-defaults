@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-06T12:00:00Z",
+    "generated": "2026-12-07T14:23:30Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -179,7 +179,7 @@
         {
             "id": "0010-testing",
             "title": "ADR 0010: Testing",
-            "description": "Prescribes xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests on one module Api with WebApplicationFactory and throwaway containers, and a Playwright E2E suite as the only tests run through aspire start, with Playwright's healer agent and Azure App Testing on watch.",
+            "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, a Playwright E2E suite as the only tests run through aspire start, evidence on evidence/main through the devbook procedures, and four testing levels.",
             "category": "adrs",
             "relativePath": "arc42/adr/0010-testing.md",
             "tags": [
@@ -197,6 +197,11 @@
                 "architecture-tests",
                 "playwright-agents",
                 "azure-app-testing",
+                "test-pyramid",
+                "app-seam",
+                "red-first",
+                "evidence",
+                "testing-levels",
                 "adr"
             ]
         },
@@ -833,6 +838,170 @@
                 "moq",
                 "c4",
                 "jsdotnet-c4"
+            ]
+        },
+        {
+            "id": "evidence-recipes",
+            "title": "Evidence Procedure Recipes",
+            "description": "Lists app-defaults' recipe variants for devbook's evidence procedures and how an app copies one into .agents/skills/<name>.md, keeping devbook's goal and manifest format.",
+            "category": "ai",
+            "relativePath": "ai/procedures/evidence-recipes.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "manifest",
+                "adr-0010"
+            ]
+        },
+        {
+            "id": "test-evidence-junit",
+            "title": "test-evidence Recipe: JUnit XML for JavaScript (Vitest, Jest)",
+            "description": "A test-evidence recipe that runs Vitest or Jest into JUnit XML and maps each result through vitest and jest tests links to version 1 manifest items.",
+            "category": "ai",
+            "relativePath": "ai/procedures/test-evidence-junit.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "test-evidence",
+                "junit",
+                "vitest",
+                "jest",
+                "javascript"
+            ]
+        },
+        {
+            "id": "test-evidence-pytest",
+            "title": "test-evidence Recipe: pytest",
+            "description": "A test-evidence recipe that runs pytest into JUnit XML and maps each result to its chapter by pytest node id as version 1 manifest items.",
+            "category": "ai",
+            "relativePath": "ai/procedures/test-evidence-pytest.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "test-evidence",
+                "pytest",
+                "python",
+                "junit"
+            ]
+        },
+        {
+            "id": "journey-run-xunit-playwright",
+            "title": "journey-run Recipe: xUnit with Microsoft.Playwright",
+            "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
+            "category": "ai",
+            "relativePath": "ai/procedures/journey-run-xunit-playwright.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "journey-run",
+                "xunit",
+                "playwright",
+                "e2e",
+                "aspire"
+            ]
+        },
+        {
+            "id": "proof-proven-domain-rules",
+            "title": "proof Recipe: Proven Domain Rules Report",
+            "description": "A proof recipe that reads the Proven Domain Rules rule-proofs.json report and returns one proof item per invariant or rule id with devbook's verdict order.",
+            "category": "ai",
+            "relativePath": "ai/procedures/proof-proven-domain-rules.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "proof",
+                "proven-domain-rules",
+                "rule-knockout",
+                "invariants"
+            ]
+        },
+        {
+            "id": "proof-stryker",
+            "title": "proof Recipe: Stryker.NET Mutation Report",
+            "description": "A proof recipe that mutates the code at each invariant's Enforced at member with Stryker.NET and turns the mutation report into one proof item per claim.",
+            "category": "ai",
+            "relativePath": "ai/procedures/proof-stryker.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "proof",
+                "stryker",
+                "mutation-testing",
+                "invariants"
+            ]
+        },
+        {
+            "id": "perf-evidence-k6",
+            "title": "perf-evidence Recipe: k6",
+            "description": "A perf-evidence recipe that runs bench links as k6 scripts against the app under aspire start, reading value and budget from the summary and threshold, with counts kept in the .NET suite.",
+            "category": "ai",
+            "relativePath": "ai/procedures/perf-evidence-k6.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "perf-evidence",
+                "k6",
+                "load-testing",
+                "benchmarks",
+                "aspire"
+            ]
+        },
+        {
+            "id": "publish-evidence-ci-artifact",
+            "title": "publish-evidence Recipe: CI Artifacts Only",
+            "description": "A publish-evidence recipe that uploads every run's evidence as a GitHub Actions artifact, with no evidence branch, and points the manifest's artifact field at it.",
+            "category": "ai",
+            "relativePath": "ai/procedures/publish-evidence-ci-artifact.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "publish-evidence",
+                "ci",
+                "github-actions",
+                "artifacts"
+            ]
+        },
+        {
+            "id": "publish-evidence-azure-blob",
+            "title": "publish-evidence Recipe: Azure Blob Storage",
+            "description": "A publish-evidence recipe that uploads every run's evidence to an Azure Blob Storage container under a commit-pinned prefix with keyless sign-in and lifecycle retention.",
+            "category": "ai",
+            "relativePath": "ai/procedures/publish-evidence-azure-blob.md",
+            "tags": [
+                "testing",
+                "evidence",
+                "devbook",
+                "procedures",
+                "recipes",
+                "publish-evidence",
+                "azure",
+                "blob-storage",
+                "managed-identity",
+                "retention"
             ]
         }
     ]
