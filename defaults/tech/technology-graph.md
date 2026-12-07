@@ -1,6 +1,6 @@
 ---
 title: "Technology Graph"
-date: 2026-12-04
+date: 2026-12-06
 status: Accepted
 tags: [tech, technology-graph, ratings, adopted, hold, packages, tech-radar]
 ---
@@ -55,8 +55,8 @@ graph LR
   meai[Microsoft.Extensions.AI] --> dotnet
   maf[Microsoft Agent Framework] --> meai
   blazor[Blazor] --> aspnet
-  react[React 19] --> vite[Vite]
-  tailwind[Tailwind 4] --> vite
+  maui[.NET MAUI Blazor Hybrid] --> blazor
+  maui --> aspire
   xunit[xUnit v3 on MTP] --> dotnet
   nsub[NSubstitute] --> xunit
   bogus[Bogus] --> xunit

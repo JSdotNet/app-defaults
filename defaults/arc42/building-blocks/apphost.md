@@ -1,6 +1,6 @@
 ---
 title: "Building Block: AppHost"
-date: 2026-12-04
+date: 2026-12-06
 status: Accepted
 tags: [building-blocks, aspire, apphost, orchestration, deployment, structure, c4, aspire-map]
 ---
@@ -21,7 +21,8 @@ on a laptop to `aspire deploy` in Azure (ADR 0002). Part of the
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
-    <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <PackageReference Include="Aspire.Hosting.Maui" />
+    <PackageReference Include="Aspire.Hosting.DevTunnels" />
   </ItemGroup>
 </Project>
 ```
@@ -45,9 +46,18 @@ var api = builder
     .WithReference(db).WaitForCompletion(migrations)
     .WithCommand("reset-db", "Reset database", ResetDatabaseAsync);
 
-builder.AddViteApp("app", "../../App")
+builder.AddDotnetProject("app", "../../App/Contoso.Orders.App.Web/Contoso.Orders.App.Web.csproj")
     .WithReference(api).WaitFor(api)
     .WithBrowserLogs();
+
+// Only when the app ships to desktop or phone (ADR 0009).
+var tunnel = builder.AddDevTunnel("app-tunnel")
+    .WithAnonymousAccess()
+    .WithReference(api.GetEndpoint("https"));
+
+var maui = builder.AddMauiProject("app-maui", "../../App/Contoso.Orders.App.Maui/Contoso.Orders.App.Maui.csproj");
+maui.AddWindowsDevice().WithReference(api);
+maui.AddAndroidEmulator().WithOtlpDevTunnel().WithReference(api, tunnel);
 
 builder.Build().Run();
 ```
@@ -67,15 +77,18 @@ only hand-written input of the generated container level (ADR 0014). Resources s
     "postgres":          { "element": "orders.db", "name": "orders-db", "description": "The Orders module's schema, outbox and notifications.", "technology": "PostgreSQL" },
     "orders-db":         { "element": "orders.db" },
     "orders-files":      { "element": "orders.files", "name": "orders-files", "description": "File bytes behind IFileStorage.", "technology": "Azure Blob Storage" },
-    "app":               { "element": "orders.app", "name": "App", "description": "The UI under src/App/.", "technology": "React + Vite" }
+    "app":               { "element": "orders.app", "name": "App", "description": "The web UI under src/App/.", "technology": "Blazor Web App" },
+    "app-maui":          { "element": "orders.app-maui", "name": "App.Maui", "description": "The desktop and phone UI under src/App/.", "technology": ".NET MAUI Blazor Hybrid" }
   }
 }
 ```
 
 ## Rules
 
-- Projects are added by path with `AddDotnetProject`; frontends with `AddViteApp` (React) or
-  `AddDotnetProject` (Blazor), each with `.WithBrowserLogs()` (ADR 0009).
+- Projects are added by path with `AddDotnetProject`; the Blazor web host too, with
+  `.WithBrowserLogs()`. The MAUI host is added with `AddMauiProject` and one device per target
+  platform, never a `ProjectReference`; iOS and Android reach the API through a dev tunnel
+  (ADR 0009).
 - Migrations run in `Company.Product.MigrationRunner`, a worker that applies every module's
   migrations and exits; each Api waits for its completion (ADR 0006).
 - Settings and secrets are Aspire parameters; nothing secret is committed.
