@@ -28,7 +28,7 @@ builder.Services.AddSingleton<IUsageLog>(_ =>
 
 builder.Services.AddMemoryCache();
 
-// One catalog serves all of defaults/; design is one of its categories.
+// One catalog serves all of defaults/.
 builder.Services.AddSingleton<IDocumentCatalog>(sp =>
 {
     var localPath = FileSystemDocumentCatalog.ResolveDocumentsPath(Environment.GetEnvironmentVariable("JSDOTNET_DOCS_PATH"));

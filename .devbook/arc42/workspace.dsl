@@ -11,7 +11,7 @@ workspace "JSdotNet App Defaults" "The C4 model of the repository that serves th
         nuget = softwareSystem "NuGet.org" "Hosts the published packages." "External"
 
         system = softwareSystem "App Defaults" "Serves the JSdotNet application defaults to agents, the Aspire CLI and devbook projects." {
-            defaults = container "Defaults" "The ADRs, arc42 chapters, technology ratings, AI setup and UX style guide, indexed by index.json." "Markdown" "Content"
+            defaults = container "Defaults" "The ADRs, arc42 chapters, technology ratings and AI setup, indexed by index.json." "Markdown" "Content"
             mcp = container "MCP server" "Serves the defaults as tools, resources, prompts and skills over stdio." "JSdotNet.AppDefaults.Mcp, .NET tool"
             shared = container "Server library" "Catalogs, tools, prompts, resources and the usage log behind the server." "JSdotNet.MCP.Shared, .NET library"
             c4 = container "C4 generator" "Writes the containers, components and code levels of a devbook C4 model from a .NET repository." "JSdotNet.AppDefaults.C4, .NET tool"

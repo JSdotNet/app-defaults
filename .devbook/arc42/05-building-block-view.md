@@ -8,7 +8,7 @@ c4: [system]
 
 | Block | Code | Responsibility |
 | --- | --- | --- |
-| Defaults | `defaults/` | The content: ADRs, arc42 chapters, ratings, AI setup and style guide, registered in `index.json`. Rules: `.agents/rules/defaults.md`. |
+| Defaults | `defaults/` | The content: ADRs, arc42 chapters, ratings, AI setup and config files, registered in `index.json`. Rules: `.agents/rules/defaults.md`. |
 | MCP server | `src/JSdotNet.AppDefaults.Mcp/` | The `jsdotnet-app-defaults` stdio host, packed as a .NET tool and run with `dnx`. |
 | Server library | `src/JSdotNet.MCP.Shared/` | The document catalogs (file system and GitHub), the tools, prompts, resources, served skills and usage log. |
 | C4 generator | `src/JSdotNet.AppDefaults.C4/` | The `jsdotnet-c4` tool: one command per C4 level, with `--check` for drift. |

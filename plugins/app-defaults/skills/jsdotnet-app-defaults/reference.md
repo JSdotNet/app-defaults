@@ -34,7 +34,6 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
 | `tech` | `technology-graph`, `shared`, `backend`, `web`, `tooling` |
-| `design` | The UX style guide: `readme`, `01-color-palette` … `09-interaction-patterns` |
 
 ## Where to start
 
@@ -48,7 +47,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | EF Core, migrations, messaging | `get_guide("0006-persistence-and-messaging")` |
 | Logging, tracing, resilience | `get_guide("0007-observability-and-resilience")` |
 | Authentication, authorization, audit | `get_guide("0008-security")` |
-| Frontend and tokens in code | `get_guide("0009-frontend")` |
+| Frontend | `get_guide("0009-frontend")` |
 | Test stack | `get_guide("0010-testing")` |
 | An MCP server in an app | `get_guide("0011-setting-up-mcp")` |
 | Agents inside an app | `get_guide("0012-agents-in-applications")` |
@@ -62,4 +61,3 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 - Platform: `aspire`, `apphost`, `service-defaults`, `configuration`, `secrets`, `deployment`
 - Quality: `testing`, `playwright`, `opentelemetry`, `logging`, `resilience`, `security`, `zero-trust`
 - Agents: `mcp`, `skills`, `agents-md`, `instructions`
-- Design: `design-tokens`, `color`, `typography`, `spacing`, `motion`, `accessibility`, `customization`
