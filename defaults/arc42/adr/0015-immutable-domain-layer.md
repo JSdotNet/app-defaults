@@ -23,28 +23,38 @@ little. This ADR is therefore a default for **new** applications.
 
 **Status: Proposed — a trial.** A new app opts in by naming this ADR in its own decision record.
 Until this ADR is Accepted, the domain model building block remains the default for every
-other app. On acceptance, that page, the "rich entities" line in
+other app, and its accepted `Order` example is not rewritten. Once Accepted, this ADR
+supersedes these parts of it: the rule "Setters are private; collections are
+`IReadOnlyList<T>`", the `List<T>` fields behind `IReadOnlyList<T>`, the mutable
+`_domainEvents` list with `ClearDomainEvents()`, and `return new Ok<Order>(this)` after a
+mutation. The "rich entities" line in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design) and the
-[Data.{Provider}](../building-blocks/data-provider.md) repository are rewritten to match.
+[Data.{Provider}](../building-blocks/data-provider.md) repository change with it.
 
 ## Decision
 
 **The domain layer is pure and immutable.** An aggregate is a value in time: a behaviour takes
-the current state and its inputs and returns the next state plus the events it caused. Only the
-use case moves from one state to the next.
+the current state and its inputs and returns the next state, carrying the events it caused.
+It composes with ADR 0005 unchanged: every behaviour returns a `Result<T>`, and its `Ok` case
+carries the new instance. Only the use case moves from one state to the next.
 
 ### Rules
 
 1. **No setters and no mutable fields.** State is fixed at construction. Properties are
    get-only or `private init`; there are no `set` accessors and no non-`readonly` fields.
-2. **A behaviour returns a new instance**, never `void`:
-   `Result<Changed<Order>> Submit(DateTimeOffset now)` rather than `void Submit()`. The
-   receiver is unchanged after the call.
+2. **A behaviour returns a new instance**, never `void`: `Result<Order> Submit(DateTimeOffset
+   now)` returns `Invalid` or `Conflict` on failure and `Ok<Order>` with the new order on
+   success. The receiver is unchanged after the call. A behaviour that would return a child
+   (`AddLine`) returns `Result<Order>` too, because the child alone loses the new root; the
+   caller reads the child from the new root.
 3. **Every path to an instance validates (always-valid).** A public factory returns a `Result`
-   for expected input errors; a private constructor guards the invariants. `with` copies the
-   object **without running a constructor**, so it would skip those checks: `with` is used only
-   inside the type, every settable property is `private init` (so outside code cannot `with` it),
-   and every behaviour re-checks the invariants on the copy it built.
+   for expected input errors; a private constructor guards the invariants. A behaviour checks
+   its rules **before** it copies, so a failure never builds an invalid instance. `with` copies
+   the object **without running a constructor or factory**, so it skips those checks: `with` is
+   used only inside the type, every settable property is `private init` (so outside code
+   cannot `with` it), and every behaviour re-checks the invariants on its copy. Value objects
+   already fit — a record with a `Result<T> Create` factory (domain model) — and the same
+   warning holds for them: `with` on a value object bypasses `Create`.
 4. **Collections are immutable**: `ImmutableArray<T>` (small, read-mostly) or `ImmutableList<T>`
    (often appended), never a `List<T>` behind `IReadOnlyList<T>`. A record compares a collection
    member by reference, so a value object that holds a collection overrides `Equals` and
@@ -53,30 +63,25 @@ use case moves from one state to the next.
    record, so two versions of one order are the same order. Its `Version` is the
    optimistic-concurrency token (ADR 0006): the version a state was loaded with is the expected
    version when the next state is saved.
-6. **No ambient input.** The clock, new ids and randomness are arguments: a `now` from
-   `TimeProvider` (ADR 0005), an id from the caller. Domain code never reads
-   `DateTime.UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid()` or `Random.Shared`.
-7. **Domain events are return values.** A behaviour returns `Changed<T>(T State,
-   ImmutableArray<IDomainEvent> Events)`; the aggregate holds no event list and nothing clears
-   one. The strict form is the **decider**: `Decide(command, state) -> events` and
-   `Evolve(state, event) -> state`, with state only ever built by folding events. Use it when a
-   module is event-sourced or its rules are event-shaped; the `Changed<T>` form is the default.
+6. **No ambient input.** The clock, new ids and randomness are arguments: the handler passes a
+   `now` from `TimeProvider`, as ADR 0005 already requires, and an id it created. Domain code
+   never reads `DateTime.UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid()` or `Random.Shared`.
+7. **Domain events travel with the new state.** A behaviour adds its events to an immutable
+   `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns; the repository
+   drains them into the outbox when it saves (ADR 0006), and a loaded instance has none. There
+   is no mutable event list and no `ClearDomainEvents()`. The strict alternative returns events
+   apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
+   `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
+   ever built by folding events. Use it when a module is event-sourced; it is not the default.
 8. **Only the use case swaps the reference.** The handler loads the state, calls one pure
-   domain behaviour, and saves the new state with the expected version and its events in one
-   transaction. Nothing below the handler holds or replaces "the current order".
+   domain behaviour, and saves the new state with the version it loaded as the expected
+   version. It never chains behaviours on a discarded result, and nothing below it holds or
+   replaces "the current order".
 
 ### Example
 
-`Changed<T>` sits beside the marker interfaces in `Company.Product.Core`.
-
-```csharp
-namespace Contoso.Orders.Core;
-
-public sealed record Changed<T>(T State, ImmutableArray<IDomainEvent> Events);
-```
-
-The aggregate: a private constructor, factories, behaviours that return new state plus events,
-and equality by `Id`.
+The aggregate: a private constructor, a factory, behaviours that return the new state with its
+pending events, and equality by `Id`.
 
 ```csharp
 namespace Contoso.Orders.DomainModels;
@@ -97,6 +102,7 @@ public sealed record Order : IAggregateRoot
     public OrderStatus Status { get; private init; }
     public ImmutableArray<OrderLine> Lines { get; private init; }
     public uint Version { get; }
+    public ImmutableArray<IDomainEvent> PendingEvents { get; private init; } = [];
     public decimal Total => Lines.Sum(l => l.LineTotal);
 
     public static Result<Order> Create(Guid id, Guid customerId, Address shippingAddress) =>
@@ -109,22 +115,25 @@ public sealed record Order : IAggregateRoot
                                 OrderStatus status, ImmutableArray<OrderLine> lines, uint version) =>
         new(id, customerId, shippingAddress, status, lines, version);
 
-    public Result<Changed<Order>> AddLine(Guid productId, int quantity, decimal unitPrice)
+    // Returns the new root, not the line; the caller reads the line from it.
+    public Result<Order> AddLine(Guid productId, int quantity, decimal unitPrice)
     {
         if (Status != OrderStatus.Draft) return new Invalid("status", "A submitted order cannot change.");
         if (quantity <= 0) return new Invalid("quantity", "Quantity must be positive.");
 
-        var next = Checked(this with { Lines = Lines.Add(new OrderLine(productId, quantity, unitPrice)) });
-        return new Ok<Changed<Order>>(new(next, []));
+        return new Ok<Order>(Checked(this with { Lines = Lines.Add(new OrderLine(productId, quantity, unitPrice)) }));
     }
 
-    public Result<Changed<Order>> Submit(DateTimeOffset now)
+    public Result<Order> Submit(DateTimeOffset now)
     {
         if (Status != OrderStatus.Draft) return new Invalid("status", "The order is already submitted.");
         if (Lines.IsEmpty) return new Invalid("lines", "An empty order cannot be submitted.");
 
-        var next = Checked(this with { Status = OrderStatus.Submitted });
-        return new Ok<Changed<Order>>(new(next, [new OrderSubmitted(Id, CustomerId, next.Total, now)]));
+        return new Ok<Order>(Checked(this with
+        {
+            Status = OrderStatus.Submitted,
+            PendingEvents = PendingEvents.Add(new OrderSubmitted(Id, CustomerId, Total, now)),
+        }));
     }
 
     // Identity, not value: every version of this order is the same order.
@@ -143,23 +152,23 @@ public sealed record Order : IAggregateRoot
 ```
 
 The use case is the only place the reference moves: load, call the pure domain, save with the
-expected version.
+expected version, and pass every other outcome through.
 
 ```csharp
 namespace Contoso.Orders.Features.SubmitOrder;
 
-internal sealed class SubmitOrderHandler(IOrderRepository orders, TimeProvider clock)
+internal sealed class SubmitOrderHandler(IOrderRepository orders, TimeProvider time)
 {
     public async Task<Result<OrderDto>> Handle(SubmitOrder command, CancellationToken ct)
     {
-        if (await orders.GetByIdAsync(command.OrderId, ct) is not { } order) return new NotFound();
-        if (order.Version != command.Version) return new Conflict(); // the client read a stale order
+        if (await orders.GetByIdAsync(command.OrderId, ct) is not { } loaded) return new NotFound();
+        if (loaded.Version != command.Version) return new Conflict(); // the client read a stale order
 
-        switch (order.Submit(clock.GetUtcNow()))
+        switch (loaded.Submit(time.GetUtcNow()))
         {
-            case Ok<Changed<Order>> { Value: var change }:
-                var saved = await orders.SaveAsync(change.State, expectedVersion: order.Version, change.Events, ct);
-                return saved ? new Ok<OrderDto>(OrderDto.From(change.State)) : new Conflict();
+            case Ok<Order> ok:
+                var saved = await orders.SaveAsync(ok.Value, expectedVersion: loaded.Version, ct);
+                return saved ? new Ok<OrderDto>(OrderDto.From(ok.Value)) : new Conflict();
             case Invalid invalid: return invalid;
             case NotFound notFound: return notFound;
             case Conflict conflict: return conflict;
@@ -171,8 +180,9 @@ public interface IOrderRepository
 {
     Task<Order?> GetByIdAsync(Guid id, CancellationToken ct);
 
+    // Writes next and drains next.PendingEvents to the outbox in one transaction.
     // false: the stored version is no longer expectedVersion; the handler returns Conflict.
-    Task<bool> SaveAsync(Order next, uint expectedVersion, ImmutableArray<IDomainEvent> events, CancellationToken ct);
+    Task<bool> SaveAsync(Order next, uint expectedVersion, CancellationToken ct);
 }
 ```
 
@@ -180,10 +190,10 @@ public interface IOrderRepository
 
 | Layer (ADR 0003) | Holds | Changes from the mutable default |
 |---|---|---|
-| `Company.Product.Core` | Markers, `Result<T>`, `Changed<T>` | Adds `Changed<T>` |
-| Module `DomainModels/` | Pure records: aggregates, entities, value objects, events | No setters, no event list, no clock |
+| `Company.Product.Core` | Markers, `Result<T>` | None |
+| Module `DomainModels/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
 | Module `Features/` handlers (ADR 0005) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
-| `{Module}.Data.{Provider}` (ADR 0006) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; events arrive as an argument |
+| `{Module}.Data.{Provider}` (ADR 0006) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
 | API, frontend | Unchanged | Still records and DTOs only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
@@ -194,17 +204,20 @@ changed, so the repository decides per aggregate:
   original `Version` is `expectedVersion`, so EF Core's concurrency check compares the right
   token. The domain stays free of EF Core shapes.
 - **Constructor binding.** When the record's shape maps one to one, EF Core binds the
-  constructor and owned or complex types directly; the repository still detaches the loaded
-  instance and sets the original version before `Update(next)`.
+  constructor and owned or complex types directly; the repository detaches the loaded
+  instance, calls `Update(next)` and sets the `Version` property's original value to
+  `expectedVersion`. `PendingEvents` is ignored in the mapping.
 
-**A dropped return value is a silent bug**: `order.Submit(now);` compiles and changes nothing.
-Every app on this ADR enables an analyzer as an error: `CA1806` with the domain behaviours
-listed in `dotnet_code_quality.CA1806.additional_use_results_methods`, or a small Roslyn
-analyzer that flags any discarded `Result<Changed<T>>`. JetBrains' `[MustUseReturnValue]` adds
-the IDE hint.
+**A discarded result is a silent bug**: `order.Submit(now);` compiles and changes nothing. The
+exhaustive `switch` (CS8509 as an error, ADR 0001) catches an unhandled outcome but not a
+discarded one, so every app on this ADR enables an analyzer as an error: `CA1806` with the
+domain behaviours listed in `dotnet_code_quality.CA1806.additional_use_results_methods`, or a
+small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`. JetBrains'
+`[MustUseReturnValue]` adds the IDE hint.
 
-**Tests** stay pure (ADR 0010): call the behaviour, assert on the returned state and events,
-and assert the original instance is unchanged. No doubles, no fake clock — `now` is an argument.
+**Tests** stay pure (ADR 0010): call the behaviour, assert on the returned state and its
+`PendingEvents`, and assert the original instance is unchanged. No doubles, no fake clock —
+`now` is an argument.
 
 ## Consequences
 
@@ -214,15 +227,15 @@ and assert the original instance is unchanged. No doubles, no fake clock — `no
 - **Before and after are both in hand**, so diff, undo, audit and "what changed" come free.
 - **No half-applied mutation.** A rule that fails returns before anything new exists.
 - **Pure tests**: inputs in, state and events out, nothing to arrange beyond values.
-- **A path to event sourcing.** `Changed<T>` is one step from a decider; a module can switch
-  without changing its handlers' shape.
+- **A path to event sourcing.** Events already travel with each state change; a module can
+  move to a decider without changing its handlers' shape.
 - Time, ids and randomness are explicit, so behaviour is deterministic.
 
 ### Negative
 
-- **A discarded return value is a silent bug** until the analyzer is in place; the analyzer is
-  part of adopting this ADR, not an extra.
-- **Verbosity on wide aggregates.** Each behaviour builds a copy and a `Changed<T>`; an
+- **A discarded result is a silent bug** until the analyzer is in place; the analyzer is part
+  of adopting this ADR, not an extra.
+- **Verbosity on wide aggregates.** Each behaviour checks, copies and re-checks; an
   aggregate with dozens of behaviours shows it. Splitting the aggregate is often the real fix.
 - **Persistence and rehydration need design**: explicit mapping or constructor binding,
   detaching tracked instances, and setting the original concurrency token by hand.
