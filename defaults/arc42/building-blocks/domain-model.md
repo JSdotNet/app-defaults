@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Domain Model"
-date: 2026-12-04
+date: 2026-12-09
 status: Accepted
 tags: [building-blocks, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4]
 ---
@@ -9,6 +9,10 @@ tags: [building-blocks, ddd, domain-model, aggregates, value-objects, domain-eve
 The `DomainModels/` folder of a [module](module.md): the aggregates, entities and value
 objects that hold the module's state and guard its invariants. The approach is in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design).
+
+A new app may instead trial the immutable domain layer of
+[ADR 0015](../adr/0015-immutable-domain-layer.md) (Proposed); this page stays the default until
+that ADR is Accepted.
 
 ## Marker interfaces
 

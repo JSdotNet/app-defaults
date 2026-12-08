@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-08
+date: 2026-12-09
 status: Accepted
 tags: [arc42, adr, index, numbering, retired]
 ---
@@ -26,12 +26,13 @@ frontend framework — as its own ADRs.
 | [0012](adr/0012-agents-in-applications.md) | Agents in Applications | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0013](adr/0013-agent-ready-repository.md) | Agent-Ready Repository | One `AGENTS.md` wrapped per host, path-scoped rules, this server through `dnx` |
 | [0014](adr/0014-generated-c4-model.md) | Generated C4 Model | The C4 containers, components and code levels generated from the code by `jsdotnet-c4` |
+| [0015](adr/0015-immutable-domain-layer.md) | Immutable Domain Layer | **Proposed, a trial for new apps:** immutable records, behaviours returning new state plus events, the use case saving with the expected version |
 
 ## Retired numbers
 
 The ADRs were consolidated into the set above. The old numbers 0001 to 0019 are retired and
 never reused; this table maps each old ADR to the one that replaces it. Git history keeps the old
-text. ADRs 0010 to 0014 replace no old ADR.
+text. ADRs 0010 to 0015 replace no old ADR.
 
 | Old ADR | Old title | Replaced by |
 |---|---|---|
