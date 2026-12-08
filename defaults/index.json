@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-07T14:23:30Z",
+    "generated": "2026-12-08T20:15:23Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -511,9 +511,26 @@
             ]
         },
         {
+            "id": "pipeline",
+            "title": "Building Block: Pipeline",
+            "description": "Prescribes GitHub Actions pull-request, deploy and after-deploy workflows, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
+            "category": "structures",
+            "relativePath": "arc42/building-blocks/pipeline.md",
+            "tags": [
+                "building-blocks",
+                "pipeline",
+                "ci-cd",
+                "github-actions",
+                "dependabot",
+                "lock-files",
+                "auto-merge",
+                "rollback"
+            ]
+        },
+        {
             "id": "07-deployment-view",
             "title": "07 Deployment View",
-            "description": "Makes Aspire the infrastructure code deployed with aspire deploy to Azure Container Apps, with per-environment secrets, a GitHub Actions pipeline, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
+            "description": "Maps each building block onto Azure Container Apps deployed with aspire deploy from the AppHost, Aspire as the only infrastructure code, and per-environment parameters and secrets in Key Vault.",
             "category": "designs",
             "relativePath": "arc42/07-deployment-view.md",
             "tags": [
@@ -523,13 +540,9 @@
                 "aspire-deploy",
                 "azure-container-apps",
                 "bicep",
-                "secrets",
-                "ci-cd",
-                "github-actions",
-                "dependabot",
-                "lock-files",
-                "auto-merge",
-                "rollback"
+                "environments",
+                "key-vault",
+                "managed-identity"
             ]
         },
         {
@@ -556,6 +569,19 @@
                 "real-time",
                 "secrets",
                 "validation"
+            ]
+        },
+        {
+            "id": "09-architecture-decisions",
+            "title": "09 Architecture Decisions",
+            "description": "Indexes the inherited ADRs 0001 to 0014 with what each decides, for a project chapter 09 to link beside its local ADRs.",
+            "category": "designs",
+            "relativePath": "arc42/09-architecture-decisions.md",
+            "tags": [
+                "arc42",
+                "architecture-decisions",
+                "adr",
+                "index"
             ]
         },
         {

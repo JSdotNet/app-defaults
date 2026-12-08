@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Data.{Provider}"
-date: 2026-11-25
+date: 2026-12-08
 status: Accepted
 tags: [building-blocks, data, ef-core, persistence, migrations, outbox, repository, structure]
 ---
@@ -79,5 +79,11 @@ on every change with `IsConcurrencyToken()`, as the golden-setup template's `Ite
 - Integration events go to the outbox in the same `SaveChangesAsync`; a dispatcher
   publishes them (ADR 0006).
 - Migrations live here and run through the `MigrationRunner` resource in the
-  [AppHost](apphost.md); the Api never migrates on startup.
+  [AppHost](apphost.md), in every environment, local included; the Api never migrates on
+  startup.
+- A migration is generated in the same change as the model change, named for its business
+  intent and reviewed like code; an operation that loses data is called out in the pull
+  request with its rollback or mitigation.
+- A migration that removes or rewrites data is split so the deploy before it stays
+  compatible: expand first, contract in a later release.
 - Query handlers may project straight to DTOs with EF Core; no second data-access library.

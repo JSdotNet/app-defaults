@@ -37,7 +37,7 @@ is watched).
 - Every flag has an owner and a removal point, and is deleted once the feature is released.
 - Prefer one coarse release flag per feature over scattered low-level toggles; never nest them.
 - A flag never bypasses a security or data-integrity rule.
-- A flagged rollout is paired with telemetry and a rollback path ([07](07-deployment-view.md)).
+- A flagged rollout is paired with telemetry and a rollback path ([pipeline](building-blocks/pipeline.md#rollback)).
 
 ## Idempotency
 

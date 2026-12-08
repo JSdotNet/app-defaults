@@ -32,7 +32,7 @@ architecture, patterns, C# style, testing, observability, or another technical d
 |---|---|
 | `defaults/` | The application defaults the `jsdotnet-app-defaults` MCP server serves, shaped like a devbook `.devbook/` |
 | `defaults/index.json` | The one document metadata index — update it whenever a doc changes |
-| `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07` and `08`, and the C4 seed `workspace.dsl` |
+| `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
 | `defaults/arc42/adr/` | ADRs 0001–0014 as `NNNN-title.md`, rewritten in place; `README.md` maps retired numbers |
 | `defaults/arc42/building-blocks/` | One page per building block of `05-building-block-view.md` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |

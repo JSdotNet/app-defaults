@@ -62,7 +62,7 @@ A package the team publishes itself goes in `<minPublishAgeExceptions>` as
 - CI restores with `--locked-mode`, so a lock file that does not match fails the build.
 - A Dependabot NuGet pull request regenerates every lock file before its checks run, because
   Dependabot rewrites only the direct consumers' and leaves the transitive pins stale (NU1004):
-  [07 Lock files on NuGet updates](../07-deployment-view.md#lock-files-on-nuget-updates).
+  [Pipeline: lock files on NuGet updates](../building-blocks/pipeline.md#lock-files-on-nuget-updates).
 
 **Scripts.** Repository automation is C# file-based apps: one `verb-noun.cs` per script in
 `scripts/`, run with `dotnet run scripts/<name>.cs`, packages declared with `#:package`
