@@ -1,6 +1,6 @@
 ---
 title: "ADR 0009: Frontend"
-date: 2026-12-06
+date: 2026-12-08
 status: Accepted
 tags: [frontend, ui, blazor, maui, blazor-hybrid, razor-class-library, design-tokens, css-variables, openapi, component-catalog, aspire, adr]
 ---
@@ -11,7 +11,7 @@ tags: [frontend, ui, blazor, maui, blazor-hybrid, razor-class-library, design-to
 An app may need a web UI, a desktop and phone app, or both. Writing the UI twice, in two
 languages, doubles the components, the tests and the places the style guide can drift. The
 team builds in C#, and the API contract is already a .NET artifact. Hard-coded colours and
-sizes drift from the style guide in `defaults/design/`.
+sizes drift from the project's style guide.
 
 ## Decision
 
@@ -38,10 +38,10 @@ Every UI follows these rules:
   telemetry like every other resource (ADR 0007).
 - It calls the API only through the client generated from the API's OpenAPI document
   (ADR 0004), registered by each host with the service-discovery address.
-- It takes colours, typography, spacing and motion from the `defaults/design/` tokens as CSS
-  custom properties in one stylesheet in `Components`, used from CSS isolation files.
-  Components never hard-code a colour, font or size; a theme or dark mode swaps the property
-  values, not the components.
+- It takes colours, typography, spacing and motion from the project's design tokens, kept in
+  its `.devbook/design/`, as CSS custom properties in one stylesheet in `Components`, used
+  from CSS isolation files. Components never hard-code a colour, font or size; a theme or
+  dark mode swaps the property values, not the components.
 - The component catalog is a page in `Components` that shows every shared component in
   isolation, styled by the tokens; the Web host routes it in Development only.
 - The Playwright suite (ADR 0010) covers the UI end to end through the Web host. Because both
@@ -84,7 +84,6 @@ Tailwind); `tech/` rates them `hold`.
 
 ## References
 
-- [defaults/design/ style guide](../../design/README.md)
 - [defaults/tech/ technology ratings](../../tech/technology-graph.md)
 - [Blazor Hybrid with .NET MAUI](https://learn.microsoft.com/aspnet/core/blazor/hybrid/tutorials/maui-blazor-web-app)
 - [ASP.NET Core Blazor CSS isolation](https://learn.microsoft.com/aspnet/core/blazor/components/css-isolation)

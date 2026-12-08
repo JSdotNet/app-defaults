@@ -1,7 +1,7 @@
 {
   "name": "app-defaults",
   "version": "4.0.0",
-  "description": "Skills for the jsdotnet-app-defaults MCP server: look up and apply the JSdotNet application defaults (ADRs, building blocks, crosscutting concepts) and the design tokens, audit a repository against them, plan migrations, turn usage into issues, and smoke-test the server.",
+  "description": "Skills for the jsdotnet-app-defaults MCP server: look up and apply the JSdotNet application defaults (ADRs, building blocks, crosscutting concepts), audit a repository against them, plan migrations, turn usage into issues, and smoke-test the server.",
   "author": {
     "name": "JSdotNet"
   },
@@ -13,8 +13,6 @@
     "guidelines",
     "architecture",
     "adr",
-    "design-tokens",
-    "style-guide",
     "csharp",
     "dotnet",
     "mcp"

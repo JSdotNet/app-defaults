@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.jsdotnet/app-defaults",
   "title": "JSdotNet Application Defaults",
-  "description": "The JSdotNet application defaults for .NET apps: ADRs, building blocks, recommendations and design, as tools, prompts and defaults:// resources.",
+  "description": "The JSdotNet application defaults for .NET apps: ADRs, building blocks, recommendations and technology ratings, as tools, prompts and defaults:// resources.",
   "version": "__VERSION__",
   "repository": {
     "url": "https://github.com/JSdotNet/app-defaults",

@@ -1,8 +1,7 @@
 # JSdotNet App Defaults Plugin
 
 Skills for working with the **`jsdotnet-app-defaults`** MCP server, the one server that serves
-every document under `defaults/`: ADRs, building blocks, crosscutting concepts, AI setup, and the
-UX style guide (the `design` category).
+every document under `defaults/`: ADRs, building blocks, crosscutting concepts, AI setup, configuration and technology ratings.
 
 ## Skills
 
@@ -12,10 +11,7 @@ UX style guide (the `design` category).
 | `gap-analysis` | Auditing a whole repository against the defaults |
 | `migration-planning` | Planning incremental refactoring toward the defaults |
 | `feedback-loop` | Turning the server's usage logs into improvement issues |
-| `design-token-lookup` | Finding the right color, typography, spacing or motion token |
-| `ui-component-styling` | Styling a component with the design tokens |
-| `design-customization` | Overriding the project's brand and semantic colors |
-| `test-server` | Smoke-testing the server, the `design` category included, after install or upgrade |
+| `test-server` | Smoke-testing the server after install or upgrade |
 | `c4-containers` | Generating the C4 container level from the Aspire AppHost |
 | `c4-components` | Generating the C4 component level from the `.csproj` graph |
 | `c4-code` | Generating the C4 code level from the domain abstractions |

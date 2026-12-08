@@ -20,7 +20,6 @@ joined with commas, and its `description` is copied from the rule. Check that `a
 | Topic | Paths | Covers |
 |---|---|---|
 | [defaults](defaults.md) | `defaults/arc42/**`, `defaults/ai/**`, `defaults/tech/**`, `defaults/index.json` | Doc taxonomy, front matter, `defaults/index.json` |
-| [design-content](design-content.md) | `defaults/design/**` | Style-guide authoring, customization boundary, its index entries |
 | [mcp-server](mcp-server.md) | `src/**`, `tests/**` | Server invariants and the coverage floor |
 
 Rules that apply to the whole repository stay in [`AGENTS.md`](../../AGENTS.md), which points

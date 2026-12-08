@@ -156,12 +156,12 @@ public sealed class DefaultsCatalogTests
     }
 
     [Fact]
-    public async Task ListDocuments_IncludesDesignCategory()
+    public async Task ListDocuments_IncludesAdrsAndNoDesignCategory()
     {
         IDocumentCatalog catalog = new FileSystemDocumentCatalog();
         var docs = await catalog.ListDocumentsAsync(TestContext.Current.CancellationToken);
-        Assert.Contains(docs, d => d.Category == "design");
         Assert.Contains(docs, d => d.Category == "adrs");
+        Assert.DoesNotContain(docs, d => d.Category == "design");
     }
 
     [Fact]
