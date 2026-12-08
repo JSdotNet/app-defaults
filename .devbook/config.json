@@ -1,0 +1,322 @@
+{
+  "id": "app-defaults",
+  "components": {
+    "devbook": {
+      "pluginVersion": "1.41.0",
+      "contractVersion": 45,
+      "adopted": [
+        "arc42",
+        "tech",
+        "ai"
+      ],
+      "procedures": {
+        "adopted": [
+          "test-evidence",
+          "pr-evidence",
+          "c4-containers",
+          "c4-components",
+          "c4-code"
+        ]
+      },
+      "materialized": {
+        ".agents/rules/devbook-ai.md": {
+          "from": "1.41.0",
+          "hash": "sha256:95c5aa32a1d7c00f03bea6cc4fe6252da0f5dadfc099e225dac51e99e39c8de3",
+          "managed": true
+        },
+        ".agents/rules/devbook-arc42.md": {
+          "from": "1.41.0",
+          "hash": "sha256:424990d0620c08ac9c8bf202ceb05f326c1877735406d55bcc936f5e99886cca",
+          "managed": true
+        },
+        ".agents/rules/devbook-chapter-metadata.md": {
+          "from": "1.41.0",
+          "hash": "sha256:2a85ea6d1de647ef08e447f4fc30a6a86b5db39cf4a1ea501c107db8911a659e",
+          "managed": true
+        },
+        ".agents/rules/devbook-naming.md": {
+          "from": "1.41.0",
+          "hash": "sha256:d5c173366c77a20425822aeeeda3246727aca0240949e815d761693dcb99a47a",
+          "managed": true
+        },
+        ".agents/rules/devbook-tech.md": {
+          "from": "1.41.0",
+          "hash": "sha256:839862e4265b9489f394e98be558367d8e8fe8940713606934e05fd226c58b2f",
+          "managed": true
+        },
+        ".agents/rules/devbook-writing.md": {
+          "from": "1.41.0",
+          "hash": "sha256:0c848c78ebb85f4829ab0a2b44493b0df55e116990f316543943aece1e7cdf48",
+          "managed": true
+        },
+        ".agents/skills/c4-code.md": {
+          "from": "1.41.0",
+          "hash": "sha256:2d926f01b9da4430131512349b235f7a652e1114a76285ceb809a5c485afbf27",
+          "managed": true
+        },
+        ".agents/skills/c4-components.md": {
+          "from": "1.41.0",
+          "hash": "sha256:33db9bcd085f132b2ff56c05a8e55a857f1bc03e5595dfd6c6cee7ac92ecfc17",
+          "managed": true
+        },
+        ".agents/skills/c4-containers.md": {
+          "from": "1.41.0",
+          "hash": "sha256:16c83be37d786857ccc78e88f827d023fe62f02a0096f55fddb375e9301ba7cb",
+          "managed": true
+        },
+        ".agents/skills/pr-evidence.md": {
+          "from": "1.41.0",
+          "hash": "sha256:ae31a39d38f58897f65b3483c6c44d5e9110d48e911eaba6177aaf50b38f7617",
+          "managed": true
+        },
+        ".agents/skills/test-evidence.md": {
+          "from": "1.41.0",
+          "hash": "sha256:807595074abcd81f58bf851083300f64a5d49a27fb6a223ce4440e30df6b2463",
+          "managed": true
+        },
+        ".claude/rules/devbook-ai.md": {
+          "from": "1.41.0",
+          "hash": "sha256:71565ce2531437853a08501a5631f5ee2ae0d17b012e499bf0d0a8f42a829b58",
+          "managed": true
+        },
+        ".claude/rules/devbook-arc42.md": {
+          "from": "1.41.0",
+          "hash": "sha256:a8a60911deea32f3e0e33bb7d81aef93d3c2db7cb6e06d637b9e2014b16e9af9",
+          "managed": true
+        },
+        ".claude/rules/devbook-chapter-metadata.md": {
+          "from": "1.41.0",
+          "hash": "sha256:5f317ca4e0c59cdae8dd2dfe99566115cabf6955e998e2e9fa3148dbd6d63a54",
+          "managed": true
+        },
+        ".claude/rules/devbook-naming.md": {
+          "from": "1.41.0",
+          "hash": "sha256:21e942583e0cdcac06f8840f12faab65c1e7a2568707f227fc4607fb4c45059f",
+          "managed": true
+        },
+        ".claude/rules/devbook-tech.md": {
+          "from": "1.41.0",
+          "hash": "sha256:6e8ad7dcafeb8fe02cb344761641e2123794195ec7e6cf9405760928e6d39e55",
+          "managed": true
+        },
+        ".claude/rules/devbook-writing.md": {
+          "from": "1.41.0",
+          "hash": "sha256:48255aa0bd1faa50fe969784ecee8dc6ae244fcad351827ba7f7a29afd4d5d82",
+          "managed": true
+        },
+        ".claude/skills/c4-code/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:b5eceb67d19908afc0b5b60a289c6be1d7f36f8e5c1aa1496f3b9cd24e2ea430",
+          "managed": true
+        },
+        ".claude/skills/c4-components/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:41fdca85fdcc0e423cf9e2e32dd98218d44527be9183ea8a104eaa63ed9e0ff7",
+          "managed": true
+        },
+        ".claude/skills/c4-containers/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:3f08791fb2baced8afc273abd76ea7727634c39910f0d9f03d0bee9ae7d20e73",
+          "managed": true
+        },
+        ".claude/skills/pr-evidence/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:9168bd5f70d762966beed7a21669ab6530357e9f2f692b80e03a31de2cea556b",
+          "managed": true
+        },
+        ".claude/skills/test-evidence/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:05dd515b00ae2e918d9cf830fcf7cc8914050184fc3d810e5bb021de0d2521e3",
+          "managed": true
+        },
+        ".devbook/_tools/devbook-meta": {
+          "from": "1.41.0",
+          "hash": "sha256:4cec3436079730814a0d14e081b37037208ef38a4dde601850c28b078fa9e426",
+          "managed": true
+        },
+        ".devbook/_tools/devbook-tech": {
+          "from": "1.41.0",
+          "hash": "sha256:516d3085d0036802d5592773dfb4d81778a0c30b486972c1cfa30b37c3416c49",
+          "managed": true
+        },
+        ".github/copilot-instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:bd25a2bfab8292f8fd17a5cadc6d794207b975bd3d9941f0dff9b36c0fe5bfda",
+          "managed": false
+        },
+        ".github/instructions/devbook-ai.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:2b4060d4b8b3eb5a32783993eccb566f14ffa9fe08a3f4ed397584317a052664",
+          "managed": true
+        },
+        ".github/instructions/devbook-arc42.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:52047a3e078a538a6be9becb04605244c6bcc5fba45e1a71f8e5fcc1ae35d188",
+          "managed": true
+        },
+        ".github/instructions/devbook-chapter-metadata.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:50a0b8165308515c590e1115e5bfc7921ff164def76062397438e0f9ae384564",
+          "managed": true
+        },
+        ".github/instructions/devbook-naming.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:552462f07195ec7fbcb07d0c15431b0c4c4ddb32fd78e0520093cd7ba2dcfc20",
+          "managed": true
+        },
+        ".github/instructions/devbook-tech.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:b5e876e4851849a2f9dc75fabb595cde1fb1a9e7eeb5d509a5bfa7fc0586ec97",
+          "managed": true
+        },
+        ".github/instructions/devbook-writing.instructions.md": {
+          "from": "1.41.0",
+          "hash": "sha256:a7b3ac803077367412bfc5c30008ea32acb7b72c4b748d51df7be536f24cf093",
+          "managed": true
+        },
+        ".github/skills/c4-code/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:b5eceb67d19908afc0b5b60a289c6be1d7f36f8e5c1aa1496f3b9cd24e2ea430",
+          "managed": true
+        },
+        ".github/skills/c4-components/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:41fdca85fdcc0e423cf9e2e32dd98218d44527be9183ea8a104eaa63ed9e0ff7",
+          "managed": true
+        },
+        ".github/skills/c4-containers/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:3f08791fb2baced8afc273abd76ea7727634c39910f0d9f03d0bee9ae7d20e73",
+          "managed": true
+        },
+        ".github/skills/pr-evidence/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:9168bd5f70d762966beed7a21669ab6530357e9f2f692b80e03a31de2cea556b",
+          "managed": true
+        },
+        ".github/skills/test-evidence/SKILL.md": {
+          "from": "1.41.0",
+          "hash": "sha256:05dd515b00ae2e918d9cf830fcf7cc8914050184fc3d810e5bb021de0d2521e3",
+          "managed": true
+        },
+        ".github/workflows/devbook-meta.yml": {
+          "from": "1.41.0",
+          "hash": "sha256:ea72d3bea3f3c4cdd0bee1930ee65f325545e03cb4a42e52d2d1074b61e03006",
+          "managed": true
+        },
+        "AGENTS.md#devbook": {
+          "from": "1.41.0",
+          "hash": "sha256:5f1cc7a15bdd619b0c50c9f369106d28ffca68796d0a8cc44694db84d3f770f5",
+          "managed": true
+        },
+        "CLAUDE.md": {
+          "from": "1.41.0",
+          "hash": "sha256:b7c171a48bd9b28f7d7ce5d9d308bc78a20e82b23cc7f5663403a965a4b21e18",
+          "managed": false
+        }
+      },
+      "migrations": [
+        {
+          "id": "001-start-is-run",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "002-debug-is-diagnose",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "003-show-removed",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "004-start-binding-is-run",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "010-terms-live-in-domain-md",
+          "result": "not-applicable"
+        },
+        {
+          "id": "011-context-md",
+          "result": "not-applicable"
+        },
+        {
+          "id": "012-no-checkout-overlay",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "013-decision-rungs-are-domains",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "015-openspec-verbs",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "017-invariants-under-domain",
+          "result": "not-applicable"
+        },
+        {
+          "id": "018-behaviour-titles",
+          "result": "not-applicable"
+        },
+        {
+          "id": "021-no-review-triad",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "027-procedures-in-devbook",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "030-linked-walkthroughs",
+          "result": "not-applicable"
+        },
+        {
+          "id": "030-scenario-tools",
+          "result": "not-applicable"
+        },
+        {
+          "id": "032-scenarios-md",
+          "result": "not-applicable"
+        },
+        {
+          "id": "033-c4-workspace",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "035-delivery-path-stages",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "037-flows-in-their-chapters",
+          "result": "not-applicable"
+        },
+        {
+          "id": "038-journey-specs-own-runner",
+          "result": "not-applicable"
+        },
+        {
+          "id": "038-workflow-state-leaves-the-chapter",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "039-context-map-joins-c4",
+          "result": "not-applicable"
+        },
+        {
+          "id": "039-no-derived-index",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "040-c4-procedures",
+          "applied": "2026-12-08"
+        },
+        {
+          "id": "045-numbered-records",
+          "applied": "2026-12-08"
+        }
+      ]
+    }
+  }
+}

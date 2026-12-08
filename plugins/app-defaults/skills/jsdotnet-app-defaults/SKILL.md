@@ -1,6 +1,6 @@
 ---
 name: jsdotnet-app-defaults
-description: "Use the jsdotnet-app-defaults MCP server: which tool, category or prompt answers a question about the JSdotNet application defaults (ADRs, building blocks, crosscutting concepts, AI setup, design tokens), and how to cite the answer. Use when: looking up a default before writing code, choosing a tool or prompt, starting a new app, reviewing against the defaults, or proposing an ADR."
+description: "Use the jsdotnet-app-defaults MCP server: which tool, category or prompt answers a question about the JSdotNet application defaults (ADRs, building blocks, crosscutting concepts, AI setup, technology ratings), and how to cite the answer. Use when: looking up a default before writing code, choosing a tool or prompt, starting a new app, reviewing against the defaults, or proposing an ADR."
 ---
 
 # jsdotnet-app-defaults
@@ -26,5 +26,4 @@ The server's own skill (ADR 0011). Tools, categories, document ids and tags are 
    is recorded as the application's own ADR, never guessed.
 6. **Nothing covers it** → say so and use `propose-adr`; never answer from memory.
 
-For the `design` category, use the `design-token-lookup`, `ui-component-styling` and
-`design-customization` skills. `get_usage_logs` is for the `feedback-loop` skill only.
+`get_usage_logs` is for the `feedback-loop` skill only.

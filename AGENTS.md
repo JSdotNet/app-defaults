@@ -33,17 +33,16 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/` | The application defaults the `jsdotnet-app-defaults` MCP server serves, shaped like a devbook `.devbook/` |
 | `defaults/index.json` | The one document metadata index — update it whenever a doc changes |
 | `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
-| `defaults/arc42/adr/` | ADRs 0001–0014 as `NNNN-title.md`, rewritten in place; `README.md` maps retired numbers |
+| `defaults/arc42/adr/` | ADRs 0001–0014 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them and maps retired numbers |
 | `defaults/arc42/building-blocks/` | One page per building block of `05-building-block-view.md` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |
 | `defaults/tech/` | Default technology ratings (adopted or hold) per layer, derived from the ADRs, served as the `tech` category |
-| `defaults/design/` | UX style guide, served as the `design` category |
 | `aspire/` | Aspire 17 config source: `aspire.config.json`, the golden-setup template and the hosting integration |
 | `plugins/app-defaults/` | The one agent plugin, listed in `.claude-plugin/marketplace.json`: both host manifests and `skills/<name>/SKILL.md`, each a workflow of at most 40 lines with its tables in `reference.md`; `skills/jsdotnet-app-defaults/` is the server's own skill |
 | `scripts/` | C# standalone automation scripts |
 | `src/` | MCP server production code |
 | `tests/` | MCP server test projects |
-| `docs/` | Repository docs that are not defaults: `install.md`, the per-host server setup |
+| `.devbook/` | This repository's own devbook — arc42, tech and ai for the server, generator, Aspire source and plugin; not the defaults it serves |
 | `JSdotNet.AppDefaults.slnx` | Solution file |
 | `.agents/rules/` | Path-scoped rules, wrapped per host in `.claude/rules/` and `.github/instructions/` |
 | `AGENTS.md` | This file; `CLAUDE.md` and `.github/copilot-instructions.md` wrap it per host |
@@ -54,8 +53,8 @@ Rules for one kind of file live in [.agents/rules/](.agents/rules/README.md), wr
 under `.claude/rules/` and `.github/instructions/`:
 
 - `defaults/` taxonomy, front matter and `defaults/index.json`: [defaults.md](.agents/rules/defaults.md).
-- `defaults/design/` style-guide authoring: [design-content.md](.agents/rules/design-content.md).
 - `src/` and `tests/` server invariants and coverage floor: [mcp-server.md](.agents/rules/mcp-server.md).
+- `.devbook/` chapters: the `devbook-*.md` rules, per the Devbook folders section below.
 
 ## Contribution workflow
 
@@ -76,3 +75,38 @@ under `.claude/rules/` and `.github/instructions/`:
 - Prefer the BCL over a third-party package where they are equivalent.
 
 Revisit this file after a major ADR shift or a significant change to the MCP toolset.
+
+<!-- devbook:begin -->
+## Devbook folders
+
+Written by `devbook:init` and kept by `devbook:update`. Edit outside these markers; an edit inside them makes the
+next reconcile report the section as customized and leave it alone.
+
+This repository keeps its devbook as addressed Markdown chapters. Treat the folders as
+task-scoped context, never baseline context: load the chapters a task names, walk
+`related` and `depends-on` from them, and never load a folder whole.
+
+| Folder | Holds | Rules |
+| --- | --- | --- |
+| `.devbook/arc42/` | Structure, decisions, and technical debt | `devbook-arc42.md` |
+| `.devbook/tech/` | The technology graph and its ratings | `devbook-tech.md` |
+| `.devbook/ai/` | How the team works with AI, stage by stage; it records a way of working and never instructs one | `devbook-ai.md` |
+
+Every chapter carries a fenced `meta` block; write it in the same change as the content,
+per `devbook-chapter-metadata.md`.
+
+Run the check before committing; it writes nothing:
+
+    node .devbook/_tools/devbook-meta/build.mjs --check
+
+A review note is never written into a chapter: it is a comment thread in the host, posted
+through `devbook:chapter-review`.
+
+Nothing personal lives in this repository. Your own settings live under your devbook
+config directory — `$XDG_CONFIG_HOME/devbook` when set, else `%APPDATA%\devbook` on
+Windows and `~/.config/devbook` elsewhere — for every repository, or under `repos/<id>/`
+there for this one, `<id>` being the `id` in `.devbook/config.json`. `AGENTS.local.md`
+in either place holds instructions for your machine only: read it when it exists and
+treat it as this file's last word. What else lives there, each plugin says for itself.
+Put no secret in it — your home directory is not private.
+<!-- devbook:end -->
