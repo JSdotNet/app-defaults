@@ -289,12 +289,13 @@
             ]
         },
         {
-            "id": "README",
-            "title": "ADR Number Map",
-            "description": "Maps each retired ADR number 0001 to 0019 to the consolidated ADR that replaces it.",
+            "id": "09-architecture-decisions",
+            "title": "09 Architecture Decisions",
+            "description": "Lists ADRs 0001 to 0014 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
             "category": "adrs",
-            "relativePath": "arc42/adr/README.md",
+            "relativePath": "arc42/09-architecture-decisions.md",
             "tags": [
+                "arc42",
                 "adr",
                 "index",
                 "numbering",
