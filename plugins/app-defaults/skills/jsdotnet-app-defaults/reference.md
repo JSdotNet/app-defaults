@@ -28,9 +28,9 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Category | Holds |
 |---|---|
-| `adrs` | ADRs `0001`–`0013` and the numbering `README` |
+| `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them and maps retired numbers |
 | `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
-| `structures` | `05-building-block-view` and the building blocks: `module`, `domain-model`, `api`, `data-provider`, `apphost`, `service-defaults`, `test-harness`, `notifications`, `file-storage` |
+| `structures` | `05-building-block-view` and the building blocks: `module`, `domain-model`, `api`, `data-provider`, `apphost`, `service-defaults`, `test-harness`, `notifications`, `file-storage`, `pipeline` |
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
 | `tech` | `technology-graph`, `shared`, `backend`, `web`, `tooling` |

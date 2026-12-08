@@ -1,6 +1,6 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-06
+date: 2026-12-08
 status: Accepted
 tags: [arc42, building-blocks, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
@@ -44,6 +44,7 @@ Company.Product/
 │   ├── Company.Product.{Module}.IntegrationTests/
 │   ├── Company.Product.ArchitectureTests/
 │   └── Company.Product.E2ETests/               # Playwright, when there is a UI
+├── .github/                                    # building-blocks/pipeline.md
 ├── Directory.Build.props
 ├── Directory.Packages.props
 ├── global.json
@@ -95,6 +96,7 @@ A one-module app whose module carries the product's name keeps the project names
 | Test harness | `Fake*` adapters and harness services that stand in for external systems | [test-harness.md](building-blocks/test-harness.md) |
 | Notifications | Stored notifications sent and retried by a background worker | [notifications.md](building-blocks/notifications.md) |
 | File storage | An `IFileStorage` port with a Blob Storage adapter | [file-storage.md](building-blocks/file-storage.md) |
+| Pipeline | The GitHub Actions workflows and Dependabot that take a change to every environment | [pipeline.md](building-blocks/pipeline.md) |
 
 ## Dependency rules
 
