@@ -18,7 +18,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 
 | Folder | Holds | `category` |
 |---|---|---|
-| `defaults/arc42/adr/` | ADRs | `adrs` |
+| `defaults/arc42/adr/`, `09-architecture-decisions.md` | ADRs, and the chapter indexing them | `adrs` |
 | `defaults/arc42/02-constraints.md`, `04-solution-strategy.md`, `07-deployment-view.md`, `08-crosscutting-concepts.md` | arc42 chapters on givens, approach, deployment and crosscutting concepts | `designs` |
 | `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The one solution structure and one page per block | `structures` |
 | `defaults/ai/` | Instruction-file setup and skill authoring | `ai` |
@@ -29,10 +29,11 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 
 - **ADRs** — `NNNN-title.md`, numbered sequentially; title `ADR NNNN: Concise Title`;
   `status` is Proposed, Accepted, Deprecated, or Superseded by NNNN; sections Context,
-  Decision, Consequences (Positive/Negative), References. Rewrite an ADR in place when its
+  Decision, Consequences (Positive/Negative), References, and a row in
+  `09-architecture-decisions.md`. Rewrite an ADR in place when its
   decision changes; git keeps the old text. When two ADRs overlap, merge them into one; the
   absorbed number is retired, never reused, and
-  [adr/README.md](../../defaults/arc42/adr/README.md) maps it to the ADR that absorbed it.
+  [09-architecture-decisions.md](../../defaults/arc42/09-architecture-decisions.md) maps it to the ADR that absorbed it.
   Write the decision in present tense and justify it rather than restating the context.
 - **arc42 chapters** — named `NN-chapter-name.md` after the arc42 chapter they fill; one
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not

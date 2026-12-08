@@ -7,8 +7,8 @@ tags: [tech, technology-graph, ratings, adopted, hold, packages, tech-radar]
 # Technology Graph
 
 The default technology ratings: which technologies every JSdotNet application builds on, and
-which it does not start using. Each rating is the outcome of an ADR in
-[../arc42/adr/](../arc42/adr/README.md) and of the versions in the golden-setup template's
+which it does not start using. Each rating is the outcome of one of
+[the ADRs](../arc42/09-architecture-decisions.md) and of the versions in the golden-setup template's
 [Directory.Packages.props](../../aspire/templates/app-defaults/Directory.Packages.props). When
 this folder and an ADR disagree, the ADR wins and this folder is corrected.
 

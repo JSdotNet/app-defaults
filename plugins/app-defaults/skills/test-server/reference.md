@@ -4,7 +4,7 @@
 
 1. The host's MCP configuration lists `jsdotnet-app-defaults`, spelled exactly.
 2. The entry runs the package: `"command": "dnx", "args": ["JSdotNet.AppDefaults.Mcp", "--yes"]`.
-   Setup per host: [docs/install.md](../../../../docs/install.md).
+   Setup per host: [README: Install the server](../../../../README.md#install-the-server).
 3. From source: `dotnet run --project src/JSdotNet.AppDefaults.Mcp`.
 4. Restart or reload the host after changing its configuration.
 
