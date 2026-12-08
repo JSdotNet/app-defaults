@@ -178,8 +178,8 @@ If the repository MCP server is unavailable:
 
 [JSdotNet/app-defaults](https://github.com/JSdotNet/app-defaults) uses exactly this
 layout: its `AGENTS.md` is the only root instruction file, `CLAUDE.md` and
-`.github/copilot-instructions.md` wrap it, and `.agents/rules/` holds the `guide`, `design-content` and
-`mcp-server` rules.
+`.github/copilot-instructions.md` wrap it, and `.agents/rules/` holds the `defaults` and `mcp-server`
+rules.
 
 ## References
 

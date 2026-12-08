@@ -12,13 +12,13 @@
     <Title>JSdotNet Application Defaults MCP Server</Title>
     <Authors>Job Schepers</Authors>
     <Company>JSdotNet</Company>
-    <Description>Model Context Protocol (MCP) server serving the JSdotNet application defaults: ADRs, building blocks, recommendations, configuration and design guidance for .NET applications, as tools, prompts and defaults:// resources.</Description>
+    <Description>Model Context Protocol (MCP) server serving the JSdotNet application defaults: ADRs, building blocks, recommendations, configuration and technology guidance for .NET applications, as tools, prompts and defaults:// resources.</Description>
     <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
     <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>mcp;mcpserver;model-context-protocol;defaults;guidelines;adr;architecture;design;dotnet;csharp</PackageTags>
+    <PackageTags>mcp;mcpserver;model-context-protocol;defaults;guidelines;adr;architecture;dotnet;csharp</PackageTags>
     <Copyright>Copyright © Job Schepers 2026</Copyright>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
   </PropertyGroup>

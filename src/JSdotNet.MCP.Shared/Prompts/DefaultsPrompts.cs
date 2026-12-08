@@ -20,8 +20,7 @@ public static class DefaultsPrompts
             1. Call `list_guides_by_type` with `adrs` and read every accepted ADR with `get_guide`.
             2. Call `list_guides_by_type` with `structures` and follow the building-block view for
                the solution, module and test layout.
-            3. Apply the `design` category for any UI, and the `config` category for `.mcp.json`
-               and instruction files.
+            3. Apply the `config` category for `.mcp.json` and instruction files.
             4. Where the defaults leave a choice to the application (database, broker, frontend
                framework), record it as the application's own ADR instead of guessing.
             Cite the doc id of every default you apply (e.g. `// ADR-0003`).

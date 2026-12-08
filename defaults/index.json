@@ -1,6 +1,6 @@
 {
     "version": "1.0",
-    "generated": "2026-12-07T14:23:30Z",
+    "generated": "2026-12-08T12:00:00Z",
     "documents": [
         {
             "id": "0001-platform-and-build",
@@ -158,7 +158,7 @@
         {
             "id": "0009-frontend",
             "title": "ADR 0009: Frontend",
-            "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by design/ tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
+            "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
             "category": "adrs",
             "relativePath": "arc42/adr/0009-frontend.md",
             "tags": [
@@ -607,146 +607,6 @@
                 "aspire",
                 "guidelines",
                 "config"
-            ]
-        },
-        {
-            "id": "01-color-palette",
-            "title": "Style Guide: Color Palette",
-            "description": "Color tokens for light and dark mode: brand, semantic, text, background, and border groups with hex values and usage rules.",
-            "category": "design",
-            "relativePath": "design/01-color-palette.md",
-            "tags": [
-                "style-guide",
-                "color",
-                "design-tokens",
-                "dark-mode",
-                "light-mode"
-            ]
-        },
-        {
-            "id": "02-typography",
-            "title": "Style Guide: Typography",
-            "description": "Font families (Inter, Poppins, Fira Code), size scale, weights, line heights, and heading defaults.",
-            "category": "design",
-            "relativePath": "design/02-typography.md",
-            "tags": [
-                "style-guide",
-                "typography",
-                "fonts",
-                "design-tokens"
-            ]
-        },
-        {
-            "id": "03-spacing-and-layout",
-            "title": "Style Guide: Spacing and Layout",
-            "description": "4 px base spacing scale, 12-column layout grid, breakpoints, border radius, border width, shadows, and z-index scale.",
-            "category": "design",
-            "relativePath": "design/03-spacing-and-layout.md",
-            "tags": [
-                "style-guide",
-                "spacing",
-                "layout",
-                "design-tokens"
-            ]
-        },
-        {
-            "id": "04-motion-and-interaction",
-            "title": "Style Guide: Motion and Interaction",
-            "description": "Transition durations, easing curves, standard transition presets, focus states, reduced-motion rules, and loading indicator patterns.",
-            "category": "design",
-            "relativePath": "design/04-motion-and-interaction.md",
-            "tags": [
-                "style-guide",
-                "motion",
-                "animation",
-                "interaction",
-                "accessibility",
-                "design-tokens"
-            ]
-        },
-        {
-            "id": "05-customization-guide",
-            "title": "Style Guide: Customization Guide",
-            "description": "Rules for overriding brand and semantic color tokens per project, including the override contract, contrast requirements, and step-by-step process.",
-            "category": "design",
-            "relativePath": "design/05-customization-guide.md",
-            "tags": [
-                "style-guide",
-                "customization",
-                "color",
-                "design-tokens",
-                "branding"
-            ]
-        },
-        {
-            "id": "06-component-patterns",
-            "title": "Style Guide: Component Patterns",
-            "description": "Reusable UI component specifications: Button, Form Input, Card, Badge/Chip, and Toast — covering anatomy, states, variants, and accessibility requirements.",
-            "category": "design",
-            "relativePath": "design/06-component-patterns.md",
-            "tags": [
-                "style-guide",
-                "components",
-                "patterns",
-                "accessibility",
-                "design-tokens"
-            ]
-        },
-        {
-            "id": "07-iconography",
-            "title": "Style Guide: Iconography",
-            "description": "Lucide icon library rules: sizing scale, color conventions using currentColor, accessibility requirements for icon-only and icon+label elements.",
-            "category": "design",
-            "relativePath": "design/07-iconography.md",
-            "tags": [
-                "style-guide",
-                "iconography",
-                "icons",
-                "accessibility",
-                "design-tokens"
-            ]
-        },
-        {
-            "id": "08-voice-and-tone",
-            "title": "Style Guide: Voice and Tone",
-            "description": "Language personality, grammar rules, button label patterns, error message structure, empty state copy, confirmation dialog copy, and capitalization reference.",
-            "category": "design",
-            "relativePath": "design/08-voice-and-tone.md",
-            "tags": [
-                "style-guide",
-                "voice",
-                "tone",
-                "copy",
-                "content",
-                "ux-writing"
-            ]
-        },
-        {
-            "id": "09-interaction-patterns",
-            "title": "Style Guide: Interaction Patterns",
-            "description": "Standard UX patterns for form validation, empty states, loading states, error handling, and navigation (tabs, breadcrumbs, modals, drawers, drag-and-drop).",
-            "category": "design",
-            "relativePath": "design/09-interaction-patterns.md",
-            "tags": [
-                "style-guide",
-                "interaction",
-                "patterns",
-                "forms",
-                "navigation",
-                "ux"
-            ]
-        },
-        {
-            "id": "readme",
-            "title": "Style Guide: Overview",
-            "description": "Entry point to the UX style guide: structure overview, customization policy, design principles, and platform scope.",
-            "category": "design",
-            "relativePath": "design/README.md",
-            "tags": [
-                "style-guide",
-                "design-tokens",
-                "ux",
-                "frontend"
             ]
         },
         {

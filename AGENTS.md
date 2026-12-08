@@ -37,7 +37,6 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/arc42/building-blocks/` | One page per building block of `05-building-block-view.md` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |
 | `defaults/tech/` | Default technology ratings (adopted or hold) per layer, derived from the ADRs, served as the `tech` category |
-| `defaults/design/` | UX style guide, served as the `design` category |
 | `aspire/` | Aspire 17 config source: `aspire.config.json`, the golden-setup template and the hosting integration |
 | `plugins/app-defaults/` | The one agent plugin, listed in `.claude-plugin/marketplace.json`: both host manifests and `skills/<name>/SKILL.md`, each a workflow of at most 40 lines with its tables in `reference.md`; `skills/jsdotnet-app-defaults/` is the server's own skill |
 | `scripts/` | C# standalone automation scripts |
@@ -54,7 +53,6 @@ Rules for one kind of file live in [.agents/rules/](.agents/rules/README.md), wr
 under `.claude/rules/` and `.github/instructions/`:
 
 - `defaults/` taxonomy, front matter and `defaults/index.json`: [defaults.md](.agents/rules/defaults.md).
-- `defaults/design/` style-guide authoring: [design-content.md](.agents/rules/design-content.md).
 - `src/` and `tests/` server invariants and coverage floor: [mcp-server.md](.agents/rules/mcp-server.md).
 
 ## Contribution workflow

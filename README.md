@@ -24,7 +24,7 @@ source, so `aspire new` scaffolds an app that already follows them.
 | Persistence and messaging | EF Core only, database chosen per app in its own ADR; a concurrency token on every aggregate; integration events through a transactional outbox, broker chosen per app | [0006](defaults/arc42/adr/0006-persistence-and-messaging.md) |
 | Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally; `[LoggerMessage]` logging | [0007](defaults/arc42/adr/0007-observability-and-resilience.md) |
 | Security | External OIDC identity provider, full JWT validation, zero-trust authorization policies | [0008](defaults/arc42/adr/0008-security.md) |
-| Frontend | Its own app under `src/App/`, an Aspire resource, a client generated from OpenAPI, `defaults/design/` tokens as CSS variables; Blazor components in one Razor Class Library, hosted by a Blazor Web App and by .NET MAUI Blazor Hybrid for desktop and phone | [0009](defaults/arc42/adr/0009-frontend.md) |
+| Frontend | Its own app under `src/App/`, an Aspire resource, a client generated from OpenAPI, the project's design tokens as CSS variables; Blazor components in one Razor Class Library, hosted by a Blazor Web App and by .NET MAUI Blazor Hybrid for desktop and phone | [0009](defaults/arc42/adr/0009-frontend.md) |
 | Tests | xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus; integration tests on `WebApplicationFactory` with throwaway containers; Playwright E2E through `aspire start` | [0010](defaults/arc42/adr/0010-testing.md) |
 | MCP in an app | C# SDK 2.x, stateless Streamable HTTP in the Api host, its own skill, OAuth 2.1 with agent and user identities checked on every call, audited | [0011](defaults/arc42/adr/0011-setting-up-mcp.md) |
 | Agents in an app | Microsoft Agent Framework on `Microsoft.Extensions.AI`, models from Foundry behind one adapter, tools only from the app's own MCP tools or handlers | [0012](defaults/arc42/adr/0012-agents-in-applications.md) |
@@ -35,8 +35,7 @@ The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constrain
 [building blocks](defaults/arc42/05-building-block-view.md),
 [deployment](defaults/arc42/07-deployment-view.md) and
 [crosscutting concepts](defaults/arc42/08-crosscutting-concepts.md) — the
-[technology ratings](defaults/tech/technology-graph.md) (adopted or hold) and the
-[UX style guide](defaults/design/) fill in the detail. Retired ADR numbers are mapped in
+[technology ratings](defaults/tech/technology-graph.md) (adopted or hold) fill in the detail. Retired ADR numbers are mapped in
 [defaults/arc42/adr/README.md](defaults/arc42/adr/README.md).
 
 ## Use it from a project
@@ -64,7 +63,7 @@ agent), the agent plugin and running from source are in [docs/install.md](docs/i
 
 **The agent plugin.** [plugins/app-defaults](plugins/app-defaults/README.md) ships the server's
 own skill, `jsdotnet-app-defaults`, beside `gap-analysis`, `migration-planning`,
-`feedback-loop`, `test-server`, the three design-token skills, and the three C4 skills that run
+`feedback-loop`, `test-server`, and the three C4 skills that run
 the [`jsdotnet-c4`](src/JSdotNet.AppDefaults.C4/README.md) generators. Claude Code and GitHub
 Copilot CLI both install it from this repository's marketplace:
 `app-defaults@jsdotnet-app-defaults`.

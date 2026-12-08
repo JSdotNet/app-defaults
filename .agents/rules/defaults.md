@@ -12,7 +12,6 @@ paths:
 
 Every doc opens with front matter carrying `title`, `date`, `status` and `tags`. Update `date`
 on a meaningful content change, not on a typo, grammar, or formatting-only edit.
-`defaults/design/` follows [design-content.md](design-content.md) instead.
 
 ## Taxonomy
 
@@ -25,7 +24,6 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
 | `defaults/ai/procedures/` | Recipe variants for devbook's evidence procedures, named `<procedure>-<variant>.md`, front matter carrying devbook's `name`, `description` and `goal` verbatim beside the four keys above | `ai` |
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
-| `defaults/design/` | The UX style guide | `design` |
 
 - **ADRs** — `NNNN-title.md`, numbered sequentially; title `ADR NNNN: Concise Title`;
   `status` is Proposed, Accepted, Deprecated, or Superseded by NNNN; sections Context,
@@ -49,7 +47,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 ## `defaults/index.json`
 
 The one document registry the `jsdotnet-app-defaults` MCP server reads, every category in one
-catalog, `design` among them. Without it the server falls back to directory traversal.
+catalog. Without it the server falls back to directory traversal.
 Whenever you add, modify, or remove a file under `defaults/`, update it in the same change:
 one entry per markdown file with `id` (the file name without `.md`, unique across the index),
 `title` and `tags` from the front matter, a one-sentence `description` of what the doc decides
