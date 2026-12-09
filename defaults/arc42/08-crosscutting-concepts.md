@@ -1,13 +1,13 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-04
+date: 2026-12-09
 status: Accepted
-tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation]
+tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
 # 08 Crosscutting Concepts
 
 The rules every module follows for concerns that cut across the
-[building blocks](05-building-block-view.md). One answer per concern; each section links the
+[building-block view](05-building-block-view.md). One answer per concern; each section links the
 ADR that decides it. A project's own `08-crosscutting-concepts.md` links this page and adds
 only concepts of its own.
 
@@ -105,14 +105,14 @@ Decided by [ADR 0004](adr/0004-http-api.md).
   shape: required fields, format, simple ranges. A failure is a 400 Problem Details with an
   `errors` extension.
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
-  and return `Result` ([domain model](building-blocks/domain-model.md)). Edge validation never
+  and return `Result` ([domain model](#domain-model)). Edge validation never
   stands in for them.
 - FluentValidation is not used.
 
 ## Testing
 
 Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
-[building block](building-blocks/test-harness.md).
+[building block](adr/0010-testing.md#test-harness).
 
 | Type | Proves | Runs against |
 |---|---|---|
@@ -155,7 +155,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 
 Decided by [ADR 0001](adr/0001-platform-and-build.md) (one `.editorconfig`, style enforced in
 the build) and [ADR 0005](adr/0005-application-layer.md) (handlers and the domain). The
-aggregate shape is in [domain model](building-blocks/domain-model.md).
+aggregate shape is in [domain model](#domain-model).
 
 **All C#** follows the
 [Microsoft C# coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions),
@@ -212,7 +212,7 @@ Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (the token) and
 
 Decided by [ADR 0004](adr/0004-http-api.md) (the client re-reads through the generated API
 client) and [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (the transport is
-an Aspire resource). The same nudge drives push [notifications](building-blocks/notifications.md).
+an Aspire resource). The same nudge drives push [notifications](#notifications).
 
 - **The server pushes a nudge; the client re-reads.** A nudge names what changed (kind and id)
   and nothing more. The client fetches the new state through the normal API, so authorization,
@@ -238,3 +238,254 @@ Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
   Protection before it is stored.
 - An API token the app issues is stored only as a hash and shown once.
 - Secrets never appear in a log, a trace, an audit record or a Problem Details response.
+
+## Domain model
+
+The `DomainModels/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
+objects that hold the module's state and guard its invariants. The approach is in
+[04 Solution Strategy](04-solution-strategy.md#pragmatic-domain-driven-design).
+
+### Marker interfaces
+
+Every domain type implements one empty marker interface from `Company.Product.Core`, so a
+reader and the generated C4 code level (ADR 0014) see its role without reading its body.
+
+```csharp
+namespace Contoso.Orders.Core;
+
+public interface IAggregateRoot;
+public interface IEntity;
+public interface IValueObject;
+public interface IDomainEvent;
+```
+
+An aggregate root implements `IAggregateRoot` alone; a child entity `IEntity`.
+
+### An aggregate root
+
+```csharp
+namespace Contoso.Orders.DomainModels;
+
+public sealed class Order : IAggregateRoot
+{
+    private readonly List<OrderLine> _lines = [];
+    private readonly List<IDomainEvent> _domainEvents = [];
+
+    private Order() { } // EF Core
+
+    public Guid Id { get; private set; }
+    public Guid CustomerId { get; private set; }
+    public OrderStatus Status { get; private set; }
+    public Address ShippingAddress { get; private set; } = null!;
+    public uint Version { get; private set; }
+    public IReadOnlyList<OrderLine> Lines => _lines;
+    public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents;
+    public decimal Total => _lines.Sum(l => l.LineTotal);
+
+    public static Order Create(Guid customerId, Address shippingAddress) =>
+        new() { Id = Guid.CreateVersion7(), CustomerId = customerId,
+                ShippingAddress = shippingAddress, Status = OrderStatus.Draft };
+
+    public Result<OrderLine> AddLine(Guid productId, int quantity, decimal unitPrice)
+    {
+        if (Status != OrderStatus.Draft)
+            return new Invalid("status", "A submitted order cannot change.");
+        if (quantity <= 0)
+            return new Invalid("quantity", "Quantity must be positive.");
+
+        var line = new OrderLine(productId, quantity, unitPrice);
+        _lines.Add(line);
+        return new Ok<OrderLine>(line);
+    }
+
+    public Result<Order> Submit(DateTimeOffset now)
+    {
+        if (Status != OrderStatus.Draft)
+            return new Invalid("status", "The order is already submitted.");
+        if (_lines.Count == 0)
+            return new Invalid("lines", "An empty order cannot be submitted.");
+
+        Status = OrderStatus.Submitted;
+        _domainEvents.Add(new OrderSubmitted(Id, CustomerId, Total, now));
+        return new Ok<Order>(this);
+    }
+
+    public void ClearDomainEvents() => _domainEvents.Clear();
+}
+
+public sealed class OrderLine : IEntity
+{
+    internal OrderLine(Guid productId, int quantity, decimal unitPrice) =>
+        (ProductId, Quantity, UnitPrice) = (productId, quantity, unitPrice);
+
+    private OrderLine() { } // EF Core
+
+    public Guid ProductId { get; private set; }
+    public int Quantity { get; private set; }
+    public decimal UnitPrice { get; private set; }
+    public decimal LineTotal => UnitPrice * Quantity;
+}
+```
+
+### Aggregate rules
+
+- Outside code references only the aggregate root; child entities are created through its
+  methods and have `internal` or `private` constructors.
+- Every state change is a method named for the business intent that checks the rule and
+  returns a `Result` (ADR 0005). Setters are private; collections are `IReadOnlyList<T>`.
+- A `Create` factory builds the root when construction needs a rule.
+- An aggregate references another aggregate by id, never by navigation property.
+- Aggregate methods never call a repository, clock or other infrastructure; the handler
+  passes in what they need (the time from `TimeProvider`).
+- The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0006-persistence-and-messaging.md#data-provider).
+- Every aggregate has a concurrency token (`Version`, ADR 0006).
+- Every domain type implements its marker interface, and its name is in a `domain/`
+  chapter's `aliases` (ADR 0014).
+
+### Value objects
+
+A value object is a `record` with a factory that validates, used only where several fields
+belong together or a rule spans them.
+
+```csharp
+public sealed record Address(string Street, string City, string PostalCode, string Country)
+    : IValueObject
+{
+    public static Result<Address> Create(string street, string city, string postalCode, string country) =>
+        string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(city)
+            ? new Invalid("address", "Street and city are required.")
+            : new Ok<Address>(new(street.Trim(), city.Trim(), postalCode.Trim(), country.ToUpperInvariant()));
+}
+```
+
+| Concept | Value object? | Why |
+|---|---|---|
+| Address, money (amount + currency), date range | Yes | Several fields with a rule between them |
+| Email, SKU, phone number | When it has format or parsing rules | A rule worth one place |
+| Id, first name, age, quantity | No | One primitive; the entity checks it |
+
+### Domain events
+
+A domain event records something the business cares about, as a past-tense record raised by
+the aggregate. The [Data.{Provider}](adr/0006-persistence-and-messaging.md#data-provider) repository writes the events that
+cross the module to the outbox in the same transaction (ADR 0006).
+
+```csharp
+public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
+    : IDomainEvent;
+```
+
+### Specifications
+
+A query rule that recurs (an "active order for this customer") is a named expression on the
+module, reused by repositories and tests; a one-off filter stays inline.
+
+```csharp
+public static class OrderSpecifications
+{
+    public static Expression<Func<Order, bool>> ActiveFor(Guid customerId) =>
+        o => o.CustomerId == customerId && o.Status != OrderStatus.Cancelled;
+}
+```
+
+### Tests
+
+Domain behaviour is tested on the entity itself, without doubles: one test per rule and per
+outcome, in `Company.Product.{Module}.UnitTests/DomainModels/` (ADR 0010).
+
+```csharp
+[Fact]
+public void Submit_without_lines_is_invalid()
+{
+    var order = Order.Create(Guid.NewGuid(), AddressFaker.Valid());
+
+    Assert.IsType<Invalid>(order.Submit(DateTimeOffset.UnixEpoch));
+}
+```
+
+### Anti-patterns
+
+| Anti-pattern | Instead |
+|---|---|
+| Anemic entity with public setters, rules in services | Methods on the entity that check and change state |
+| A value object for every primitive | Primitives, checked by the entity |
+| A repository for a child entity | Load the root and go through it |
+| Handlers that set properties directly | Call one domain method and map its `Result` |
+| EF Core attributes or `DbContext` in the model | Mapping in the data project |
+| A domain type with no marker interface | Implement its role's marker, or the code level leaves it out |
+
+## Notifications
+
+How an app tells a user something happened: by email, push or in-app.
+
+### Shape
+
+```mermaid
+sequenceDiagram
+    participant H as Handler
+    participant DB as Module database
+    participant W as Notification worker
+    participant C as Channel (mail, push)
+    participant U as Client
+    H->>DB: save state change + Notification row (one transaction)
+    W->>DB: claim due notifications
+    W->>C: send
+    alt sent
+        W->>DB: mark sent
+    else failed
+        W->>DB: schedule retry with backoff
+    end
+    C-->>U: push carries a nudge only
+    U->>U: re-read through the normal API
+```
+
+### Rules
+
+- A notification is a stored record (recipient, kind, payload reference, status, attempts,
+  next attempt), written in the same transaction as the change that caused it.
+- A background worker (a hosted service in the module's [Api](adr/0004-http-api.md#api)) sends due
+  notifications and retries with backoff; after the last attempt the record is marked failed
+  and logged.
+- Sending is idempotent: the record id is the deduplication key at the channel.
+- A push message carries only a nudge (kind and id), never the data; the client re-reads
+  through the API under its own authorization (ADR 0008).
+- Each channel is a port (`INotificationChannel`) with one adapter per provider; the
+  provider is the app's choice, recorded in its own ADR, with a [harness](adr/0010-testing.md#test-harness)
+  stand-in for local runs.
+- User preferences (which kinds, which channels) live in the module that owns the user.
+
+## File storage
+
+How a module stores files: uploads, generated documents, images.
+
+### Port and adapter
+
+```csharp
+public interface IFileStorage
+{
+    Task<FileRef> SaveAsync(string container, Stream content, string contentType, CancellationToken ct);
+    Task<Stream?> OpenAsync(FileRef file, CancellationToken ct);
+    Task DeleteAsync(FileRef file, CancellationToken ct);
+}
+
+public sealed record FileRef(string Container, string Name);
+```
+
+The port lives in the module; the Azure Blob Storage adapter lives beside the module's data
+project, as `Company.Product.{Module}.Data.Blob`, and is hosted locally through Aspire:
+
+```csharp
+var blobs = builder.AddAzureStorage("storage").RunAsEmulator().AddBlobs("orders-files");
+api.WithReference(blobs);
+```
+
+### Rules
+
+- Application code depends only on `IFileStorage`; no SDK type crosses the port.
+- File metadata (owner, name, size, content type, `FileRef`) lives in the module's own
+  database; the blob holds only the bytes.
+- Blob names are generated (a `Guid`), never the uploaded file name.
+- Clients download through the Api, or through a short-lived read-only SAS the Api issues
+  after its authorization check (ADR 0008); containers are never public.
+- The adapter authenticates with managed identity (ADR 0002).
+- Upload size and content type are validated at the edge before the stream is read.

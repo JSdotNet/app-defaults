@@ -116,7 +116,7 @@ public sealed class ComponentsLevelTests : IDisposable
         Assert.Contains(flat.Reports, r => r.Contains("not a component", StringComparison.Ordinal));
 
         var twice = ComponentsLevel.Generate(projects, [new("x.md", "X", ["s.c.x"], ["a"]), new("y.md", "Y", ["s.c.x"], ["b"])]);
-        Assert.Contains(twice.Reports, r => r.Contains("another block already names", StringComparison.Ordinal));
+        Assert.Contains(twice.Reports, r => r.Contains("another chapter already names", StringComparison.Ordinal));
 
         var tie = ComponentsLevel.Generate(projects, [new("x.md", "X", ["s.c.x"], ["./a/"]), new("y.md", "Y", ["s.c.y"], ["a"])]);
         Assert.Contains("x = component \"X\" \"A.\"", tie.Text, StringComparison.Ordinal);
@@ -159,6 +159,37 @@ public sealed class ComponentsLevelTests : IDisposable
 
     [Fact]
     public void ReadBlocks_IsEmptyWithoutTheFolder() => Assert.Empty(ComponentsLevel.ReadBlocks(_repo.Root, _repo.PathOf("absent")));
+
+    [Fact]
+    public void ReadContexts_ReadsEveryContextMdAtAnyDepthAndSkipsMeta()
+    {
+        _repo.Put(".devbook/domain/orders/context.md", Block("Orders", "shop.api.orders", "src/Shop.Orders"));
+        _repo.Put(".devbook/domain/billing/invoices/context.md", Block("Invoices", "shop.api.invoices", "src/Shop.Invoices"));
+        _repo.Put(".devbook/domain/orders/requirements.md", Block("Requirements", "shop.api.other", "src/Other"));
+        _repo.Put(".devbook/domain/_meta/context.md", Block("Derived", "shop.api.derived", "src/Derived"));
+
+        var contexts = ComponentsLevel.ReadContexts(_repo.Root, _repo.PathOf(ComponentsLevel.ContextsFolder));
+
+        Assert.Equal([".devbook/domain/billing/invoices/context.md", ".devbook/domain/orders/context.md"], contexts.Select(c => c.File));
+        Assert.Equal(["src/Shop.Orders"], contexts[1].Code);
+        Assert.Empty(ComponentsLevel.ReadContexts(_repo.Root, _repo.PathOf("absent")));
+    }
+
+    [Fact]
+    public async Task Command_GivesABoundedContextItsComponentBesideTheBlocks()
+    {
+        Shop();
+        _repo.Put("tests/Shop.Orders.Tests/Shop.Orders.Tests.csproj", Csproj("Proves the orders.", "../../src/Shop.Orders/Shop.Orders.csproj"));
+        _repo.Put(".devbook/domain/quality/context.md", Block("Quality", "shop.api.quality", "tests"));
+
+        var run = await Command.RunAsync(_repo.Root, null, "", "components");
+
+        Assert.Equal(0, run.ExitCode);
+        var text = _repo.Read(Output);
+        Assert.Contains("quality = component \"Quality\" \"Proves the orders.\"", text, StringComparison.Ordinal);
+        Assert.Contains("shop.api.quality -> shop.api.orders \"References\"", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("sits in no building block", run.Error, StringComparison.Ordinal);
+    }
 
     [Theory]
     [InlineData("", ".")]

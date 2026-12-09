@@ -15,7 +15,7 @@ internal static class Cli
     public const string Usage = """
         usage: jsdotnet-c4 <level> [options]
           containers [--root <repo>] (--apphost <project> | --describe <file>|-) [--map <file>] [--output <file>] [--aspire <cli>] [--check]
-          components [--root <repo>] [--blocks <folder>] [--output <file>] [--check]
+          components [--root <repo>] [--blocks <folder>] [--domain <folder>] [--output <file>] [--check]
           code --solution <path> [--root <repo>] [--markers <root>,<entity>,<value>,<event>] [--check]
         """;
 
@@ -92,11 +92,13 @@ internal static class Cli
 
     private static int Components(List<string> args, TextWriter output, TextWriter error, string currentDirectory)
     {
-        var a = Arguments.Parse(args, ["--root", "--blocks", "--output"], ["--check"]);
+        var a = Arguments.Parse(args, ["--root", "--blocks", "--domain", "--output"], ["--check"]);
         var root = a.Root(currentDirectory);
         var blocks = Path.GetFullPath(a.Value("--blocks") ?? ComponentsLevel.BlocksFolder, root);
+        var domain = Path.GetFullPath(a.Value("--domain") ?? ComponentsLevel.ContextsFolder, root);
         var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/components.dsl", root);
-        var (text, reports) = ComponentsLevel.Generate(ComponentsLevel.ReadProjects(root), ComponentsLevel.ReadBlocks(root, blocks));
+        var chapters = ComponentsLevel.ReadBlocks(root, blocks).Concat(ComponentsLevel.ReadContexts(root, domain)).ToList();
+        var (text, reports) = ComponentsLevel.Generate(ComponentsLevel.ReadProjects(root), chapters);
         return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "components", output, error);
     }
 

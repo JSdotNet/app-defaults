@@ -18,9 +18,9 @@ Every component's technology is `.NET`.
 
 ## Ownership
 
-- A building block owns the projects under its `code` folders; the longest matching folder
+- A context's `context.md` or a building block owns the projects under its `code` folders; the longest matching folder
   wins, and `.` is the repository root.
-- Its component is the first identifier in `c4`, titled by the block's `#` heading.
+- Its component is the first identifier in `c4`, titled by the chapter's `#` heading.
 - `bin`, `obj`, `.git`, `.vs`, `.claude`, `node_modules`, `TestResults`, `_meta`, a
   `packages/` folder holding no project, and any folder holding its own `.git` are skipped.
 
@@ -36,6 +36,7 @@ is LF and byte-stable for the same projects.
 | Option | Meaning |
 |---|---|
 | `--blocks <folder>` | The building blocks folder; default `.devbook/arc42/building-blocks` |
+| `--domain <folder>` | Where every `context.md` is read, at any depth; default `.devbook/domain` |
 | `--output`, `--root` | Override the output file, the repository root |
 | `--check` | Write nothing; exit `1` when the committed file differs |
 
@@ -45,7 +46,7 @@ Prefixed `components:` on stderr; none changes the exit code.
 
 | Line | Person's fix |
 |---|---|
-| `project `p` sits in no building block's `code` folder` | Add its folder to a block's `code`, or accept it as outside the model (tests) |
+| `project `p` sits in no building block's or context's `code` folder` | Add its folder to a context's or block's `code`, or accept it as outside the model (tests) |
 | `component `s.c.x` has no description` | Give one of its projects a `<Description>` |
 | `… its `c4` names `…`, not a component` | Make the block's first `c4` entry three parts |
 | `… which another block already names` | Give each block its own component |

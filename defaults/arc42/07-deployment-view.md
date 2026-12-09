@@ -1,14 +1,14 @@
 ---
 title: "07 Deployment View"
-date: 2026-12-08
+date: 2026-12-09
 status: Accepted
 tags: [arc42, deployment, aspire, aspire-deploy, azure-container-apps, bicep, environments, key-vault, managed-identity]
 ---
 # 07 Deployment View
 
-The infrastructure a JSdotNet application runs on and which building block runs where. Aspire
+The infrastructure a JSdotNet application runs on and which part runs where. Aspire
 is the infrastructure code ([ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md));
-the resources it models are the [AppHost](building-blocks/apphost.md)'s. How a change gets
+the resources it models are the [AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost)'s. How a change gets
 there is the [pipeline](building-blocks/pipeline.md); how secrets are kept is
 [08 Secrets at rest](08-crosscutting-concepts.md#secrets-at-rest). A project's own
 `07-deployment-view.md` links this page and adds only its environments and anything Aspire
@@ -46,13 +46,13 @@ One Container Apps environment per application environment (for example `test` a
 
 | Building block | Runs as |
 |---|---|
-| [`{Module}.Api`](building-blocks/api.md) | A container app with its own managed identity |
+| [`{Module}.Api`](adr/0004-http-api.md#api) | A container app with its own managed identity |
 | App (the UI) | A container app |
-| `MigrationRunner` ([data provider](building-blocks/data-provider.md)) | A job that runs before the APIs start, then exits; an API never migrates on startup ([ADR 0006](adr/0006-persistence-and-messaging.md)) |
-| [Test harness](building-blocks/test-harness.md) | Not deployed |
+| `MigrationRunner` ([data provider](adr/0006-persistence-and-messaging.md#data-provider)) | A job that runs before the APIs start, then exits; an API never migrates on startup ([ADR 0006](adr/0006-persistence-and-messaging.md)) |
+| [Test harness](adr/0010-testing.md#test-harness) | Not deployed |
 
 - Each container app authenticates to its dependencies with its own managed identity.
-- Health probes come from [ServiceDefaults](building-blocks/service-defaults.md)' health
+- Health probes come from [ServiceDefaults](adr/0007-observability-and-resilience.md#servicedefaults)' health
   endpoints; a revision that fails them never takes traffic.
 
 ## Per-environment configuration

@@ -1,8 +1,8 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-04
+date: 2026-12-09
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, aspire, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, aspire, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
 ---
 # ADR 0010: Testing
 
@@ -96,6 +96,46 @@ the level decides which findings block, and below it they warn. Each builds on t
 | 2 | Traceable | Every requirement and invariant links its proof at the expected level; linked tests ran and passed; the red run is recorded |
 | 3 | Reviewable | Test names match their scenarios; key flows have journeys with screenshots; the C4 model matches the project references |
 | 4 | Guarded | Every proof is shown to fail without its claim (`proof`), nightly journeys, budgets and benchmarks from arc42 chapter 10 |
+
+### Test harness
+
+Stand-ins for the external services an app calls but does not own: a payment provider, a
+mail service, a partner API.
+
+#### Two stand-ins per external service
+
+| Stand-in | Where | Used by |
+|---|---|---|
+| `Fake{Service}` adapter | The integration test project, implementing the module's port | Integration tests, in-process |
+| `Company.Product.Harness.{Service}` | `src/Harness/`, a small Api that speaks the service's protocol | The AppHost, for local runs and E2E tests |
+
+```text
+src/Harness/
+└── Contoso.Orders.Harness.Payments/     # answers like the payment provider, from scripted cases
+tests/Contoso.Orders.IntegrationTests/
+└── Fakes/
+    └── FakePaymentGateway.cs            # implements IPaymentGateway in memory
+```
+
+```csharp
+// AppHost: in run mode the Api calls the harness instead of the real provider
+if (builder.ExecutionContext.IsRunMode)
+{
+    var payments = builder.AddDotnetProject("payments-harness",
+        "../../Harness/Contoso.Orders.Harness.Payments/Contoso.Orders.Harness.Payments.csproj");
+    api.WithReference(payments);
+}
+```
+
+#### Rules
+
+- Real dependencies the app owns (its database, cache, broker) are never faked; integration
+  tests run them in throwaway containers.
+- Mocks (NSubstitute) are for unit tests only; integration tests use `Fake*` adapters.
+- A fake records what it received, so a test asserts on the call, not on an internal.
+- A harness is never deployed; the AppHost adds it only in run mode.
+- A harness answers from scripted cases (success, decline, timeout) a test or person selects,
+  so failure paths are reproducible.
 
 ## Consequences
 
