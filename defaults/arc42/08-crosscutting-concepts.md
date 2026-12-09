@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-09
+date: 2026-12-10
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -244,6 +244,10 @@ Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
 The `DomainModels/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
 objects that hold the module's state and guard its invariants. The approach is in
 [04 Solution Strategy](04-solution-strategy.md#pragmatic-domain-driven-design).
+
+A new app may instead trial the immutable domain layer of
+[ADR 0015](adr/0015-immutable-domain-layer.md) (Proposed); this section stays the default until
+that ADR is Accepted.
 
 ### Marker interfaces
 

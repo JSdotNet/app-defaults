@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-09T22:42:12.625Z",
+  "generated": "2026-12-09T23:29:10Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -305,9 +305,30 @@
       ]
     },
     {
+      "id": "0015-immutable-domain-layer",
+      "title": "ADR 0015: Immutable Domain Layer",
+      "description": "Proposes, as a trial for new applications, an immutable always-valid domain layer composed with the Result<T> union: records with no setters, behaviours returning Result<TAggregate> with the new instance and its pending domain events, immutable collections, equality by id with a moving concurrency version, no ambient clock or ids, and a use case that alone swaps the reference and saves with the expected version.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0015-immutable-domain-layer.md",
+      "tags": [
+        "ddd",
+        "domain-model",
+        "aggregates",
+        "immutability",
+        "records",
+        "always-valid",
+        "immutable-collections",
+        "domain-events",
+        "decider",
+        "time-provider",
+        "concurrency",
+        "adr"
+      ]
+    },
+    {
       "id": "09-architecture-decisions",
       "title": "09 Architecture Decisions",
-      "description": "Lists ADRs 0001 to 0014 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
+      "description": "Lists ADRs 0001 to 0015 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
       "category": "adrs",
       "relativePath": "arc42/09-architecture-decisions.md",
       "tags": [
