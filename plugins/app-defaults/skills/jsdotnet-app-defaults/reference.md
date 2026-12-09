@@ -30,7 +30,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 |---|---|
 | `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them and maps retired numbers |
 | `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
-| `structures` | `05-building-block-view` and the building blocks: `module`, `domain-model`, `api`, `data-provider`, `apphost`, `service-defaults`, `test-harness`, `notifications`, `file-storage`, `pipeline` |
+| `structures` | `05-building-block-view`, which maps each part to its ADR or chapter, and the `pipeline` building block |
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
 | `tech` | `technology-graph`, `shared`, `backend`, `web`, `tooling` |
@@ -39,7 +39,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Question | Call |
 |---|---|
-| Solution, module or test layout | `get_guide("05-building-block-view")`, then the building block |
+| Solution, module or test layout | `get_guide("05-building-block-view")`, then the ADR or chapter it maps the part to |
 | Platform, build, packages | `get_guide("0001-platform-and-build")` |
 | Aspire, configuration, secrets, IaC | `get_guide("0002-aspire-configuration-and-infrastructure")` |
 | HTTP endpoints, validation, errors | `get_guide("0004-http-api")` |

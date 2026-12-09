@@ -19,7 +19,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 |---|---|---|
 | `defaults/arc42/adr/`, `09-architecture-decisions.md` | ADRs, and the chapter indexing them | `adrs` |
 | `defaults/arc42/02-constraints.md`, `04-solution-strategy.md`, `07-deployment-view.md`, `08-crosscutting-concepts.md` | arc42 chapters on givens, approach, deployment and crosscutting concepts | `designs` |
-| `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The one solution structure and one page per block | `structures` |
+| `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The one solution structure, and a page per building block | `structures` |
 | `defaults/ai/` | Instruction-file setup and skill authoring | `ai` |
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
 | `defaults/ai/procedures/` | Recipe variants for devbook's evidence procedures, named `<procedure>-<variant>.md`, front matter carrying devbook's `name`, `description` and `goal` verbatim beside the four keys above | `ai` |
@@ -36,8 +36,10 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 - **arc42 chapters** — named `NN-chapter-name.md` after the arc42 chapter they fill; one
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not
   indexed.
-- **Building blocks** — one block per file: its responsibility, layout, a minimal code shell
-  using `Company.Product` placeholders or the `Contoso.Orders` example, and its rules.
+- **Building blocks** — only a part pulled in whole rather than written per module (today the
+  pipeline), per devbook's "Building block or bounded context". A part every app writes keeps
+  its code shell and rules in the ADR that decides it, or in a chapter `08` section when it
+  cuts across modules; `05` maps each part to that home.
 - **Technology ratings** — devbook's `tech/` shape without `meta` blocks: one
   `## <Technology>` chapter per technology with its rating (`adopted` or `hold`), version,
   depends-on links and the ADR behind it. An ADR changes first; `tech/` records the outcome,
