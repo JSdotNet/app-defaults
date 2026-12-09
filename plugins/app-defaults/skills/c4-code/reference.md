@@ -8,8 +8,9 @@ derives from a base class of that name or that name without its leading `I` (`IE
 type named for a marker is the marker itself, and an abstract class is a base: both are
 skipped. Generic arity and namespace are ignored.
 
-A root belongs to the component a building block names in `c4`, three parts
-`<system>.<container>.<component>`, when the block's `code` folder holds its source file; the
+A root belongs to the component a context's `context.md` or a building block names in `c4`,
+three parts `<system>.<container>.<component>`, when that chapter's `code` folder holds its
+source file; the
 longest such folder wins.
 
 ## What it writes
@@ -41,7 +42,7 @@ Prefixed `code:` on stderr, sorted; none changes the exit code.
 |---|---|
 | `no-alias:` | Add the class name to a `domain/` chapter's `aliases`, or rename the type |
 | `no-domain:` | `domain/` is not adopted, so no name was checked |
-| `unmapped:` | Add the root's folder to a building block's `code` |
+| `unmapped:` | Add the root's folder to its context's `code` |
 | `no-component:`, `several-components:` | Make the block's `c4` name exactly one component |
 | `name-collision:` | Two types of one name in one diagram; rename one if it confuses readers |
 | `load:` | Restore the solution, or fix the project that does not load |
