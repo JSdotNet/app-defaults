@@ -13,7 +13,7 @@ One page on how a JSdotNet application meets its goals. The parts are drawn in t
 |---|---|---|
 | Every app reads the same way | One shape: a modular monolith with feature slices per module; a small app has one module | ADR 0003 |
 | A change touches one place | One folder per use case: endpoint, command or query, handler and types together | ADR 0003, 0004 |
-| Business rules cannot be bypassed | A rich domain model guards its invariants; handlers orchestrate and never decide | ADR 0005, [domain model](building-blocks/domain-model.md) |
+| Business rules cannot be bypassed | A rich domain model guards its invariants; handlers orchestrate and never decide | ADR 0005, [domain model](08-crosscutting-concepts.md#domain-model) |
 | Modules evolve apart | A module owns its data and contract; others reach it only through `Abstractions` or integration events | ADR 0003, 0006 |
 | Expected outcomes are explicit | Handlers return `Result<T>`, matched exhaustively at the edge into Problem Details | ADR 0004, 0005 |
 | One model from laptop to Azure | The AppHost models every resource; ServiceDefaults wires telemetry, health and resilience | ADR 0002, 0007 |
@@ -38,7 +38,7 @@ DDD is applied where it protects correctness, and left out where it only adds ce
 - **Consistency stops at the module.** One transaction changes one module; a workflow across
   modules is eventual, through integration events from the outbox (ADR 0006).
 
-The rules, patterns and examples are in [domain model](building-blocks/domain-model.md).
+The rules, patterns and examples are in [domain model](08-crosscutting-concepts.md#domain-model).
 
 ## Moving an existing anemic model
 

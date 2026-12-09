@@ -1,6 +1,6 @@
 ---
 title: "ADR 0014: Generated C4 Model"
-date: 2026-12-04
+date: 2026-12-10
 status: Accepted
 tags: [c4, structurizr, devbook, architecture-documentation, aspire, csproj, domain-model, markers, jsdotnet-c4, adr]
 ---
@@ -24,7 +24,7 @@ and the domain types.
 |---|---|---|
 | 1 System context | A person, in `workspace.dsl` | People, external systems and the app's software system |
 | 2 Containers | The `c4-containers` skill | The AppHost's resources, mapped through `aspire-map.json` |
-| 3 Components | The `c4-components` skill | The `.csproj` graph and the building blocks' `c4` and `code` |
+| 3 Components | The `c4-components` skill | The `.csproj` graph and the `c4` and `code` of each context and building block |
 | 4 Code | The `c4-code` skill | The types implementing the domain marker interfaces |
 
 The three skills are served by the `jsdotnet-app-defaults` server (prompts and `skill://`
@@ -38,15 +38,17 @@ level, which starts the AppHost, runs with devbook's `c4-update`.
 
 - **`.devbook/arc42/c4/aspire-map.json`**, hand-written: one entry per AppHost resource
   naming its `<system>.<container>`, name, description and technology, and a `drop` list for
-  resources the container view leaves out ([AppHost](../building-blocks/apphost.md)).
+  resources the container view leaves out ([AppHost](0002-aspire-configuration-and-infrastructure.md#apphost)).
 - **`<Description>` on every production `.csproj`** but a module's `Abstractions`, one line,
   and **`<C4Tags>`** on a module's main project with its subdomain class: `Core`,
-  `Supporting` or `Generic` ([Module](../building-blocks/module.md)).
-- **One building block per component**: the app's own building-block page names its
-  component in `c4` (`<system>.<container>.<component>`) and its source folders in `code`.
+  `Supporting` or `Generic` ([Module](0003-solution-structure.md#module)).
+- **One chapter per component**: each module is a bounded context whose
+  `.devbook/domain/<context>/context.md` names its component in `c4`
+  (`<system>.<container>.<component>`) and its source folders in `code`. A part pulled in from
+  outside the repository does the same from its `.devbook/arc42/building-blocks/<slug>.md`.
 - **Domain marker interfaces** in `Company.Product.Core`: `IAggregateRoot`, `IEntity`,
   `IValueObject` and `IDomainEvent`, implemented by every domain type
-  ([Domain model](../building-blocks/domain-model.md)). An app with other names passes them
+  ([Domain model](../08-crosscutting-concepts.md#domain-model)). An app with other names passes them
   with `--markers`; the defaults use these four.
 - **`domain/` aliases**: every aggregate root, entity and value object is named in a
   `.devbook/domain/` chapter's `aliases`, or the `c4-code` report lists it.

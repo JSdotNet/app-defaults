@@ -1,6 +1,6 @@
 namespace JSdotNet.AppDefaults.C4.Code;
 
-/// <summary>A building block's code folder and the component it documents.</summary>
+/// <summary>A code folder of a building block or a bounded context's <c>context.md</c>, and the component it documents.</summary>
 internal sealed record CodeFolder(string Folder, string Component, string Block);
 
 /// <summary>What the code level reads from the repository's devbook: code folders and domain aliases.</summary>
@@ -16,31 +16,34 @@ internal sealed class DevbookCodeFolders
         var devbook = Path.Join(root, ".devbook");
         var folders = new List<CodeFolder>();
         var blocks = Path.Join(devbook, "arc42", "building-blocks");
-        if (Directory.Exists(blocks))
-        {
-            foreach (var file in Directory.EnumerateFiles(blocks, "*.md", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
-            {
-                var block = Paths.Relative(root, file);
-                // `code` sits on the block's own meta block only, beside the `c4` it maps to.
-                var meta = DevbookChapter.Parse(File.ReadAllText(file)).Meta;
-                var code = DevbookChapter.List(meta, "code");
-                if (code.Count == 0) continue;
-                // An image view sits on a component, named in exactly three parts.
-                var components = DevbookChapter.List(meta, "c4").Where(id => id.Split('.').Length == 3).ToList();
-                if (components.Count == 0)
-                {
-                    report.Add("no-component", $"{block} lists `code` but names no component in `c4`; its types are left out");
-                    continue;
-                }
+        var domain = Path.Join(devbook, "domain");
+        var chapters = (Directory.Exists(blocks) ? Directory.EnumerateFiles(blocks, "*.md", SearchOption.AllDirectories) : [])
+            .Concat(Directory.Exists(domain) ? Directory.EnumerateFiles(domain, "context.md", SearchOption.AllDirectories) : [])
+            .Select(file => Paths.Relative(root, file))
+            .Where(file => !file.Contains("/_meta/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
 
-                if (components.Count > 1)
-                    report.Add("several-components", $"{block} names {components.Count} components in `c4`; its code is drawn under the first, {components[0]}");
-                folders.AddRange(code.Select(f => new CodeFolder(Paths.Relative(root, Path.GetFullPath(f.Replace('\\', '/'), root)).TrimEnd('/'), components[0], block)));
+        foreach (var block in chapters)
+        {
+            var file = Path.Join(root, block);
+            // `code` sits on the chapter's own meta block only, beside the `c4` it maps to.
+            var meta = DevbookChapter.Parse(File.ReadAllText(file)).Meta;
+            var code = DevbookChapter.List(meta, "code");
+            if (code.Count == 0) continue;
+            // An image view sits on a component, named in exactly three parts.
+            var components = DevbookChapter.List(meta, "c4").Where(id => id.Split('.').Length == 3).ToList();
+            if (components.Count == 0)
+            {
+                report.Add("no-component", $"{block} lists `code` but names no component in `c4`; its types are left out");
+                continue;
             }
+
+            if (components.Count > 1)
+                report.Add("several-components", $"{block} names {components.Count} components in `c4`; its code is drawn under the first, {components[0]}");
+            folders.AddRange(code.Select(f => new CodeFolder(Paths.Relative(root, Path.GetFullPath(f.Replace('\\', '/'), root)).TrimEnd('/'), components[0], block)));
         }
 
         HashSet<string>? aliases = null;
-        var domain = Path.Join(devbook, "domain");
         if (Directory.Exists(domain))
         {
             aliases = new HashSet<string>(StringComparer.Ordinal);

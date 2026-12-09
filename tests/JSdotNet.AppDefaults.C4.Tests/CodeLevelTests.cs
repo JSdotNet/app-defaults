@@ -129,6 +129,17 @@ public sealed class CodeLevelTests : IDisposable
     }
 
     [Fact]
+    public async Task Run_ReadsCodeFoldersFromABoundedContextsContextMd()
+    {
+        _repo.Put(".devbook/domain/catalog/context.md", "# Catalog\n\n```meta\nc4: [shop.api]\ncode: [src/Shop.Catalog]\n```\n");
+
+        var run = await RunAsync();
+
+        Assert.True(run.ExitCode == 0, run.Error);
+        Assert.Contains("code: no-component: .devbook/domain/catalog/context.md lists `code`", run.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Markers_SelectOtherTypesAndBlocksWithoutAComponentAreReported()
     {
         _repo.Put(".devbook/arc42/building-blocks/catalog.md", "# Catalog\n\n```meta\nc4: [shop.api]\ncode: [src/Shop.Catalog]\n```\n");

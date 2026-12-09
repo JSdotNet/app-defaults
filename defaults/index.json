@@ -1,903 +1,789 @@
 {
-    "version": "1.0",
-    "generated": "2026-12-08T23:40:44Z",
-    "documents": [
-        {
-            "id": "0001-platform-and-build",
-            "title": "ADR 0001: Platform and Build",
-            "description": "Follows the newest GA .NET release (today .NET 11 and C# 15) pinned in global.json, with Central Package Management, lock files, a 72-hour NuGet minimum publish age, warnings as errors, a single .editorconfig, locked CI restore, regenerated lock files on Dependabot NuGet updates and C# file-based scripts.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0001-platform-and-build.md",
-            "tags": [
-                "dotnet",
-                "csharp",
-                "global-json",
-                "central-package-management",
-                "nuget",
-                "publish-age",
-                "build",
-                "analyzers",
-                "editorconfig",
-                "scripts",
-                "file-based-apps",
-                "lock-files",
-                "adr"
-            ]
-        },
-        {
-            "id": "0002-aspire-configuration-and-infrastructure",
-            "title": "ADR 0002: Aspire, Configuration and Infrastructure",
-            "description": "Makes Aspire 17 mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity for configuration and secrets, and makes Aspire the only infrastructure code.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0002-aspire-configuration-and-infrastructure.md",
-            "tags": [
-                "aspire",
-                "apphost",
-                "configuration",
-                "options",
-                "secrets",
-                "managed-identity",
-                "data-protection",
-                "infrastructure-as-code",
-                "bicep",
-                "deployment",
-                "adr"
-            ]
-        },
-        {
-            "id": "0003-solution-structure",
-            "title": "ADR 0003: Solution Structure",
-            "description": "Prescribes one solution shape: a modular monolith with feature slices per module, .slnx only, root tests/ only and Data.{Provider} project naming.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0003-solution-structure.md",
-            "tags": [
-                "modular-monolith",
-                "feature-slices",
-                "vertical-slices",
-                "solution-structure",
-                "slnx",
-                "tests",
-                "modules",
-                "adr"
-            ]
-        },
-        {
-            "id": "0004-http-api",
-            "title": "ADR 0004: HTTP API",
-            "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0004-http-api.md",
-            "tags": [
-                "minimal-api",
-                "openapi",
-                "scalar",
-                "validation",
-                "problem-details",
-                "http",
-                "errors",
-                "client-generation",
-                "adr"
-            ]
-        },
-        {
-            "id": "0005-application-layer",
-            "title": "ADR 0005: Application Layer",
-            "description": "Prescribes hand-rolled CQRS handlers without MediatR, a C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0005-application-layer.md",
-            "tags": [
-                "cqrs",
-                "handlers",
-                "result-pattern",
-                "unions",
-                "csharp-15",
-                "time-provider",
-                "application",
-                "adr"
-            ]
-        },
-        {
-            "id": "0006-persistence-and-messaging",
-            "title": "ADR 0006: Persistence and Messaging",
-            "description": "Prescribes EF Core only in Data.{Provider} projects, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0006-persistence-and-messaging.md",
-            "tags": [
-                "persistence",
-                "ef-core",
-                "migrations",
-                "concurrency",
-                "messaging",
-                "integration-events",
-                "outbox",
-                "idempotency",
-                "adr"
-            ]
-        },
-        {
-            "id": "0007-observability-and-resilience",
-            "title": "ADR 0007: Observability and Resilience",
-            "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0007-observability-and-resilience.md",
-            "tags": [
-                "observability",
-                "opentelemetry",
-                "logging",
-                "loggermessage",
-                "service-defaults",
-                "resilience",
-                "polly",
-                "http",
-                "adr"
-            ]
-        },
-        {
-            "id": "0008-security",
-            "title": "ADR 0008: Security",
-            "description": "Prescribes an external OIDC identity provider with full JWT validation and PKCE, Keycloak through the Aspire integration for local development, zero-trust named policies checked per call with resource-based checks and audit, and rate limiting on every public or anonymous endpoint.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0008-security.md",
-            "tags": [
-                "security",
-                "keycloak",
-                "authentication",
-                "authorization",
-                "oidc",
-                "oauth",
-                "jwt",
-                "pkce",
-                "zero-trust",
-                "policies",
-                "rate-limiting",
-                "audit",
-                "entra-id",
-                "adr"
-            ]
-        },
-        {
-            "id": "0009-frontend",
-            "title": "ADR 0009: Frontend",
-            "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0009-frontend.md",
-            "tags": [
-                "frontend",
-                "ui",
-                "blazor",
-                "maui",
-                "blazor-hybrid",
-                "razor-class-library",
-                "design-tokens",
-                "css-variables",
-                "openapi",
-                "component-catalog",
-                "aspire",
-                "adr"
-            ]
-        },
-        {
-            "id": "0010-testing",
-            "title": "ADR 0010: Testing",
-            "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, a Playwright E2E suite as the only tests run through aspire start, evidence on evidence/main through the devbook procedures, and four testing levels.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0010-testing.md",
-            "tags": [
-                "testing",
-                "xunit",
-                "microsoft-testing-platform",
-                "nsubstitute",
-                "bogus",
-                "integration-tests",
-                "webapplicationfactory",
-                "testcontainers",
-                "e2e",
-                "playwright",
-                "aspire",
-                "architecture-tests",
-                "playwright-agents",
-                "azure-app-testing",
-                "test-pyramid",
-                "app-seam",
-                "red-first",
-                "evidence",
-                "testing-levels",
-                "adr"
-            ]
-        },
-        {
-            "id": "0011-setting-up-mcp",
-            "title": "ADR 0011: Setting Up MCP",
-            "description": "Prescribes stateless Streamable HTTP MCP servers on the C# SDK 2.x with their own skill, two-way communication, OAuth 2.1 with CIMD and PKCE, agent-plus-user authorization through RFC 8693, annotated tools, rate limits and a per-call audit record.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0011-setting-up-mcp.md",
-            "tags": [
-                "mcp",
-                "model-context-protocol",
-                "streamable-http",
-                "oauth",
-                "cimd",
-                "pkce",
-                "token-exchange",
-                "rfc-8693",
-                "zero-trust",
-                "audit",
-                "skills",
-                "mcp-apps",
-                "adr"
-            ]
-        },
-        {
-            "id": "0012-agents-in-applications",
-            "title": "ADR 0012: Agents in Applications",
-            "description": "Prescribes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0012-agents-in-applications.md",
-            "tags": [
-                "agents",
-                "ai",
-                "agent-framework",
-                "microsoft-extensions-ai",
-                "foundry",
-                "a2a",
-                "human-in-the-loop",
-                "evaluation",
-                "red-team",
-                "opentelemetry",
-                "genai",
-                "aspire",
-                "adr"
-            ]
-        },
-        {
-            "id": "0013-agent-ready-repository",
-            "title": "ADR 0013: Agent-Ready Repository",
-            "description": "Prescribes one AGENTS.md wrapped per host with path-scoped rules, Aspire skills from aspire agent init used CLI first, dotnet/skills, and an .mcp.json that runs the jsdotnet-app-defaults server through dnx.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0013-agent-ready-repository.md",
-            "tags": [
-                "agents",
-                "agents-md",
-                "instructions",
-                "rules",
-                "skills",
-                "aspire-cli",
-                "mcp",
-                "dnx",
-                "claude-code",
-                "copilot",
-                "adr"
-            ]
-        },
-        {
-            "id": "0014-generated-c4-model",
-            "title": "ADR 0014: Generated C4 Model",
-            "description": "Keeps the C4 model as a devbook workspace whose container, component and code levels are generated by the c4-containers, c4-components and c4-code skills running the jsdotnet-c4 tool, from aspire-map.json, each .csproj's Description and C4Tags, the building blocks' c4 and code, and the domain marker interfaces.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0014-generated-c4-model.md",
-            "tags": [
-                "c4",
-                "structurizr",
-                "devbook",
-                "architecture-documentation",
-                "aspire",
-                "csproj",
-                "domain-model",
-                "markers",
-                "jsdotnet-c4",
-                "adr"
-            ]
-        },
-        {
-            "id": "0015-immutable-domain-layer",
-            "title": "ADR 0015: Immutable Domain Layer",
-            "description": "Proposes, as a trial for new applications, an immutable always-valid domain layer: records with no setters, behaviours that return new state plus domain events, immutable collections, equality by id with a moving concurrency version, no ambient clock or ids, and a use case that alone swaps the reference and saves with the expected version.",
-            "category": "adrs",
-            "relativePath": "arc42/adr/0015-immutable-domain-layer.md",
-            "tags": [
-                "ddd",
-                "domain-model",
-                "aggregates",
-                "immutability",
-                "records",
-                "always-valid",
-                "immutable-collections",
-                "domain-events",
-                "decider",
-                "time-provider",
-                "concurrency",
-                "adr"
-            ]
-        },
-        {
-            "id": "09-architecture-decisions",
-            "title": "09 Architecture Decisions",
-            "description": "Lists ADRs 0001 to 0015 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
-            "category": "adrs",
-            "relativePath": "arc42/09-architecture-decisions.md",
-            "tags": [
-                "arc42",
-                "adr",
-                "index",
-                "numbering",
-                "retired"
-            ]
-        },
-        {
-            "id": "agent-skill-authoring",
-            "title": "Agent Skill Authoring: Scope, Preconditions, and Descriptions",
-            "description": "Rules for writing SKILL.md descriptions and preconditions so an agent cannot wrongly exclude a skill that should apply. Covers narrowing scope by work type rather than process maturity, when negative scope is legitimate, Stage 0 scope discovery for missing inputs, stop conditions that route to a successor, anti-patterns, and a pass/fail audit checklist.",
-            "category": "ai",
-            "relativePath": "ai/agent-skill-authoring.md",
-            "tags": [
-                "skills",
-                "agent-skills",
-                "authoring",
-                "copilot",
-                "orchestration",
-                "routing",
-                "recommendations"
-            ]
-        },
-        {
-            "id": "02-constraints",
-            "title": "02 Constraints",
-            "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in Data.{Provider} projects and Azure as the target deployed by aspire deploy.",
-            "category": "designs",
-            "relativePath": "arc42/02-constraints.md",
-            "tags": [
-                "arc42",
-                "constraints",
-                "dotnet",
-                "aspire",
-                "ef-core",
-                "azure"
-            ]
-        },
-        {
-            "id": "04-solution-strategy",
-            "title": "04 Solution Strategy",
-            "description": "Maps each goal to its approach — one modular-monolith shape with feature slices, Result<T> handlers, pragmatic domain-driven design — and the path for extracting a module.",
-            "category": "designs",
-            "relativePath": "arc42/04-solution-strategy.md",
-            "tags": [
-                "arc42",
-                "solution-strategy",
-                "modular-monolith",
-                "feature-slices",
-                "cqrs",
-                "ddd",
-                "domain-model"
-            ]
-        },
-        {
-            "id": "05-building-block-view",
-            "title": "05 Building Block View",
-            "description": "Prescribes the one solution structure: the src/ and tests/ tree, the Contoso.Orders example, the blocks, the dependency rules and the naming conventions.",
-            "category": "structures",
-            "relativePath": "arc42/05-building-block-view.md",
-            "tags": [
-                "arc42",
-                "building-blocks",
-                "solution-structure",
-                "modular-monolith",
-                "feature-slices",
-                "naming",
-                "slnx"
-            ]
-        },
-        {
-            "id": "module",
-            "title": "Building Block: Module",
-            "description": "Prescribes a module's implementation and Abstractions projects, its feature-slice layout, handler and registration shape, the Description and C4Tags its projects carry for the generated C4 model, and its boundary rules.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/module.md",
-            "tags": [
-                "building-blocks",
-                "module",
-                "feature-slices",
-                "cqrs",
-                "abstractions",
-                "structure",
-                "c4",
-                "csproj"
-            ]
-        },
-        {
-            "id": "domain-model",
-            "title": "Building Block: Domain Model",
-            "description": "Prescribes aggregate roots that guard invariants through Result-returning methods, value objects only where they earn it, domain events, specifications and their tests, each domain type marked by IAggregateRoot, IEntity, IValueObject or IDomainEvent from Core.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/domain-model.md",
-            "tags": [
-                "building-blocks",
-                "ddd",
-                "domain-model",
-                "aggregates",
-                "value-objects",
-                "domain-events",
-                "invariants",
-                "markers",
-                "c4"
-            ]
-        },
-        {
-            "id": "api",
-            "title": "Building Block: Api",
-            "description": "Prescribes a module Api project: one endpoint class per feature slice, an exhaustive Result<T> to Problem Details mapping and a Program.cs that only composes.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/api.md",
-            "tags": [
-                "building-blocks",
-                "api",
-                "minimal-api",
-                "endpoints",
-                "openapi",
-                "problem-details",
-                "structure"
-            ]
-        },
-        {
-            "id": "data-provider",
-            "title": "Building Block: Data.{Provider}",
-            "description": "Prescribes the {Module}.Data.{Provider} project: EF Core mapping outside the entities, one repository per aggregate, concurrency tokens, the outbox and migrations.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/data-provider.md",
-            "tags": [
-                "building-blocks",
-                "data",
-                "ef-core",
-                "persistence",
-                "migrations",
-                "outbox",
-                "repository",
-                "structure"
-            ]
-        },
-        {
-            "id": "apphost",
-            "title": "Building Block: AppHost",
-            "description": "Prescribes the Microsoft.NET.Sdk AppHost with Aspire.Hosting.Dotnet and AddDotnetProject, the migration runner, resource commands, browser logs and the aspire-map.json that maps resources to C4 containers.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/apphost.md",
-            "tags": [
-                "building-blocks",
-                "aspire",
-                "apphost",
-                "orchestration",
-                "deployment",
-                "structure",
-                "c4",
-                "aspire-map"
-            ]
-        },
-        {
-            "id": "service-defaults",
-            "title": "Building Block: ServiceDefaults",
-            "description": "Prescribes the ServiceDefaults project as the one place for OpenTelemetry, health endpoints, service discovery and the standard HTTP resilience handler.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/service-defaults.md",
-            "tags": [
-                "building-blocks",
-                "aspire",
-                "service-defaults",
-                "opentelemetry",
-                "health-checks",
-                "resilience",
-                "structure"
-            ]
-        },
-        {
-            "id": "test-harness",
-            "title": "Building Block: Test Harness",
-            "description": "Prescribes a Fake* adapter for integration tests and a harness project the AppHost starts in run mode for every external service the app does not own.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/test-harness.md",
-            "tags": [
-                "building-blocks",
-                "testing",
-                "harness",
-                "fakes",
-                "integration-tests",
-                "aspire"
-            ]
-        },
-        {
-            "id": "notifications",
-            "title": "Building Block: Notifications",
-            "description": "Prescribes notifications as stored records sent and retried by a background worker, with push carrying only a nudge and the client re-reading through the API.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/notifications.md",
-            "tags": [
-                "building-blocks",
-                "notifications",
-                "background-jobs",
-                "push",
-                "retries",
-                "outbox"
-            ]
-        },
-        {
-            "id": "file-storage",
-            "title": "Building Block: File Storage",
-            "description": "Prescribes an IFileStorage port with an Azure Blob Storage adapter hosted through Aspire, metadata in the module database and no public containers.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/file-storage.md",
-            "tags": [
-                "building-blocks",
-                "file-storage",
-                "blob-storage",
-                "azure",
-                "ports-and-adapters",
-                "aspire"
-            ]
-        },
-        {
-            "id": "pipeline",
-            "title": "Building Block: Pipeline",
-            "description": "Prescribes GitHub Actions pull-request, deploy and after-deploy workflows, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
-            "category": "structures",
-            "relativePath": "arc42/building-blocks/pipeline.md",
-            "tags": [
-                "building-blocks",
-                "pipeline",
-                "ci-cd",
-                "github-actions",
-                "dependabot",
-                "lock-files",
-                "auto-merge",
-                "rollback"
-            ]
-        },
-        {
-            "id": "07-deployment-view",
-            "title": "07 Deployment View",
-            "description": "Maps each building block onto Azure Container Apps deployed with aspire deploy from the AppHost, Aspire as the only infrastructure code, and per-environment parameters and secrets in Key Vault.",
-            "category": "designs",
-            "relativePath": "arc42/07-deployment-view.md",
-            "tags": [
-                "arc42",
-                "deployment",
-                "aspire",
-                "aspire-deploy",
-                "azure-container-apps",
-                "bicep",
-                "environments",
-                "key-vault",
-                "managed-identity"
-            ]
-        },
-        {
-            "id": "08-crosscutting-concepts",
-            "title": "08 Crosscutting Concepts",
-            "description": "Prescribes one answer per crosscutting concern, each linked to its ADR: caching, feature flags, idempotency, API versioning, logging and audit, background jobs, validation, testing, code style and domain code, time, concurrency, real-time updates as nudge-and-re-read, and secrets at rest.",
-            "category": "designs",
-            "relativePath": "arc42/08-crosscutting-concepts.md",
-            "tags": [
-                "arc42",
-                "crosscutting-concepts",
-                "caching",
-                "feature-flags",
-                "idempotency",
-                "api-versioning",
-                "logging",
-                "audit",
-                "background-jobs",
-                "testing",
-                "code-style",
-                "domain",
-                "time",
-                "concurrency",
-                "real-time",
-                "secrets",
-                "validation"
-            ]
-        },
-        {
-            "id": "copilot-instruction-file-setup",
-            "title": "Instruction-File Setup: One AGENTS.md, Wrapped per Host",
-            "description": "Prescribes one root AGENTS.md as the only authored instruction file, CLAUDE.md as an @AGENTS.md import and .github/copilot-instructions.md as a one-sentence pointer, path-scoped rules authored once under .agents/rules/ with a wrapper per host, MCP-first selection with disclosed fallback, and the migration from a Copilot-only file.",
-            "category": "ai",
-            "relativePath": "ai/copilot-instruction-file-setup.md",
-            "tags": [
-                "instructions",
-                "agents-md",
-                "claude-code",
-                "copilot",
-                "path-scoped-rules",
-                "mcp",
-                "routing",
-                "recommendations"
-            ]
-        },
-        {
-            "id": "config-github-app-yml",
-            "title": "GitHub Copilot Agent Configuration (github-app.yml)",
-            "description": "Standard configuration guideline for github-app.yml: mandatory pre-PR validation steps (restore, build, test), post-PR CI monitoring with auto-fix loop, review comment handling, PR conventions, and agent safety boundaries.",
-            "category": "config",
-            "relativePath": "ai/config/github-app.yml.md",
-            "tags": [
-                "github",
-                "copilot-agent",
-                "ci-cd",
-                "pr-workflow",
-                "automation",
-                "config",
-                "testing",
-                "branch-naming",
-                "conventional-commits"
-            ]
-        },
-        {
-            "id": "config-mcp-json",
-            "title": "MCP Server Configuration (.mcp.json)",
-            "description": "Standard .mcp.json setup for GitHub Copilot CLI, including required fields, baseline server entries for Microsoft Learn, jsdotnet-app-defaults run through dnx, and Aspire, plus maintenance best practices.",
-            "category": "config",
-            "relativePath": "ai/config/.mcp.json.md",
-            "tags": [
-                "mcp",
-                "configuration",
-                "copilot-cli",
-                "microsoft-learn",
-                "aspire",
-                "guidelines",
-                "config"
-            ]
-        },
-        {
-            "id": "technology-graph",
-            "title": "Technology Graph",
-            "description": "Lists the default technology ratings (adopted or hold) by layer, derived from the ADRs and the template's Directory.Packages.props, with the depends-on graph and how to extend it.",
-            "category": "tech",
-            "relativePath": "tech/technology-graph.md",
-            "tags": [
-                "tech",
-                "technology-graph",
-                "ratings",
-                "adopted",
-                "hold",
-                "packages",
-                "tech-radar"
-            ]
-        },
-        {
-            "id": "shared",
-            "title": "Shared Technologies",
-            "description": "Rates the technologies every layer uses: .NET 11, C# 15, OpenAPI 3.2, OpenID Connect and OAuth 2.1, and OpenTelemetry, all adopted.",
-            "category": "tech",
-            "relativePath": "tech/shared.md",
-            "tags": [
-                "tech",
-                "ratings",
-                "dotnet",
-                "csharp",
-                "openapi",
-                "oidc",
-                "opentelemetry"
-            ]
-        },
-        {
-            "id": "backend",
-            "title": "Backend Technologies",
-            "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; MediatR, FluentValidation, Dapper and the discontinued Aspire Azure AI clients on hold.",
-            "category": "tech",
-            "relativePath": "tech/backend.md",
-            "tags": [
-                "tech",
-                "ratings",
-                "backend",
-                "aspnet-core",
-                "minimal-apis",
-                "ef-core",
-                "resilience",
-                "authentication",
-                "mcp",
-                "agent-framework",
-                "microsoft-extensions-ai"
-            ]
-        },
-        {
-            "id": "web",
-            "title": "Web Technologies",
-            "description": "Rates the UI technologies: Blazor and .NET MAUI Blazor Hybrid adopted; React, Angular, Vue, Svelte and their toolchains on hold.",
-            "category": "tech",
-            "relativePath": "tech/web.md",
-            "tags": [
-                "tech",
-                "ratings",
-                "frontend",
-                "ui",
-                "blazor",
-                "maui",
-                "blazor-hybrid"
-            ]
-        },
-        {
-            "id": "tooling",
-            "title": "Tooling Technologies",
-            "description": "Rates orchestration and test tooling: Aspire 17, the jsdotnet-c4 C4 generator, xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq, Aspire.AppHost.Sdk and AddProject on hold.",
-            "category": "tech",
-            "relativePath": "tech/tooling.md",
-            "tags": [
-                "tech",
-                "ratings",
-                "tooling",
-                "aspire",
-                "testing",
-                "xunit",
-                "nsubstitute",
-                "bogus",
-                "testcontainers",
-                "netarchtest",
-                "playwright",
-                "moq",
-                "c4",
-                "jsdotnet-c4"
-            ]
-        },
-        {
-            "id": "evidence-recipes",
-            "title": "Evidence Procedure Recipes",
-            "description": "Lists app-defaults' recipe variants for devbook's evidence procedures and how an app copies one into .agents/skills/<name>.md, keeping devbook's goal and manifest format.",
-            "category": "ai",
-            "relativePath": "ai/procedures/evidence-recipes.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "manifest",
-                "adr-0010"
-            ]
-        },
-        {
-            "id": "test-evidence-junit",
-            "title": "test-evidence Recipe: JUnit XML for JavaScript (Vitest, Jest)",
-            "description": "A test-evidence recipe that runs Vitest or Jest into JUnit XML and maps each result through vitest and jest tests links to version 1 manifest items.",
-            "category": "ai",
-            "relativePath": "ai/procedures/test-evidence-junit.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "test-evidence",
-                "junit",
-                "vitest",
-                "jest",
-                "javascript"
-            ]
-        },
-        {
-            "id": "test-evidence-pytest",
-            "title": "test-evidence Recipe: pytest",
-            "description": "A test-evidence recipe that runs pytest into JUnit XML and maps each result to its chapter by pytest node id as version 1 manifest items.",
-            "category": "ai",
-            "relativePath": "ai/procedures/test-evidence-pytest.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "test-evidence",
-                "pytest",
-                "python",
-                "junit"
-            ]
-        },
-        {
-            "id": "journey-run-xunit-playwright",
-            "title": "journey-run Recipe: xUnit with Microsoft.Playwright",
-            "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
-            "category": "ai",
-            "relativePath": "ai/procedures/journey-run-xunit-playwright.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "journey-run",
-                "xunit",
-                "playwright",
-                "e2e",
-                "aspire"
-            ]
-        },
-        {
-            "id": "proof-proven-domain-rules",
-            "title": "proof Recipe: Proven Domain Rules Report",
-            "description": "A proof recipe that reads the Proven Domain Rules rule-proofs.json report and returns one proof item per invariant or rule id with devbook's verdict order.",
-            "category": "ai",
-            "relativePath": "ai/procedures/proof-proven-domain-rules.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "proof",
-                "proven-domain-rules",
-                "rule-knockout",
-                "invariants"
-            ]
-        },
-        {
-            "id": "proof-stryker",
-            "title": "proof Recipe: Stryker.NET Mutation Report",
-            "description": "A proof recipe that mutates the code at each invariant's Enforced at member with Stryker.NET and turns the mutation report into one proof item per claim.",
-            "category": "ai",
-            "relativePath": "ai/procedures/proof-stryker.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "proof",
-                "stryker",
-                "mutation-testing",
-                "invariants"
-            ]
-        },
-        {
-            "id": "perf-evidence-k6",
-            "title": "perf-evidence Recipe: k6",
-            "description": "A perf-evidence recipe that runs bench links as k6 scripts against the app under aspire start, reading value and budget from the summary and threshold, with counts kept in the .NET suite.",
-            "category": "ai",
-            "relativePath": "ai/procedures/perf-evidence-k6.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "perf-evidence",
-                "k6",
-                "load-testing",
-                "benchmarks",
-                "aspire"
-            ]
-        },
-        {
-            "id": "publish-evidence-ci-artifact",
-            "title": "publish-evidence Recipe: CI Artifacts Only",
-            "description": "A publish-evidence recipe that uploads every run's evidence as a GitHub Actions artifact, with no evidence branch, and points the manifest's artifact field at it.",
-            "category": "ai",
-            "relativePath": "ai/procedures/publish-evidence-ci-artifact.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "publish-evidence",
-                "ci",
-                "github-actions",
-                "artifacts"
-            ]
-        },
-        {
-            "id": "publish-evidence-azure-blob",
-            "title": "publish-evidence Recipe: Azure Blob Storage",
-            "description": "A publish-evidence recipe that uploads every run's evidence to an Azure Blob Storage container under a commit-pinned prefix with keyless sign-in and lifecycle retention.",
-            "category": "ai",
-            "relativePath": "ai/procedures/publish-evidence-azure-blob.md",
-            "tags": [
-                "testing",
-                "evidence",
-                "devbook",
-                "procedures",
-                "recipes",
-                "publish-evidence",
-                "azure",
-                "blob-storage",
-                "managed-identity",
-                "retention"
-            ]
-        }
-    ]
+  "version": "1.0",
+  "generated": "2026-12-09T23:29:10Z",
+  "documents": [
+    {
+      "id": "0001-platform-and-build",
+      "title": "ADR 0001: Platform and Build",
+      "description": "Follows the newest GA .NET release (today .NET 11 and C# 15) pinned in global.json, with Central Package Management, lock files, a 72-hour NuGet minimum publish age, warnings as errors, a single .editorconfig, locked CI restore, regenerated lock files on Dependabot NuGet updates and C# file-based scripts.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0001-platform-and-build.md",
+      "tags": [
+        "dotnet",
+        "csharp",
+        "global-json",
+        "central-package-management",
+        "nuget",
+        "publish-age",
+        "build",
+        "analyzers",
+        "editorconfig",
+        "scripts",
+        "file-based-apps",
+        "lock-files",
+        "adr"
+      ]
+    },
+    {
+      "id": "0002-aspire-configuration-and-infrastructure",
+      "title": "ADR 0002: Aspire, Configuration and Infrastructure",
+      "description": "Makes Aspire 17 mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity for configuration and secrets, and makes Aspire the only infrastructure code. It carries the AppHost shell: its project, Program.cs and container map.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0002-aspire-configuration-and-infrastructure.md",
+      "tags": [
+        "aspire",
+        "apphost",
+        "configuration",
+        "options",
+        "secrets",
+        "managed-identity",
+        "data-protection",
+        "infrastructure-as-code",
+        "bicep",
+        "deployment",
+        "adr",
+        "orchestration",
+        "c4",
+        "aspire-map"
+      ]
+    },
+    {
+      "id": "0003-solution-structure",
+      "title": "ADR 0003: Solution Structure",
+      "description": "Prescribes one solution shape: a modular monolith with feature slices per module, .slnx only, root tests/ only and Data.{Provider} project naming. It carries the module shell: its projects, layout, a feature slice and project properties.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0003-solution-structure.md",
+      "tags": [
+        "modular-monolith",
+        "feature-slices",
+        "vertical-slices",
+        "solution-structure",
+        "slnx",
+        "tests",
+        "modules",
+        "adr",
+        "module",
+        "cqrs",
+        "abstractions",
+        "c4",
+        "csproj"
+      ]
+    },
+    {
+      "id": "0004-http-api",
+      "title": "ADR 0004: HTTP API",
+      "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: endpoint classes and Program.cs.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0004-http-api.md",
+      "tags": [
+        "minimal-api",
+        "openapi",
+        "scalar",
+        "validation",
+        "problem-details",
+        "http",
+        "errors",
+        "client-generation",
+        "adr",
+        "api",
+        "endpoints"
+      ]
+    },
+    {
+      "id": "0005-application-layer",
+      "title": "ADR 0005: Application Layer",
+      "description": "Prescribes hand-rolled CQRS handlers without MediatR, a C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0005-application-layer.md",
+      "tags": [
+        "cqrs",
+        "handlers",
+        "result-pattern",
+        "unions",
+        "csharp-15",
+        "time-provider",
+        "application",
+        "adr"
+      ]
+    },
+    {
+      "id": "0006-persistence-and-messaging",
+      "title": "ADR 0006: Persistence and Messaging",
+      "description": "Prescribes EF Core only in Data.{Provider} projects, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the Data.{Provider} shell: layout, mapping and repository.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0006-persistence-and-messaging.md",
+      "tags": [
+        "persistence",
+        "ef-core",
+        "migrations",
+        "concurrency",
+        "messaging",
+        "integration-events",
+        "outbox",
+        "idempotency",
+        "adr",
+        "data",
+        "repository"
+      ]
+    },
+    {
+      "id": "0007-observability-and-resilience",
+      "title": "ADR 0007: Observability and Resilience",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0007-observability-and-resilience.md",
+      "tags": [
+        "observability",
+        "opentelemetry",
+        "logging",
+        "loggermessage",
+        "service-defaults",
+        "resilience",
+        "polly",
+        "http",
+        "adr",
+        "aspire",
+        "health-checks"
+      ]
+    },
+    {
+      "id": "0008-security",
+      "title": "ADR 0008: Security",
+      "description": "Prescribes an external OIDC identity provider with full JWT validation and PKCE, Keycloak through the Aspire integration for local development, zero-trust named policies checked per call with resource-based checks and audit, and rate limiting on every public or anonymous endpoint.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0008-security.md",
+      "tags": [
+        "security",
+        "keycloak",
+        "authentication",
+        "authorization",
+        "oidc",
+        "oauth",
+        "jwt",
+        "pkce",
+        "zero-trust",
+        "policies",
+        "rate-limiting",
+        "audit",
+        "entra-id",
+        "adr"
+      ]
+    },
+    {
+      "id": "0009-frontend",
+      "title": "ADR 0009: Frontend",
+      "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0009-frontend.md",
+      "tags": [
+        "frontend",
+        "ui",
+        "blazor",
+        "maui",
+        "blazor-hybrid",
+        "razor-class-library",
+        "design-tokens",
+        "css-variables",
+        "openapi",
+        "component-catalog",
+        "aspire",
+        "adr"
+      ]
+    },
+    {
+      "id": "0010-testing",
+      "title": "ADR 0010: Testing",
+      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, a Playwright E2E suite as the only tests run through aspire start, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0010-testing.md",
+      "tags": [
+        "testing",
+        "xunit",
+        "microsoft-testing-platform",
+        "nsubstitute",
+        "bogus",
+        "integration-tests",
+        "webapplicationfactory",
+        "testcontainers",
+        "e2e",
+        "playwright",
+        "aspire",
+        "architecture-tests",
+        "playwright-agents",
+        "azure-app-testing",
+        "test-pyramid",
+        "app-seam",
+        "red-first",
+        "evidence",
+        "testing-levels",
+        "adr",
+        "harness",
+        "fakes"
+      ]
+    },
+    {
+      "id": "0011-setting-up-mcp",
+      "title": "ADR 0011: Setting Up MCP",
+      "description": "Prescribes stateless Streamable HTTP MCP servers on the C# SDK 2.x with their own skill, two-way communication, OAuth 2.1 with CIMD and PKCE, agent-plus-user authorization through RFC 8693, annotated tools, rate limits and a per-call audit record.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0011-setting-up-mcp.md",
+      "tags": [
+        "mcp",
+        "model-context-protocol",
+        "streamable-http",
+        "oauth",
+        "cimd",
+        "pkce",
+        "token-exchange",
+        "rfc-8693",
+        "zero-trust",
+        "audit",
+        "skills",
+        "mcp-apps",
+        "adr"
+      ]
+    },
+    {
+      "id": "0012-agents-in-applications",
+      "title": "ADR 0012: Agents in Applications",
+      "description": "Prescribes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0012-agents-in-applications.md",
+      "tags": [
+        "agents",
+        "ai",
+        "agent-framework",
+        "microsoft-extensions-ai",
+        "foundry",
+        "a2a",
+        "human-in-the-loop",
+        "evaluation",
+        "red-team",
+        "opentelemetry",
+        "genai",
+        "aspire",
+        "adr"
+      ]
+    },
+    {
+      "id": "0013-agent-ready-repository",
+      "title": "ADR 0013: Agent-Ready Repository",
+      "description": "Prescribes one AGENTS.md wrapped per host with path-scoped rules, Aspire skills from aspire agent init used CLI first, dotnet/skills, and an .mcp.json that runs the jsdotnet-app-defaults server through dnx.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0013-agent-ready-repository.md",
+      "tags": [
+        "agents",
+        "agents-md",
+        "instructions",
+        "rules",
+        "skills",
+        "aspire-cli",
+        "mcp",
+        "dnx",
+        "claude-code",
+        "copilot",
+        "adr"
+      ]
+    },
+    {
+      "id": "0014-generated-c4-model",
+      "title": "ADR 0014: Generated C4 Model",
+      "description": "Keeps the C4 model as a devbook workspace whose container, component and code levels are generated by the c4-containers, c4-components and c4-code skills running the jsdotnet-c4 tool, from aspire-map.json, each .csproj's Description and C4Tags, the building blocks' c4 and code, and the domain marker interfaces.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0014-generated-c4-model.md",
+      "tags": [
+        "c4",
+        "structurizr",
+        "devbook",
+        "architecture-documentation",
+        "aspire",
+        "csproj",
+        "domain-model",
+        "markers",
+        "jsdotnet-c4",
+        "adr"
+      ]
+    },
+    {
+      "id": "0015-immutable-domain-layer",
+      "title": "ADR 0015: Immutable Domain Layer",
+      "description": "Proposes, as a trial for new applications, an immutable always-valid domain layer composed with the Result<T> union: records with no setters, behaviours returning Result<TAggregate> with the new instance and its pending domain events, immutable collections, equality by id with a moving concurrency version, no ambient clock or ids, and a use case that alone swaps the reference and saves with the expected version.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0015-immutable-domain-layer.md",
+      "tags": [
+        "ddd",
+        "domain-model",
+        "aggregates",
+        "immutability",
+        "records",
+        "always-valid",
+        "immutable-collections",
+        "domain-events",
+        "decider",
+        "time-provider",
+        "concurrency",
+        "adr"
+      ]
+    },
+    {
+      "id": "09-architecture-decisions",
+      "title": "09 Architecture Decisions",
+      "description": "Lists ADRs 0001 to 0015 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
+      "category": "adrs",
+      "relativePath": "arc42/09-architecture-decisions.md",
+      "tags": [
+        "arc42",
+        "adr",
+        "index",
+        "numbering",
+        "retired"
+      ]
+    },
+    {
+      "id": "agent-skill-authoring",
+      "title": "Agent Skill Authoring: Scope, Preconditions, and Descriptions",
+      "description": "Rules for writing SKILL.md descriptions and preconditions so an agent cannot wrongly exclude a skill that should apply. Covers narrowing scope by work type rather than process maturity, when negative scope is legitimate, Stage 0 scope discovery for missing inputs, stop conditions that route to a successor, anti-patterns, and a pass/fail audit checklist.",
+      "category": "ai",
+      "relativePath": "ai/agent-skill-authoring.md",
+      "tags": [
+        "skills",
+        "agent-skills",
+        "authoring",
+        "copilot",
+        "orchestration",
+        "routing",
+        "recommendations"
+      ]
+    },
+    {
+      "id": "02-constraints",
+      "title": "02 Constraints",
+      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in Data.{Provider} projects and Azure as the target deployed by aspire deploy.",
+      "category": "designs",
+      "relativePath": "arc42/02-constraints.md",
+      "tags": [
+        "arc42",
+        "constraints",
+        "dotnet",
+        "aspire",
+        "ef-core",
+        "azure"
+      ]
+    },
+    {
+      "id": "04-solution-strategy",
+      "title": "04 Solution Strategy",
+      "description": "Maps each goal to its approach — one modular-monolith shape with feature slices, Result<T> handlers, pragmatic domain-driven design — and the path for extracting a module.",
+      "category": "designs",
+      "relativePath": "arc42/04-solution-strategy.md",
+      "tags": [
+        "arc42",
+        "solution-strategy",
+        "modular-monolith",
+        "feature-slices",
+        "cqrs",
+        "ddd",
+        "domain-model"
+      ]
+    },
+    {
+      "id": "05-building-block-view",
+      "title": "05 Building Block View",
+      "description": "Prescribes the one solution structure: the src/ and tests/ tree, the Contoso.Orders example, where each part is decided, the dependency rules and the naming conventions.",
+      "category": "structures",
+      "relativePath": "arc42/05-building-block-view.md",
+      "tags": [
+        "arc42",
+        "solution-structure",
+        "modular-monolith",
+        "feature-slices",
+        "naming",
+        "slnx"
+      ]
+    },
+    {
+      "id": "pipeline",
+      "title": "Building Block: Pipeline",
+      "description": "Prescribes GitHub Actions pull-request, deploy and after-deploy workflows, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/pipeline.md",
+      "tags": [
+        "building-blocks",
+        "pipeline",
+        "ci-cd",
+        "github-actions",
+        "dependabot",
+        "lock-files",
+        "auto-merge",
+        "rollback"
+      ]
+    },
+    {
+      "id": "07-deployment-view",
+      "title": "07 Deployment View",
+      "description": "Maps each part onto Azure Container Apps deployed with aspire deploy from the AppHost, Aspire as the only infrastructure code, and per-environment parameters and secrets in Key Vault.",
+      "category": "designs",
+      "relativePath": "arc42/07-deployment-view.md",
+      "tags": [
+        "arc42",
+        "deployment",
+        "aspire",
+        "aspire-deploy",
+        "azure-container-apps",
+        "bicep",
+        "environments",
+        "key-vault",
+        "managed-identity"
+      ]
+    },
+    {
+      "id": "08-crosscutting-concepts",
+      "title": "08 Crosscutting Concepts",
+      "description": "Prescribes one answer per crosscutting concern, each linked to its ADR: caching, feature flags, idempotency, API versioning, logging and audit, background jobs, validation, testing, code style and domain code, time, concurrency, real-time updates as nudge-and-re-read, secrets at rest, the domain model, notifications and file storage.",
+      "category": "designs",
+      "relativePath": "arc42/08-crosscutting-concepts.md",
+      "tags": [
+        "arc42",
+        "crosscutting-concepts",
+        "caching",
+        "feature-flags",
+        "idempotency",
+        "api-versioning",
+        "logging",
+        "audit",
+        "background-jobs",
+        "testing",
+        "code-style",
+        "domain",
+        "time",
+        "concurrency",
+        "real-time",
+        "secrets",
+        "validation",
+        "ddd",
+        "domain-model",
+        "aggregates",
+        "value-objects",
+        "domain-events",
+        "invariants",
+        "markers",
+        "c4",
+        "notifications",
+        "push",
+        "retries",
+        "outbox",
+        "file-storage",
+        "blob-storage",
+        "azure",
+        "ports-and-adapters",
+        "aspire"
+      ]
+    },
+    {
+      "id": "copilot-instruction-file-setup",
+      "title": "Instruction-File Setup: One AGENTS.md, Wrapped per Host",
+      "description": "Prescribes one root AGENTS.md as the only authored instruction file, CLAUDE.md as an @AGENTS.md import and .github/copilot-instructions.md as a one-sentence pointer, path-scoped rules authored once under .agents/rules/ with a wrapper per host, MCP-first selection with disclosed fallback, and the migration from a Copilot-only file.",
+      "category": "ai",
+      "relativePath": "ai/copilot-instruction-file-setup.md",
+      "tags": [
+        "instructions",
+        "agents-md",
+        "claude-code",
+        "copilot",
+        "path-scoped-rules",
+        "mcp",
+        "routing",
+        "recommendations"
+      ]
+    },
+    {
+      "id": "config-github-app-yml",
+      "title": "GitHub Copilot Agent Configuration (github-app.yml)",
+      "description": "Standard configuration guideline for github-app.yml: mandatory pre-PR validation steps (restore, build, test), post-PR CI monitoring with auto-fix loop, review comment handling, PR conventions, and agent safety boundaries.",
+      "category": "config",
+      "relativePath": "ai/config/github-app.yml.md",
+      "tags": [
+        "github",
+        "copilot-agent",
+        "ci-cd",
+        "pr-workflow",
+        "automation",
+        "config",
+        "testing",
+        "branch-naming",
+        "conventional-commits"
+      ]
+    },
+    {
+      "id": "config-mcp-json",
+      "title": "MCP Server Configuration (.mcp.json)",
+      "description": "Standard .mcp.json setup for GitHub Copilot CLI, including required fields, baseline server entries for Microsoft Learn, jsdotnet-app-defaults run through dnx, and Aspire, plus maintenance best practices.",
+      "category": "config",
+      "relativePath": "ai/config/.mcp.json.md",
+      "tags": [
+        "mcp",
+        "configuration",
+        "copilot-cli",
+        "microsoft-learn",
+        "aspire",
+        "guidelines",
+        "config"
+      ]
+    },
+    {
+      "id": "technology-graph",
+      "title": "Technology Graph",
+      "description": "Lists the default technology ratings (adopted or hold) by layer, derived from the ADRs and the template's Directory.Packages.props, with the depends-on graph and how to extend it.",
+      "category": "tech",
+      "relativePath": "tech/technology-graph.md",
+      "tags": [
+        "tech",
+        "technology-graph",
+        "ratings",
+        "adopted",
+        "hold",
+        "packages",
+        "tech-radar"
+      ]
+    },
+    {
+      "id": "shared",
+      "title": "Shared Technologies",
+      "description": "Rates the technologies every layer uses: .NET 11, C# 15, OpenAPI 3.2, OpenID Connect and OAuth 2.1, and OpenTelemetry, all adopted.",
+      "category": "tech",
+      "relativePath": "tech/shared.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "dotnet",
+        "csharp",
+        "openapi",
+        "oidc",
+        "opentelemetry"
+      ]
+    },
+    {
+      "id": "backend",
+      "title": "Backend Technologies",
+      "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; MediatR, FluentValidation, Dapper and the discontinued Aspire Azure AI clients on hold.",
+      "category": "tech",
+      "relativePath": "tech/backend.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "backend",
+        "aspnet-core",
+        "minimal-apis",
+        "ef-core",
+        "resilience",
+        "authentication",
+        "mcp",
+        "agent-framework",
+        "microsoft-extensions-ai"
+      ]
+    },
+    {
+      "id": "web",
+      "title": "Web Technologies",
+      "description": "Rates the UI technologies: Blazor and .NET MAUI Blazor Hybrid adopted; React, Angular, Vue, Svelte and their toolchains on hold.",
+      "category": "tech",
+      "relativePath": "tech/web.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "frontend",
+        "ui",
+        "blazor",
+        "maui",
+        "blazor-hybrid"
+      ]
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling Technologies",
+      "description": "Rates orchestration and test tooling: Aspire 17, the jsdotnet-c4 C4 generator, xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq, Aspire.AppHost.Sdk and AddProject on hold.",
+      "category": "tech",
+      "relativePath": "tech/tooling.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "tooling",
+        "aspire",
+        "testing",
+        "xunit",
+        "nsubstitute",
+        "bogus",
+        "testcontainers",
+        "netarchtest",
+        "playwright",
+        "moq",
+        "c4",
+        "jsdotnet-c4"
+      ]
+    },
+    {
+      "id": "evidence-recipes",
+      "title": "Evidence Procedure Recipes",
+      "description": "Lists app-defaults' recipe variants for devbook's evidence procedures and how an app copies one into .agents/skills/<name>.md, keeping devbook's goal and manifest format.",
+      "category": "ai",
+      "relativePath": "ai/procedures/evidence-recipes.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "manifest",
+        "adr-0010"
+      ]
+    },
+    {
+      "id": "test-evidence-junit",
+      "title": "test-evidence Recipe: JUnit XML for JavaScript (Vitest, Jest)",
+      "description": "A test-evidence recipe that runs Vitest or Jest into JUnit XML and maps each result through vitest and jest tests links to version 1 manifest items.",
+      "category": "ai",
+      "relativePath": "ai/procedures/test-evidence-junit.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "test-evidence",
+        "junit",
+        "vitest",
+        "jest",
+        "javascript"
+      ]
+    },
+    {
+      "id": "test-evidence-pytest",
+      "title": "test-evidence Recipe: pytest",
+      "description": "A test-evidence recipe that runs pytest into JUnit XML and maps each result to its chapter by pytest node id as version 1 manifest items.",
+      "category": "ai",
+      "relativePath": "ai/procedures/test-evidence-pytest.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "test-evidence",
+        "pytest",
+        "python",
+        "junit"
+      ]
+    },
+    {
+      "id": "journey-run-xunit-playwright",
+      "title": "journey-run Recipe: xUnit with Microsoft.Playwright",
+      "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
+      "category": "ai",
+      "relativePath": "ai/procedures/journey-run-xunit-playwright.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "journey-run",
+        "xunit",
+        "playwright",
+        "e2e",
+        "aspire"
+      ]
+    },
+    {
+      "id": "proof-proven-domain-rules",
+      "title": "proof Recipe: Proven Domain Rules Report",
+      "description": "A proof recipe that reads the Proven Domain Rules rule-proofs.json report and returns one proof item per invariant or rule id with devbook's verdict order.",
+      "category": "ai",
+      "relativePath": "ai/procedures/proof-proven-domain-rules.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "proof",
+        "proven-domain-rules",
+        "rule-knockout",
+        "invariants"
+      ]
+    },
+    {
+      "id": "proof-stryker",
+      "title": "proof Recipe: Stryker.NET Mutation Report",
+      "description": "A proof recipe that mutates the code at each invariant's Enforced at member with Stryker.NET and turns the mutation report into one proof item per claim.",
+      "category": "ai",
+      "relativePath": "ai/procedures/proof-stryker.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "proof",
+        "stryker",
+        "mutation-testing",
+        "invariants"
+      ]
+    },
+    {
+      "id": "perf-evidence-k6",
+      "title": "perf-evidence Recipe: k6",
+      "description": "A perf-evidence recipe that runs bench links as k6 scripts against the app under aspire start, reading value and budget from the summary and threshold, with counts kept in the .NET suite.",
+      "category": "ai",
+      "relativePath": "ai/procedures/perf-evidence-k6.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "perf-evidence",
+        "k6",
+        "load-testing",
+        "benchmarks",
+        "aspire"
+      ]
+    },
+    {
+      "id": "publish-evidence-ci-artifact",
+      "title": "publish-evidence Recipe: CI Artifacts Only",
+      "description": "A publish-evidence recipe that uploads every run's evidence as a GitHub Actions artifact, with no evidence branch, and points the manifest's artifact field at it.",
+      "category": "ai",
+      "relativePath": "ai/procedures/publish-evidence-ci-artifact.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "publish-evidence",
+        "ci",
+        "github-actions",
+        "artifacts"
+      ]
+    },
+    {
+      "id": "publish-evidence-azure-blob",
+      "title": "publish-evidence Recipe: Azure Blob Storage",
+      "description": "A publish-evidence recipe that uploads every run's evidence to an Azure Blob Storage container under a commit-pinned prefix with keyless sign-in and lifecycle retention.",
+      "category": "ai",
+      "relativePath": "ai/procedures/publish-evidence-azure-blob.md",
+      "tags": [
+        "testing",
+        "evidence",
+        "devbook",
+        "procedures",
+        "recipes",
+        "publish-evidence",
+        "azure",
+        "blob-storage",
+        "managed-identity",
+        "retention"
+      ]
+    }
+  ]
 }

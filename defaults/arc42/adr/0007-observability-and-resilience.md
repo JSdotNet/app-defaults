@@ -1,8 +1,8 @@
 ---
 title: "ADR 0007: Observability and Resilience"
-date: 2026-11-19
+date: 2026-12-09
 status: Accepted
-tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr]
+tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks]
 ---
 # ADR 0007: Observability and Resilience
 
@@ -30,6 +30,34 @@ messages allocate on every call and lose their structure.
 - Polly v8 resilience pipelines are used only for non-HTTP adapters (a broker, cache or SDK
   client), configured in that adapter.
 - Resilience stays at the adapter boundary; handlers and domain code have no retry loops.
+
+### ServiceDefaults
+
+`Company.Product.ServiceDefaults` is the one place every service gets its telemetry, health
+checks, service discovery and HTTP resilience.
+
+#### Use
+
+```csharp
+builder.AddServiceDefaults();   // in every service's Program.cs
+app.MapDefaultEndpoints();      // /health and /alive
+```
+
+#### What it wires
+
+| Concern | Default |
+|---|---|
+| Telemetry | OpenTelemetry logs, traces and metrics; OTLP exporter set by the AppHost; the Aspire dashboard locally |
+| Module signals | Registers every module's `ActivitySource` and `Meter` by name |
+| Health | `/health` (ready) and `/alive` (live) endpoints |
+| Discovery | Service discovery for every `HttpClient` |
+| Resilience | `AddStandardResilienceHandler()` on every `HttpClient`: timeout, jittered retry, circuit breaker |
+
+#### Rules
+
+- Services never configure exporters, health endpoints or HTTP resilience themselves.
+- Polly v8 pipelines for non-HTTP adapters live in that adapter, not here.
+- Nothing domain-specific goes in this project; it references no module.
 
 ## Consequences
 

@@ -1,6 +1,6 @@
 ---
 title: "ADR 0015: Immutable Domain Layer"
-date: 2026-12-09
+date: 2026-12-10
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, domain-events, decider, time-provider, concurrency, adr]
 ---
@@ -8,7 +8,7 @@ tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immut
 
 ## Context
 
-The [domain model](../building-blocks/domain-model.md) building block makes aggregates rich
+The [domain model](../08-crosscutting-concepts.md#domain-model) section of chapter 08 makes aggregates rich
 and mutable: private setters, a `List<T>` behind `IReadOnlyList<T>`, and a `DomainEvents`
 list the repository clears after saving. That shape scales badly. A wide aggregate grows dozens
 of `void` mutators, each a chance to leave the object half-changed when a rule fails midway, to
@@ -16,20 +16,22 @@ stamp a time from an ambient clock, or to forget an event. There is no before st
 undo or audit, and a shared instance is unsafe across threads.
 
 Everything around the domain is already immutable: commands, queries and DTOs are records
-(ADR 0005), and domain events and value objects are records (domain model). C# records, `init`
+(ADR 0005), and domain events and value objects are records (chapter 08, domain model). C# records, `init`
 accessors, `with` and `System.Collections.Immutable` make an immutable aggregate cheap to write.
 Retrofitting immutability onto a mature mutable model costs a rewrite; starting with it costs
 little. This ADR is therefore a default for **new** applications.
 
 **Status: Proposed — a trial.** A new app opts in by naming this ADR in its own decision record.
-Until this ADR is Accepted, the domain model building block remains the default for every
-other app, and its accepted `Order` example is not rewritten. Once Accepted, this ADR
-supersedes these parts of it: the rule "Setters are private; collections are
+Until this ADR is Accepted, chapter 08's domain model remains the default for every other app,
+and its accepted `Order` example is not rewritten. Once Accepted, this ADR supersedes these
+parts of chapter 08: under domain code, "properties have `private set` or `init`" and
+"collections are exposed as `IReadOnlyList<T>`"; under domain model, the rule "Setters are private; collections are
 `IReadOnlyList<T>`", the `List<T>` fields behind `IReadOnlyList<T>`, the mutable
 `_domainEvents` list with `ClearDomainEvents()`, and `return new Ok<Order>(this)` after a
 mutation. The "rich entities" line in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design) and the
-[Data.{Provider}](../building-blocks/data-provider.md) repository change with it.
+[data provider](0006-persistence-and-messaging.md#data-provider) repository, which calls
+`ClearDomainEvents()` after saving, change with it.
 
 ## Decision
 
@@ -53,7 +55,7 @@ carries the new instance. Only the use case moves from one state to the next.
    the object **without running a constructor or factory**, so it skips those checks: `with` is
    used only inside the type, every settable property is `private init` (so outside code
    cannot `with` it), and every behaviour re-checks the invariants on its copy. Value objects
-   already fit — a record with a `Result<T> Create` factory (domain model) — and the same
+   already fit — a record with a `Result<T> Create` factory (chapter 08) — and the same
    warning holds for them: `with` on a value object bypasses `Create`.
 4. **Collections are immutable**: `ImmutableArray<T>` (small, read-mostly) or `ImmutableList<T>`
    (often appended), never a `List<T>` behind `IReadOnlyList<T>`. A record compares a collection
@@ -247,7 +249,7 @@ small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`.
 
 | Alternative | Why not the default |
 |---|---|
-| Mutable rich aggregates (the current building block) | Half-applied mutation, no before state, ambient clock reads creep in; kept as the default for existing apps |
+| Mutable rich aggregates (chapter 08 today) | Half-applied mutation, no before state, ambient clock reads creep in; kept as the default for existing apps |
 | Immutable DTOs and commands only, mutable domain | The cheap partial step for an existing app; for a new app it leaves the core problems in the domain |
 | Full decider and event sourcing everywhere | Strongest guarantees, but forces an event store and projections on modules that need neither; offered per module under rule 7 |
 | F# domain project | Immutability by default, but splits the stack and tooling of a C#-only default (ADR 0001) |
@@ -267,4 +269,4 @@ small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`.
 - ADR 0006: Persistence and Messaging
 - ADR 0010: Testing
 - ADR 0014: Generated C4 Model
-- [Building Block: Domain Model](../building-blocks/domain-model.md)
+- [08 Crosscutting Concepts: Domain model](../08-crosscutting-concepts.md#domain-model)

@@ -12,7 +12,7 @@ The server's own skill (ADR 0011). Tools, categories, document ids and tags are 
 
 1. **Find the documents.** A known id → `get_guide(id)`. A known topic →
    `search_guides_by_tag(tag)`. Otherwise → `search_guides(query)`. A whole kind (every ADR,
-   every building block) → `list_guides_by_type(category)`.
+   every crosscutting chapter) → `list_guides_by_type(category)`.
 2. **Read before applying.** Call `get_guide` on every document a step relies on; a search
    result is a pointer, not the rule.
 3. **Prefer the server's prompt** when the task is one of its workflows:

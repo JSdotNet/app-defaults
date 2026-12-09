@@ -24,5 +24,5 @@ component and the image views that show them. Marker rules, outputs and report l
    project did not load (the `code: load:` lines say which); nothing was written on `3`.
    Never edit a generated file by hand.
 5. **Report** every stderr line: types no `domain/` chapter carries in `aliases`, roots in no
-   building block's `code` folder, blocks naming no component or several, and name
-   collisions. Each is a person's decision in `domain/` or a block's `meta`.
+   context's or building block's `code` folder, chapters naming no component or several, and name
+   collisions. Each is a person's decision in `domain/` or a chapter's `meta`.
