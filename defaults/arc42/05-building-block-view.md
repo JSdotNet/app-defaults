@@ -1,14 +1,15 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-08
+date: 2026-12-09
 status: Accepted
-tags: [arc42, building-blocks, solution-structure, modular-monolith, feature-slices, naming, slnx]
+tags: [arc42, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
 # 05 Building Block View
 
 The one solution structure for a JSdotNet application (ADR 0003): a modular monolith with
-feature slices per module. A small app is the same shape with one module. Each block has its
-own page under [building-blocks/](building-blocks/); the C4 seed a project starts from is
+feature slices per module. A small app is the same shape with one module. Each part's rules
+live with the ADR or chapter that decides them, the pipeline on its own building-block page
+(table below); the C4 seed a project starts from is
 [workspace.dsl](workspace.dsl), whose container, component and code levels are generated
 from this structure (ADR 0014).
 
@@ -24,21 +25,21 @@ Company.Product/
 │   │   ├── Company.Product.App.Web/            # Blazor Web App host
 │   │   └── Company.Product.App.Maui/           # MAUI Blazor Hybrid host, for desktop and phone
 │   ├── Aspire/
-│   │   ├── Company.Product.AppHost/            # building-blocks/apphost.md
+│   │   ├── Company.Product.AppHost/            # ADR 0002
 │   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
-│   │   └── Company.Product.ServiceDefaults/    # building-blocks/service-defaults.md
+│   │   └── Company.Product.ServiceDefaults/    # ADR 0007
 │   ├── Core/
 │   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler, Result<T>, domain markers
-│   ├── Harness/                                # building-blocks/test-harness.md
+│   ├── Harness/                                # ADR 0010
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
 │   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0006)
-│   └── {Module}/                               # one folder per module: building-blocks/module.md
+│   └── {Module}/                               # one folder per module: ADR 0003
 │       ├── Company.Product.{Module}/
 │       ├── Company.Product.{Module}.Abstractions/
-│       ├── Company.Product.{Module}.Api/       # building-blocks/api.md
-│       └── Company.Product.{Module}.Data.{Provider}/  # building-blocks/data-provider.md
+│       ├── Company.Product.{Module}.Api/       # ADR 0004
+│       └── Company.Product.{Module}.Data.{Provider}/  # ADR 0006
 ├── tests/                                      # tests live here only (ADR 0010)
 │   ├── Company.Product.{Module}.UnitTests/
 │   ├── Company.Product.{Module}.IntegrationTests/
@@ -83,20 +84,20 @@ A one-module app whose module carries the product's name keeps the project names
 (`Contoso.Orders`, not `Contoso.Orders.Orders`). A second module adds a folder beside
 `Orders/` (for example `Contoso.Orders.Invoicing`).
 
-## Blocks
+## Parts
 
-| Block | Responsibility | Page |
+| Part | Responsibility | Decided in |
 |---|---|---|
-| Module | One business capability: its domain, feature slices, data and contract | [module.md](building-blocks/module.md) |
-| Domain model | Aggregates, entities and value objects that guard the invariants | [domain-model.md](building-blocks/domain-model.md) |
-| Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [api.md](building-blocks/api.md) |
-| `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [data-provider.md](building-blocks/data-provider.md) |
-| AppHost | The Aspire model of every resource, locally and in Azure | [apphost.md](building-blocks/apphost.md) |
-| ServiceDefaults | Telemetry, health checks, service discovery and resilience for every service | [service-defaults.md](building-blocks/service-defaults.md) |
-| Test harness | `Fake*` adapters and harness services that stand in for external systems | [test-harness.md](building-blocks/test-harness.md) |
-| Notifications | Stored notifications sent and retried by a background worker | [notifications.md](building-blocks/notifications.md) |
-| File storage | An `IFileStorage` port with a Blob Storage adapter | [file-storage.md](building-blocks/file-storage.md) |
-| Pipeline | The GitHub Actions workflows and Dependabot that take a change to every environment | [pipeline.md](building-blocks/pipeline.md) |
+| Module | One business capability: its domain, feature slices, data and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
+| Domain model | Aggregates, entities and value objects that guard the invariants | [08 Domain model](08-crosscutting-concepts.md#domain-model) |
+| Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [ADR 0004 Api](adr/0004-http-api.md#api) |
+| `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [ADR 0006 Data provider](adr/0006-persistence-and-messaging.md#data-provider) |
+| AppHost | The Aspire model of every resource, locally and in Azure | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost) |
+| ServiceDefaults | Telemetry, health checks, service discovery and resilience for every service | [ADR 0007 ServiceDefaults](adr/0007-observability-and-resilience.md#servicedefaults) |
+| Test harness | `Fake*` adapters and harness services that stand in for external systems | [ADR 0010 Test harness](adr/0010-testing.md#test-harness) |
+| Notifications | Stored notifications sent and retried by a background worker | [08 Notifications](08-crosscutting-concepts.md#notifications) |
+| File storage | An `IFileStorage` port with a Blob Storage adapter | [08 File storage](08-crosscutting-concepts.md#file-storage) |
+| Pipeline | The GitHub Actions workflows and Dependabot that take a change to every environment | [building-blocks/pipeline.md](building-blocks/pipeline.md) |
 
 ## Dependency rules
 
