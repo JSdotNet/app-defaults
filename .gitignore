@@ -425,5 +425,6 @@ FodyWeavers.xsd
 
 # Work in progress
 .wip
+.evidence/
 # Publish MCP server default output (see .mcp.json)
 .publish/

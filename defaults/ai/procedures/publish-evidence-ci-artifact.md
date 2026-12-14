@@ -3,7 +3,7 @@ name: publish-evidence
 description: "Publish every evidence file a run produced — captures, journey runs and shots, test results — where a reviewer can open it after the worktree is gone, pinned to the commit it proves, and write the run's evidence manifest. Use when: a flow's Verify phase has finished capture and journeys, the nightly build publishes evidence/main, 'publish the evidence', a pull request needs links to its screenshots."
 goal: "Put every evidence file a run produced where a reviewer can open it after the worktree is gone, pinned to the commit it proves, and write the manifest: one manifest.json in the version 1 shape devbook's evidence-manifest.schema.json fixes, beside the files it lists, every item naming its kind, its path relative to the manifest, and its outcome, and a claim wherever the producing procedure named one; read nothing from outside the git worktree root; and when publishing fails, leave the files at their local paths and say that they are local and why."
 title: "publish-evidence Recipe: CI Artifacts Only"
-date: 2026-12-07
+date: 2026-12-14
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, publish-evidence, ci, github-actions, artifacts]
 ---
@@ -27,7 +27,7 @@ has no effect.
 
 ## Assemble
 
-One folder per run, `.wip/evidence/publish/<short-sha>/`, `<short-sha>` the commit the run
+One folder per run, `.evidence/publish/<short-sha>/`, `<short-sha>` the commit the run
 proved (`git rev-parse --short HEAD`, the tree clean). Copy in what the run's procedures
 returned — never a file outside the worktree root:
 
@@ -44,7 +44,7 @@ ran), and one item per file, `path` relative to the folder. Validate it; an inva
 failed publish:
 
 ```bash
-node .devbook/_tools/devbook-meta/evidence-manifest.mjs .wip/evidence/publish/<short-sha>/manifest.json
+node .devbook/_tools/devbook-meta/evidence-manifest.mjs .evidence/publish/<short-sha>/manifest.json
 ```
 
 ## Journey runs
@@ -63,7 +63,7 @@ they show the journey as not run.
 ## The workflow
 
 <!-- Copy this block to .github/workflows/evidence.yml and replace the "Produce the evidence"
-     step with the commands that run your suites and write .wip/evidence/publish/<short-sha>/
+     step with the commands that run your suites and write .evidence/publish/<short-sha>/
      with its manifest. Then delete this comment. -->
 
 ```yaml
@@ -80,18 +80,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Produce the evidence
-        run: echo "Replace with the commands that write .wip/evidence/publish/<short-sha>/" && exit 1
+        run: echo "Replace with the commands that write .evidence/publish/<short-sha>/" && exit 1
       - id: sha
         run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       - id: files
         uses: actions/upload-artifact@v4
         with:
           name: evidence-${{ steps.sha.outputs.short }}
-          path: .wip/evidence/publish/${{ steps.sha.outputs.short }}/
+          path: .evidence/publish/${{ steps.sha.outputs.short }}/
           retention-days: 30
       - name: Point the manifest at the artifact
         env:
-          DIR: .wip/evidence/publish/${{ steps.sha.outputs.short }}
+          DIR: .evidence/publish/${{ steps.sha.outputs.short }}
           URL: ${{ steps.files.outputs.artifact-url }}
         run: |
           jq --arg url "$URL" '.artifact = $url' "$DIR/manifest.json" > manifest.json
