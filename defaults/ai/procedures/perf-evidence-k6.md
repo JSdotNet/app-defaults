@@ -3,7 +3,7 @@ name: perf-evidence
 description: "Run the count tests and benchmarks this repository's quality scenarios name, and report per scenario the value measured against its budget, as evidence manifest items. Use when: a nightly or performance run measures the quality scenarios, a query-count or benchmark result must reach the trace, 'are we within budget', 'measure the quality scenarios'."
 goal: "Measure the counts and benchmarks quality scenarios name: run every count and bench test a quality scenario's tests field links, and return one evidence manifest item of kind perf per link run — the scenario's chapter address as claim, the result file's path under the git worktree root, value as measured, budget as the most it may be, unit as what both count, outcome passed when value is within budget, failed when it is over, skipped with no value when the test did not run — in the version 1 shape devbook's evidence-manifest.schema.json fixes, and name every count or bench link no result answered."
 title: "perf-evidence Recipe: k6"
-date: 2026-12-07
+date: 2026-12-14
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, perf-evidence, k6, load-testing, benchmarks, aspire]
 ---
@@ -35,7 +35,7 @@ Start the app with `aspire start`, read the URL Aspire assigned to the endpoint 
 run each script against it, never against a hard-coded port (ADR 0010):
 
 ```bash
-k6 run --summary-export .wip/evidence/perf/k6/<script name>.json -e BASE_URL=<assigned URL> <script path>
+k6 run --summary-export .evidence/perf/k6/<script name>.json -e BASE_URL=<assigned URL> <script path>
 ```
 
 Read the summary: `metrics.<metric>.<statistic>` is the value, `http_req_duration` and
@@ -48,7 +48,7 @@ the outcome: a crossed threshold is a `failed` item, never a failed run.
 it.
 
 ```bash
-dotnet test --filter "FullyQualifiedName~<selector>" --logger "trx;LogFileName=count.trx" --results-directory .wip/evidence/perf
+dotnet test --filter "FullyQualifiedName~<selector>" --logger "trx;LogFileName=count.trx" --results-directory .evidence/perf
 ```
 
 Read the line from the TRX `UnitTestResult` whose `testName` the selector names, under
