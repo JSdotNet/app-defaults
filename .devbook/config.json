@@ -2,8 +2,8 @@
   "id": "app-defaults",
   "components": {
     "devbook": {
-      "pluginVersion": "1.43.0",
-      "contractVersion": 46,
+      "pluginVersion": "1.44.0",
+      "contractVersion": 47,
       "adopted": [
         "arc42",
         "tech",
@@ -66,12 +66,12 @@
         },
         ".agents/skills/pr-evidence.md": {
           "from": "1.41.0",
-          "hash": "sha256:ae31a39d38f58897f65b3483c6c44d5e9110d48e911eaba6177aaf50b38f7617",
+          "hash": "sha256:7067092f8f6a2c671105a18724d0fe1ef820908ac27b075bff2e2fedec99feb2",
           "managed": true
         },
         ".agents/skills/test-evidence.md": {
-          "from": "1.41.0",
-          "hash": "sha256:807595074abcd81f58bf851083300f64a5d49a27fb6a223ce4440e30df6b2463",
+          "from": "1.44.0",
+          "hash": "sha256:d4386a6c21cb4966e2b0ed7d180689a41745c555f0c64285131393988b059c3f",
           "managed": true
         },
         ".claude/rules/devbook-ai.md": {
@@ -130,8 +130,8 @@
           "managed": true
         },
         ".devbook/_tools/devbook-meta": {
-          "from": "1.43.0",
-          "hash": "sha256:c202715ef6d2fa648522b185467a9dcd0df05dc0934250d1737dd54fd042eba9",
+          "from": "1.44.0",
+          "hash": "sha256:a302d593881e9816d72fca89ecd3b7a7e4ff90480bad863ad9bbf6ee9e563079",
           "managed": true
         },
         ".devbook/_tools/devbook-tech": {
@@ -319,7 +319,28 @@
         {
           "id": "046-blocks-are-external",
           "applied": "2026-12-09"
+        },
+        {
+          "id": "047-evidence-folder",
+          "applied": "2026-12-15"
         }
+      ]
+    },
+    "delivery": {
+      "pluginVersion": "1.44.0"
+    },
+    "schedule": {
+      "enabled": [
+        "devbook-validate",
+        "devbook-update",
+        "devbook-verify",
+        "c4-update",
+        "package-update",
+        "security-review",
+        "merge-review",
+        "branch-cleanup",
+        "tech-update",
+        "prose-check"
       ]
     }
   }
