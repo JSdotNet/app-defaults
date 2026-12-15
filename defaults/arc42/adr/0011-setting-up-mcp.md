@@ -1,6 +1,6 @@
 ---
 title: "ADR 0011: Setting Up MCP"
-date: 2026-11-19
+date: 2026-12-15
 status: Accepted
 tags: [mcp, model-context-protocol, streamable-http, oauth, cimd, pkce, token-exchange, rfc-8693, zero-trust, audit, skills, mcp-apps, adr]
 ---
@@ -48,7 +48,7 @@ waits.
   Management gateway in front is optional and exists in Azure only; locally, clients call the
   server directly and every check stays in the server.
 - Every call writes an audit record: user, agent, tool, outcome and a hash of the arguments,
-  correlated with its trace (ADR 0007).
+  correlated with its trace (ADR 0004).
 
 ## Consequences
 
@@ -70,7 +70,5 @@ waits.
 - [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
 - [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)
 - [RFC 8693 OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)
-- ADR 0007: Observability and Resilience
+- ADR 0004: Observability and Resilience
 - ADR 0008: Security
-
-Replaces: none; new in this set.

@@ -1,10 +1,10 @@
 ---
-title: "ADR 0006: Persistence and Messaging"
-date: 2026-12-09
+title: "ADR 0005: Persistence and Messaging"
+date: 2026-12-15
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, messaging, integration-events, outbox, idempotency, adr, data, repository]
 ---
-# ADR 0006: Persistence and Messaging
+# ADR 0005: Persistence and Messaging
 
 ## Context
 
@@ -25,7 +25,7 @@ needs depend on the app, so the defaults fix the patterns, not the products.
 - Each app chooses its database and records the choice in its own ADR; Aspire hosts it
   locally (ADR 0002).
 - Every aggregate has a concurrency token. A stale write returns 409 Problem Details
-  (ADR 0004), and clients send back the version they read.
+  (ADR 0007), and clients send back the version they read.
 - Migrations run through a migration-runner resource in the AppHost that the API waits for;
   the API never migrates on startup.
 - Roll back a deployment only while the schema is unchanged. After a migration has run, fix
@@ -143,6 +143,4 @@ on every change with `IsConcurrencyToken()`, as the golden-setup template's `Ite
 - [Transactional outbox pattern](https://learn.microsoft.com/azure/architecture/databases/guide/transactional-outbox-cosmos)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure
-- ADR 0004: HTTP API
-
-Replaces: ADR 0014 (Persistence Strategy and Repository Boundaries), ADR 0016 (Messaging and Integration-Event Delivery).
+- ADR 0007: HTTP API

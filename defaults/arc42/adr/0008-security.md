@@ -1,6 +1,6 @@
 ---
 title: "ADR 0008: Security"
-date: 2026-11-25
+date: 2026-12-15
 status: Accepted
 tags: [security, keycloak, authentication, authorization, oidc, oauth, jwt, pkce, zero-trust, policies, rate-limiting, audit, entra-id, adr]
 ---
@@ -47,15 +47,15 @@ authentication middleware, so it does not replace any of the rules below.
 - Authorization is expressed as named, claims-based policies registered in one place.
   `[Authorize(Roles = ...)]` and role strings in feature code are not used.
 - Per-record access (ownership, tenancy) uses resource-based authorization through
-  `IAuthorizationService` in the handler, returning `Forbidden` as a `Result` (ADR 0005).
+  `IAuthorizationService` in the handler, returning `Forbidden` as a `Result` (ADR 0006).
 - No implicit trust: a call between modules carries the caller's `ClaimsPrincipal` and is
   checked again. Background workers run under their own narrowly scoped identity, never an
   elevated ambient one.
 - Every write and every denied attempt writes an audit record with who, what, the outcome and
-  the trace id (ADR 0007).
+  the trace id (ADR 0004).
 
 **Rate limiting.** Every public or anonymous endpoint has an ASP.NET Core rate-limiting
-policy, partitioned per client or user. Exceeding it returns 429 Problem Details (ADR 0004).
+policy, partitioned per client or user. Exceeding it returns 429 Problem Details (ADR 0007).
 
 ## Consequences
 
@@ -81,8 +81,6 @@ policy, partitioned per client or user. Exceeding it returns 429 Problem Details
 - [Rate limiting middleware](https://learn.microsoft.com/aspnet/core/performance/rate-limit)
 - [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - [Aspire.Hosting.Keycloak](https://www.nuget.org/packages/Aspire.Hosting.Keycloak)
-- ADR 0004: HTTP API
-- ADR 0005: Application Layer
-- ADR 0007: Observability and Resilience
-
-Replaces: ADR 0012 (Authentication with External Identity Providers), ADR 0013 (Authorization & Zero Trust Security Model).
+- ADR 0004: Observability and Resilience
+- ADR 0006: Application Layer
+- ADR 0007: HTTP API

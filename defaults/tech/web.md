@@ -1,14 +1,14 @@
 ---
 title: "Web Technologies"
-date: 2026-12-06
+date: 2026-12-15
 status: Accepted
-tags: [tech, ratings, frontend, ui, blazor, maui, blazor-hybrid]
+tags: [tech, ratings, frontend, ui, blazor]
 ---
 # Web Technologies
 
-The UI under `src/App/`: one Razor Class Library of components, hosted by Blazor in the
-browser and by .NET MAUI Blazor Hybrid on desktop and phone
-([ADR 0009](../arc42/adr/0009-frontend.md)). Ratings and layers:
+The web UI under `src/App/`: one Razor Class Library of Blazor components, hosted in the
+browser ([ADR 0009](../arc42/adr/0009-frontend.md)). The same components run on desktop and
+phone through [desktop-and-phone.md](desktop-and-phone.md). Ratings and layers:
 [technology-graph.md](technology-graph.md).
 
 ## Blazor
@@ -19,17 +19,3 @@ browser and by .NET MAUI Blazor Hybrid on desktop and phone
   `Company.Product.App.Web`, added to the AppHost with `AddDotnetProject`; design tokens arrive
   as CSS custom properties used from CSS isolation files.
 - **Why:** [ADR 0009](../arc42/adr/0009-frontend.md).
-
-## .NET MAUI Blazor Hybrid
-
-- **Rating:** adopted · **Version:** 11.0
-- **Depends on:** [Blazor](#blazor)
-- **Used for:** the desktop and phone host `Company.Product.App.Maui`, rendering the shared
-  components in a `BlazorWebView`, added to the AppHost with `AddMauiProject`.
-- **Why:** [ADR 0009](../arc42/adr/0009-frontend.md).
-
-## React, Angular, Vue and Svelte
-
-- **Rating:** hold
-- **Used for:** nothing in a new app, nor their toolchains (Vite, Tailwind).
-- **Why:** they are not frontend options ([ADR 0009](../arc42/adr/0009-frontend.md)).

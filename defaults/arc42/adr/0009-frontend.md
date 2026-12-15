@@ -1,6 +1,6 @@
 ---
 title: "ADR 0009: Frontend"
-date: 2026-12-08
+date: 2026-12-15
 status: Accepted
 tags: [frontend, ui, blazor, maui, blazor-hybrid, razor-class-library, design-tokens, css-variables, openapi, component-catalog, aspire, adr]
 ---
@@ -35,9 +35,9 @@ Every UI follows these rules:
   device per target platform, reaching the API through a dev tunnel on iOS and Android.
 - The MAUI host references `Company.Product.MauiServiceDefaults`, created with
   `dotnet new maui-aspire-servicedefaults`, so it gets service discovery, resilience and
-  telemetry like every other resource (ADR 0007).
+  telemetry like every other resource (ADR 0004).
 - It calls the API only through the client generated from the API's OpenAPI document
-  (ADR 0004), registered by each host with the service-discovery address.
+  (ADR 0007), registered by each host with the service-discovery address.
 - It takes colours, typography, spacing and motion from the project's design tokens, kept in
   its `.devbook/design/`, as CSS custom properties in one stylesheet in `Components`, used
   from CSS isolation files. Components never hard-code a colour, font or size; a theme or
@@ -89,8 +89,6 @@ Tailwind); `tech/` rates them `hold`.
 - [ASP.NET Core Blazor CSS isolation](https://learn.microsoft.com/aspnet/core/blazor/components/css-isolation)
 - [Aspire .NET MAUI integration](https://aspire.dev/integrations/frameworks/maui/)
 - ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0004: HTTP API
-- ADR 0007: Observability and Resilience
+- ADR 0004: Observability and Resilience
+- ADR 0007: HTTP API
 - ADR 0010: Testing
-
-Replaces: ADR 0011 (Centralized Frontend Styling Variables).

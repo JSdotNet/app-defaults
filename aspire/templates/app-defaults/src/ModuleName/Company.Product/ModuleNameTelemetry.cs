@@ -3,7 +3,7 @@ using System.Diagnostics.Metrics;
 
 namespace Company.Product;
 
-/// <summary>The module's one ActivitySource and Meter, named after it (ADR 0007).</summary>
+/// <summary>The module's one ActivitySource and Meter, named after it (ADR 0004).</summary>
 public static class ModuleNameTelemetry
 {
     public const string Name = "Company.Product";

@@ -22,7 +22,7 @@ public sealed class Item : IAggregateRoot
     public DateTimeOffset CreatedAt { get; private set; }
 
     /// <summary>
-    /// Concurrency token (ADR 0006): every change increments it, the client sends back the value it
+    /// Concurrency token (ADR 0005): every change increments it, the client sends back the value it
     /// read, and a stale value becomes <see cref="Conflict"/>.
     /// </summary>
     public int Version { get; private set; }

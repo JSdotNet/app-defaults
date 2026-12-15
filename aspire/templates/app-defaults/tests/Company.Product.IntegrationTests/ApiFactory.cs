@@ -19,7 +19,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await _database.StartAsync();
 
-        // Test-only schema setup; the app itself migrates through the AppHost's runner (ADR 0006).
+        // Test-only schema setup; the app itself migrates through the AppHost's runner (ADR 0005).
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<ModuleNameDbContext>().Database.EnsureCreatedAsync();
     }

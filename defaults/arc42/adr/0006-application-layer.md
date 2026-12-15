@@ -1,10 +1,10 @@
 ---
-title: "ADR 0005: Application Layer"
-date: 2026-11-19
+title: "ADR 0006: Application Layer"
+date: 2026-12-15
 status: Accepted
 tags: [cqrs, handlers, result-pattern, unions, csharp-15, time-provider, application, adr]
 ---
-# ADR 0005: Application Layer
+# ADR 0006: Application Layer
 
 ## Context
 
@@ -58,6 +58,4 @@ Existing class-based `Result` types are migrated to the union in this rollout.
 
 - [C# unions](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union)
 - [TimeProvider](https://learn.microsoft.com/dotnet/standard/datetime/timeprovider-overview)
-- ADR 0004: HTTP API
-
-Replaces: ADR 0004 (Standardize Result Objects for Expected Application Outcomes), ADR 0006 (CQRS Recommendation for ASP.NET API).
+- ADR 0007: HTTP API

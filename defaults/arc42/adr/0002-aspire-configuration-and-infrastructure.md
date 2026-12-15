@@ -1,6 +1,6 @@
 ---
 title: "ADR 0002: Aspire, Configuration and Infrastructure"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, deployment, adr, orchestration, c4, aspire-map]
 ---
@@ -137,7 +137,7 @@ only hand-written input of the generated container level (ADR 0014). Resources s
   platform, never a `ProjectReference`; iOS and Android reach the API through a dev tunnel
   (ADR 0009).
 - Migrations run in `Company.Product.MigrationRunner`, a worker that applies every module's
-  migrations and exits; each Api waits for its completion (ADR 0006).
+  migrations and exits; each Api waits for its completion (ADR 0005).
 - Settings and secrets are Aspire parameters; nothing secret is committed.
 - Routine development actions are resource commands (`WithCommand`), not scripts.
 - A [harness](0010-testing.md#test-harness) service can be started in place of an external one for local
@@ -170,6 +170,4 @@ only hand-written input of the generated container level (ADR 0014). Resources s
 - [Upgrade Aspire](https://aspire.dev/whats-new/upgrade-aspire/)
 - [Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options)
 - ADR 0001: Platform and Build
-- ADR 0007: Observability and Resilience
-
-Replaces: ADR 0003 (.NET Aspire Recommendation for ASP.NET Services), ADR 0018 (Configuration and Options Binding).
+- ADR 0004: Observability and Resilience

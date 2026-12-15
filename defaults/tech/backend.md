@@ -1,6 +1,6 @@
 ---
 title: "Backend Technologies"
-date: 2026-11-25
+date: 2026-12-15
 status: Accepted
 tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai]
 ---
@@ -15,7 +15,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
 - **Used for:** endpoint classes per feature slice, built-in `AddValidation()`, native OpenAPI
   with Scalar in development, and Problem Details for every error.
-- **Why:** [ADR 0004](../arc42/adr/0004-http-api.md).
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
 
 ## Entity Framework Core
 
@@ -23,7 +23,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** all data access, only in `{Module}.Data.{Provider}` projects. The provider
   package is the app's choice.
-- **Why:** [ADR 0006](../arc42/adr/0006-persistence-and-messaging.md).
+- **Why:** [ADR 0005](../arc42/adr/0005-persistence-and-messaging.md).
 
 ## Microsoft.Extensions.Http.Resilience
 
@@ -31,7 +31,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** the standard resilience handler on every HTTP client, from ServiceDefaults.
   Polly v8 pipelines only for non-HTTP adapters.
-- **Why:** [ADR 0007](../arc42/adr/0007-observability-and-resilience.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
 
 ## JWT bearer and OpenID Connect handlers
 
@@ -64,25 +64,12 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   one adapter.
 - **Why:** [ADR 0012](../arc42/adr/0012-agents-in-applications.md).
 
-## MediatR
-
-- **Rating:** hold
-- **Used for:** nothing in a new app. Handlers are plain classes called by their endpoint.
-- **Why:** [ADR 0005](../arc42/adr/0005-application-layer.md).
-
 ## FluentValidation
 
 - **Rating:** hold
 - **Used for:** nothing in a new app. Transport validation is built-in minimal-API validation,
   invariants live in the domain.
-- **Why:** [ADR 0004](../arc42/adr/0004-http-api.md).
-
-## Dapper
-
-- **Rating:** hold
-- **Used for:** nothing in a new app. A hot path uses EF Core raw SQL.
-- **Why:** EF Core is the only data-access library
-  ([ADR 0006](../arc42/adr/0006-persistence-and-messaging.md)).
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
 
 ## Aspire.Azure.AI.OpenAI and Aspire.Azure.AI.Inference
 

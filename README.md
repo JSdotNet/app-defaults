@@ -19,10 +19,10 @@ source, so `aspire new` scaffolds an app that already follows them.
 | Orchestration | Aspire 17, mandatory: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, started with `aspire run`; this repository is the Aspire config source | [0002](defaults/arc42/adr/0002-aspire-configuration-and-infrastructure.md) |
 | Configuration and infrastructure | Aspire parameters and secrets per environment; the AppHost is the infrastructure code, `aspire publish` generates it and `aspire deploy` applies it | [0002](defaults/arc42/adr/0002-aspire-configuration-and-infrastructure.md) |
 | Solution shape | Modular monolith with feature slices; a small app has one module; data access in `{Module}.Data.{Provider}`; tests under root `tests/` | [0003](defaults/arc42/adr/0003-solution-structure.md) |
-| HTTP API | Minimal APIs with endpoint classes, native OpenAPI and Scalar; built-in `AddValidation()` at the edge; Problem Details for every error | [0004](defaults/arc42/adr/0004-http-api.md) |
-| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union | [0005](defaults/arc42/adr/0005-application-layer.md) |
-| Persistence and messaging | EF Core only, database chosen per app in its own ADR; a concurrency token on every aggregate; integration events through a transactional outbox, broker chosen per app | [0006](defaults/arc42/adr/0006-persistence-and-messaging.md) |
-| Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally; `[LoggerMessage]` logging | [0007](defaults/arc42/adr/0007-observability-and-resilience.md) |
+| Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally; `[LoggerMessage]` logging | [0004](defaults/arc42/adr/0004-observability-and-resilience.md) |
+| Persistence and messaging | EF Core only, database chosen per app in its own ADR; a concurrency token on every aggregate; integration events through a transactional outbox, broker chosen per app | [0005](defaults/arc42/adr/0005-persistence-and-messaging.md) |
+| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union | [0006](defaults/arc42/adr/0006-application-layer.md) |
+| HTTP API | Minimal APIs with endpoint classes, native OpenAPI and Scalar; built-in `AddValidation()` at the edge; Problem Details for every error | [0007](defaults/arc42/adr/0007-http-api.md) |
 | Security | External OIDC identity provider, full JWT validation, zero-trust authorization policies | [0008](defaults/arc42/adr/0008-security.md) |
 | Frontend | Its own app under `src/App/`, an Aspire resource, a client generated from OpenAPI, the project's design tokens as CSS variables; Blazor components in one Razor Class Library, hosted by a Blazor Web App and by .NET MAUI Blazor Hybrid for desktop and phone | [0009](defaults/arc42/adr/0009-frontend.md) |
 | Tests | xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus; integration tests on `WebApplicationFactory` with throwaway containers; Playwright E2E through `aspire start` | [0010](defaults/arc42/adr/0010-testing.md) |
@@ -36,7 +36,7 @@ The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constrain
 [deployment](defaults/arc42/07-deployment-view.md) and
 [crosscutting concepts](defaults/arc42/08-crosscutting-concepts.md) — the
 [technology ratings](defaults/tech/technology-graph.md) (adopted or hold) fill in the detail.
-The ADR index and the map of retired ADR numbers are in
+The ADR index is in
 [09 Architecture Decisions](defaults/arc42/09-architecture-decisions.md).
 
 ## Use it from a project

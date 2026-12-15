@@ -1,0 +1,19 @@
+---
+title: "Desktop and Phone Technologies"
+date: 2026-12-15
+status: Accepted
+tags: [tech, ratings, frontend, ui, maui, blazor-hybrid, desktop, mobile]
+---
+# Desktop and Phone Technologies
+
+The desktop and phone host under `src/App/`, rendering the shared Blazor components from
+[web.md](web.md) natively ([ADR 0009](../arc42/adr/0009-frontend.md)). Ratings and layers:
+[technology-graph.md](technology-graph.md).
+
+## .NET MAUI Blazor Hybrid
+
+- **Rating:** adopted · **Version:** 11.0
+- **Depends on:** [Blazor](web.md#blazor)
+- **Used for:** the desktop and phone host `Company.Product.App.Maui`, rendering the shared
+  components in a `BlazorWebView`, added to the AppHost with `AddMauiProject`.
+- **Why:** [ADR 0009](../arc42/adr/0009-frontend.md).

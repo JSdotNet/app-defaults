@@ -1,6 +1,6 @@
 ---
 title: "ADR 0013: Agent-Ready Repository"
-date: 2026-11-25
+date: 2026-12-15
 status: Accepted
 tags: [agents, agents-md, instructions, rules, skills, aspire-cli, mcp, dnx, claude-code, copilot, adr]
 ---
@@ -60,5 +60,3 @@ answers nobody agreed on.
 - [dotnet/skills](https://github.com/dotnet/skills)
 - [defaults/ai/config/.mcp.json.md](../../ai/config/.mcp.json.md)
 - ADR 0002: Aspire, Configuration and Infrastructure
-
-Replaces: none; new in this set.

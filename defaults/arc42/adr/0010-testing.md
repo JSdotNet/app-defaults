@@ -1,6 +1,6 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, aspire, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
 ---
@@ -169,5 +169,3 @@ if (builder.ExecutionContext.IsRunMode)
 - [Aspire CLI](https://aspire.dev/reference/cli/overview/)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure
-
-Replaces: none; new in this set.

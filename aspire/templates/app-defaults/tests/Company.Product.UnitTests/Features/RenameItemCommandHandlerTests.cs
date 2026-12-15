@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Company.Product.UnitTests.Features;
 
-/// <summary>The concurrency rule of ADR 0006: a stale version is a conflict, never a lost update.</summary>
+/// <summary>The concurrency rule of ADR 0005: a stale version is a conflict, never a lost update.</summary>
 public sealed class RenameItemCommandHandlerTests
 {
     private readonly IItemRepository _items = Substitute.For<IItemRepository>();
