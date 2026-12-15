@@ -21,7 +21,7 @@ generates an OpenAPI 3.2 document and Scalar renders it in development.
 
 **Validation.** Transport validation runs at the edge with the built-in minimal-API validation
 (`builder.Services.AddValidation()`, including async DataAnnotations validation). Business
-invariants live in the domain model. FluentValidation is not used.
+invariants live in the domain model.
 
 **Errors.** Every non-success response is RFC 9457 Problem Details with `type`, `title`,
 `status`, `detail` and `traceId`. Expected outcomes map from `Result<T>` in one exhaustive
@@ -48,7 +48,7 @@ validates the request, calls one handler, and maps the `Result<T>` into a respon
 #### Layout
 
 ```text
-Contoso.Orders.Api/
+Company.Product.Orders.Api/
 ├── Features/
 │   ├── SubmitOrder/SubmitOrderEndpoint.cs
 │   └── GetOrderById/GetOrderByIdEndpoint.cs
@@ -62,7 +62,7 @@ Contoso.Orders.Api/
 One class per feature slice, named after it, mapping its routes on the module's group.
 
 ```csharp
-namespace Contoso.Orders.Api.Features.SubmitOrder;
+namespace Company.Product.Orders.Api.Features.SubmitOrder;
 
 public static class SubmitOrderEndpoint
 {
