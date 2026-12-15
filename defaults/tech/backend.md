@@ -64,13 +64,6 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   one adapter.
 - **Why:** [ADR 0012](../arc42/adr/0012-agents-in-applications.md).
 
-## FluentValidation
-
-- **Rating:** hold
-- **Used for:** nothing in a new app. Transport validation is built-in minimal-API validation,
-  invariants live in the domain.
-- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
-
 ## Aspire.Azure.AI.OpenAI and Aspire.Azure.AI.Inference
 
 - **Rating:** hold
