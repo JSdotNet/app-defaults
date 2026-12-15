@@ -26,3 +26,4 @@ frontend framework — as its own ADRs.
 | [0012](adr/0012-agents-in-applications.md) | Agents in Applications | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0013](adr/0013-agent-ready-repository.md) | Agent-Ready Repository | One `AGENTS.md` wrapped per host, path-scoped rules, this server through `dnx` |
 | [0014](adr/0014-generated-c4-model.md) | Generated C4 Model | The C4 containers, components and code levels generated from the code by `jsdotnet-c4` |
+| [0015](adr/0015-immutable-domain-layer.md) | Immutable Domain Layer | **Proposed, a trial for new apps:** immutable records, behaviours returning new state plus events, the use case saving with the expected version |

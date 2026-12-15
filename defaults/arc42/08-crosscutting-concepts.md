@@ -244,6 +244,10 @@ The `DomainModels/` folder of a [module](adr/0003-solution-structure.md#module):
 objects that hold the module's state and guard its invariants. The approach is in
 [04 Solution Strategy](04-solution-strategy.md#pragmatic-domain-driven-design).
 
+A new app may instead trial the immutable domain layer of
+[ADR 0015](adr/0015-immutable-domain-layer.md) (Proposed); this section stays the default until
+that ADR is Accepted.
+
 ### Marker interfaces
 
 Every domain type implements one empty marker interface from `Company.Product.Core`, so a
