@@ -111,8 +111,8 @@ mail service, a partner API.
 
 ```text
 src/Harness/
-└── Contoso.Orders.Harness.Payments/     # answers like the payment provider, from scripted cases
-tests/Contoso.Orders.IntegrationTests/
+└── Company.Product.Harness.Payments/     # answers like the payment provider, from scripted cases
+tests/Company.Product.Orders.IntegrationTests/
 └── Fakes/
     └── FakePaymentGateway.cs            # implements IPaymentGateway in memory
 ```
@@ -122,7 +122,7 @@ tests/Contoso.Orders.IntegrationTests/
 if (builder.ExecutionContext.IsRunMode)
 {
     var payments = builder.AddDotnetProject("payments-harness",
-        "../../Harness/Contoso.Orders.Harness.Payments/Contoso.Orders.Harness.Payments.csproj");
+        "../../Harness/Company.Product.Harness.Payments/Company.Product.Harness.Payments.csproj");
     api.WithReference(payments);
 }
 ```

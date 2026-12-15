@@ -107,7 +107,6 @@ Decided by [ADR 0007](adr/0007-http-api.md).
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
   and return `Result` ([domain model](#domain-model)). Edge validation never
   stands in for them.
-- FluentValidation is not used.
 
 ## Testing
 
@@ -251,7 +250,7 @@ Every domain type implements one empty marker interface from `Company.Product.Co
 reader and the generated C4 code level (ADR 0014) see its role without reading its body.
 
 ```csharp
-namespace Contoso.Orders.Core;
+namespace Company.Product.Core;
 
 public interface IAggregateRoot;
 public interface IEntity;
@@ -264,7 +263,7 @@ An aggregate root implements `IAggregateRoot` alone; a child entity `IEntity`.
 ### An aggregate root
 
 ```csharp
-namespace Contoso.Orders.DomainModels;
+namespace Company.Product.Orders.DomainModels;
 
 public sealed class Order : IAggregateRoot
 {

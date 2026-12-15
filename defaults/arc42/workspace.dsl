@@ -1,11 +1,11 @@
 /*
- * C4 seed for a JSdotNet application (Structurizr DSL).
- * Copy into the project's .devbook/arc42/ and replace Contoso.Orders with the app's names.
+ * C4 seed for an application (Structurizr DSL).
+ * Copy into the project's .devbook/arc42/ and replace Company.Product with the app's names.
  * Level 1 is written here; levels 2 to 4 are generated into c4/generated/ by the
  * c4-containers, c4-components and c4-code skills and never edited (ADR 0014).
  * The deployment follows ADR 0002.
  */
-workspace "Contoso.Orders" "C4 seed from the JSdotNet application defaults." {
+workspace "Company.Product" "C4 seed from the application defaults." {
 
     !identifiers hierarchical
 
@@ -13,7 +13,7 @@ workspace "Contoso.Orders" "C4 seed from the JSdotNet application defaults." {
         user = person "User" "Uses the app in a browser."
         idp = softwareSystem "Identity provider" "External OIDC provider (ADR 0008)." "External"
         payments = softwareSystem "Payment provider" "An external service the app calls; replaced by a harness locally." "External"
-        orders = softwareSystem "Contoso.Orders" "The application."
+        orders = softwareSystem "Company.Product" "The application."
 
         !include c4/generated/containers.dsl
         !include c4/generated/components.dsl

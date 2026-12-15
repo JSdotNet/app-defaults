@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-15T12:00:00Z",
+  "generated": "2026-12-15T14:30:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -543,7 +543,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; FluentValidation and the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [

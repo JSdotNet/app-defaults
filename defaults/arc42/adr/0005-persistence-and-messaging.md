@@ -48,7 +48,7 @@ needs depend on the app, so the defaults fix the patterns, not the products.
 #### Layout
 
 ```text
-Contoso.Orders.Data.Postgres/
+Company.Product.Orders.Data.Postgres/
 ├── Configurations/
 │   └── OrderConfiguration.cs     # IEntityTypeConfiguration<Order>
 ├── Migrations/

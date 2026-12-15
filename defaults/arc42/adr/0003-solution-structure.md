@@ -23,7 +23,7 @@ between apps does not fit.
   endpoint, command or query, handler and types. Shared technical layers per module stay thin.
 - A small app is the same shape with one module. There is no second, "simple" profile.
 - A module's data access lives in `{Module}.Data.{Provider}` (for example
-  `Contoso.Orders.Data.Postgres`). The provider is the app's choice, recorded in its own ADR.
+  `Company.Product.Orders.Data.Postgres`). The provider is the app's choice, recorded in its own ADR.
 
 **Solution files.** `.slnx` only. Tests live under the root `tests/` folder only, one test
 project per production project it covers; no test project sits inside `src/`.
@@ -44,7 +44,7 @@ its data and its public contract.
 
 ```text
 src/Orders/
-├── Contoso.Orders/
+├── Company.Product.Orders/
 │   ├── DomainModels/                 # 08 Domain model
 │   │   ├── Order.cs
 │   │   └── OrderLine.cs
@@ -58,7 +58,7 @@ src/Orders/
 │   ├── IOrderRepository.cs           # port, implemented in Data.{Provider}
 │   ├── OrdersTelemetry.cs            # ActivitySource and Meter for the module
 │   └── OrdersModule.cs               # AddOrdersModule()
-└── Contoso.Orders.Abstractions/
+└── Company.Product.Orders.Abstractions/
     ├── DataTransferObjects/
     │   └── OrderDto.cs
     └── IOrderLookup.cs               # port another module may call
@@ -70,7 +70,7 @@ A slice is one use case: a command or query record and its handler (ADR 0006). I
 lives in the [Api](0007-http-api.md#api) under the same feature name.
 
 ```csharp
-namespace Contoso.Orders.Features.SubmitOrder;
+namespace Company.Product.Orders.Features.SubmitOrder;
 
 public sealed record SubmitOrderCommand(Guid OrderId, uint Version);
 
@@ -95,7 +95,7 @@ public sealed class SubmitOrderCommandHandler(IOrderRepository orders, TimeProvi
 ```
 
 ```csharp
-namespace Contoso.Orders;
+namespace Company.Product.Orders;
 
 public static class OrdersModule
 {
@@ -121,7 +121,7 @@ model (ADR 0014).
 The app's own building-block pages give the module, its [Api](0007-http-api.md#api) and its
 [Data.{Provider}](0005-persistence-and-messaging.md#data-provider) a component each, so each project's description lands on
 its own component. The module's page names its component in `c4` (`orders.api.orders`) and
-its two folders in `code` (`src/Orders/Contoso.Orders/`, `src/Orders/Contoso.Orders.Abstractions/`).
+its two folders in `code` (`src/Orders/Company.Product.Orders/`, `src/Orders/Company.Product.Orders.Abstractions/`).
 The generator describes a component from the first of its projects in ordinal path order,
 which is `Abstractions`, so `Abstractions` carries no `<Description>` of its own.
 
