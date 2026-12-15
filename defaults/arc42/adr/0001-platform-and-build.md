@@ -1,6 +1,6 @@
 ---
 title: "ADR 0001: Platform and Build"
-date: 2026-12-01
+date: 2026-12-15
 status: Accepted
 tags: [dotnet, csharp, global-json, central-package-management, nuget, publish-age, build, analyzers, editorconfig, scripts, file-based-apps, lock-files, adr]
 ---
@@ -56,7 +56,7 @@ A package the team publishes itself goes in `<minPublishAgeExceptions>` as
 
 - One root `.editorconfig` holds every style and analyzer severity; no nested ones.
 - `TreatWarningsAsErrors` is always on, in every configuration. A non-exhaustive `switch`
-  (CS8509) is an error, which ADR 0005's `Result<T>` relies on.
+  (CS8509) is an error, which ADR 0006's `Result<T>` relies on.
 - Aspire's analyzers are part of the build like any other; an obsolete Aspire API fails it
   (ADR 0002).
 - CI restores with `--locked-mode`, so a lock file that does not match fails the build.
@@ -97,6 +97,4 @@ A package the team publishes itself goes in `<minPublishAgeExceptions>` as
 - [Minimum package publish age](https://learn.microsoft.com/nuget/consume-packages/minimum-package-publish-age)
 - [File-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)
 - ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0005: Application Layer
-
-Replaces: ADR 0001 (Adopt .NET 10), ADR 0002 (Central Package Management), ADR 0019 (C# Standalone Script Files).
+- ADR 0006: Application Layer

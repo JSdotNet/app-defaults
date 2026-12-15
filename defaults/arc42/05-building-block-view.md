@@ -1,19 +1,19 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [arc42, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
 # 05 Building Block View
 
-The one solution structure for a JSdotNet application (ADR 0003): a modular monolith with
+The one solution structure for an application (ADR 0003): a modular monolith with
 feature slices per module. A small app is the same shape with one module. Each part's rules
 live with the ADR or chapter that decides them, the pipeline on its own building-block page
 (table below); the C4 seed a project starts from is
 [workspace.dsl](workspace.dsl), whose container, component and code levels are generated
 from this structure (ADR 0014).
 
-`Company.Product` is the placeholder; `Contoso.Orders` is the worked example throughout.
+`Company.Product` is the placeholder throughout; `Orders` stands for a module.
 
 ## Level 1: the solution
 
@@ -28,18 +28,18 @@ Company.Product/
 │   │   ├── Company.Product.AppHost/            # ADR 0002
 │   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
-│   │   └── Company.Product.ServiceDefaults/    # ADR 0007
+│   │   └── Company.Product.ServiceDefaults/    # ADR 0004
 │   ├── Core/
 │   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler, Result<T>, domain markers
 │   ├── Harness/                                # ADR 0010
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
-│   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0006)
+│   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0005)
 │   └── {Module}/                               # one folder per module: ADR 0003
 │       ├── Company.Product.{Module}/
 │       ├── Company.Product.{Module}.Abstractions/
-│       ├── Company.Product.{Module}.Api/       # ADR 0004
-│       └── Company.Product.{Module}.Data.{Provider}/  # ADR 0006
+│       ├── Company.Product.{Module}.Api/       # ADR 0007
+│       └── Company.Product.{Module}.Data.{Provider}/  # ADR 0005
 ├── tests/                                      # tests live here only (ADR 0010)
 │   ├── Company.Product.{Module}.UnitTests/
 │   ├── Company.Product.{Module}.IntegrationTests/
@@ -52,48 +52,15 @@ Company.Product/
 └── Company.Product.slnx
 ```
 
-Worked example, one module:
-
-```text
-Contoso.Orders/
-├── src/
-│   ├── App/
-│   │   ├── Contoso.Orders.App.Components/
-│   │   ├── Contoso.Orders.App.Web/
-│   │   └── Contoso.Orders.App.Maui/
-│   ├── Aspire/
-│   │   ├── Contoso.Orders.AppHost/
-│   │   ├── Contoso.Orders.MauiServiceDefaults/
-│   │   ├── Contoso.Orders.MigrationRunner/
-│   │   └── Contoso.Orders.ServiceDefaults/
-│   ├── Core/Contoso.Orders.Core/
-│   └── Orders/
-│       ├── Contoso.Orders/
-│       ├── Contoso.Orders.Abstractions/
-│       ├── Contoso.Orders.Api/
-│       └── Contoso.Orders.Data.Postgres/
-├── tests/
-│   ├── Contoso.Orders.UnitTests/
-│   ├── Contoso.Orders.IntegrationTests/
-│   ├── Contoso.Orders.ArchitectureTests/
-│   └── Contoso.Orders.E2ETests/
-└── Contoso.Orders.slnx
-```
-
-A one-module app whose module carries the product's name keeps the project names short
-(`Contoso.Orders`, not `Contoso.Orders.Orders`). A second module adds a folder beside
-`Orders/` (for example `Contoso.Orders.Invoicing`).
-
 ## Parts
 
 | Part | Responsibility | Decided in |
 |---|---|---|
 | Module | One business capability: its domain, feature slices, data and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
 | Domain model | Aggregates, entities and value objects that guard the invariants | [08 Domain model](08-crosscutting-concepts.md#domain-model) |
-| Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [ADR 0004 Api](adr/0004-http-api.md#api) |
-| `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [ADR 0006 Data provider](adr/0006-persistence-and-messaging.md#data-provider) |
-| AppHost | The Aspire model of every resource, locally and in Azure | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost) |
-| ServiceDefaults | Telemetry, health checks, service discovery and resilience for every service | [ADR 0007 ServiceDefaults](adr/0007-observability-and-resilience.md#servicedefaults) |
+| Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
+| `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
+| AppHost and ServiceDefaults | The Aspire model of every resource, locally and in Azure; telemetry, health checks, service discovery and resilience for every service | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost), [ADR 0004 ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults) |
 | Test harness | `Fake*` adapters and harness services that stand in for external systems | [ADR 0010 Test harness](adr/0010-testing.md#test-harness) |
 | Notifications | Stored notifications sent and retried by a background worker | [08 Notifications](08-crosscutting-concepts.md#notifications) |
 | File storage | An `IFileStorage` port with a Blob Storage adapter | [08 File storage](08-crosscutting-concepts.md#file-storage) |
@@ -126,15 +93,15 @@ flowchart TD
 
 | Artifact | Pattern | Example |
 |---|---|---|
-| Project | `{Company}.{Product}[.{Module}][.{Layer}][.{Provider}]` | `Contoso.Orders.Data.Postgres` |
+| Project | `{Company}.{Product}[.{Module}][.{Layer}][.{Provider}]` | `Company.Product.Orders.Data.Postgres` |
 | Module folder | The module name alone | `Orders/` |
-| Feature namespace | `{Module}.Features.{Feature}` | `Contoso.Orders.Features.SubmitOrder` |
+| Feature namespace | `{Module}.Features.{Feature}` | `Company.Product.Orders.Features.SubmitOrder` |
 | Command / query | `{Feature}Command` / `{Feature}Query` | `SubmitOrderCommand` |
 | Handler | `{Feature}CommandHandler` / `{Feature}QueryHandler` | `SubmitOrderCommandHandler` |
 | DTO | `{Entity}Dto`, `{Feature}Request` in `Abstractions.DataTransferObjects` | `OrderDto` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
 | Endpoint class | `{Feature}Endpoint` with `Map{Feature}` | `SubmitOrderEndpoint` |
-| Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Contoso.Orders.UnitTests` |
+| Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
 
 `.slnx` is the only solution file; its solution folders mirror `src/` and `tests/`.
 

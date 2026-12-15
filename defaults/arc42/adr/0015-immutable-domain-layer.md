@@ -1,6 +1,6 @@
 ---
 title: "ADR 0015: Immutable Domain Layer"
-date: 2026-12-10
+date: 2026-12-15
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, domain-events, decider, time-provider, concurrency, adr]
 ---
@@ -16,7 +16,7 @@ stamp a time from an ambient clock, or to forget an event. There is no before st
 undo or audit, and a shared instance is unsafe across threads.
 
 Everything around the domain is already immutable: commands, queries and DTOs are records
-(ADR 0005), and domain events and value objects are records (chapter 08, domain model). C# records, `init`
+(ADR 0006), and domain events and value objects are records (chapter 08, domain model). C# records, `init`
 accessors, `with` and `System.Collections.Immutable` make an immutable aggregate cheap to write.
 Retrofitting immutability onto a mature mutable model costs a rewrite; starting with it costs
 little. This ADR is therefore a default for **new** applications.
@@ -30,14 +30,14 @@ parts of chapter 08: under domain code, "properties have `private set` or `init`
 `_domainEvents` list with `ClearDomainEvents()`, and `return new Ok<Order>(this)` after a
 mutation. The "rich entities" line in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design) and the
-[data provider](0006-persistence-and-messaging.md#data-provider) repository, which calls
+[data provider](0005-persistence-and-messaging.md#data-provider) repository, which calls
 `ClearDomainEvents()` after saving, change with it.
 
 ## Decision
 
 **The domain layer is pure and immutable.** An aggregate is a value in time: a behaviour takes
 the current state and its inputs and returns the next state, carrying the events it caused.
-It composes with ADR 0005 unchanged: every behaviour returns a `Result<T>`, and its `Ok` case
+It composes with ADR 0006 unchanged: every behaviour returns a `Result<T>`, and its `Ok` case
 carries the new instance. Only the use case moves from one state to the next.
 
 ### Rules
@@ -63,14 +63,14 @@ carries the new instance. Only the use case moves from one state to the next.
    `GetHashCode` to compare its elements (`SequenceEqual`).
 5. **Identity stays, the version moves.** An aggregate's equality is by `Id`, overridden on the
    record, so two versions of one order are the same order. Its `Version` is the
-   optimistic-concurrency token (ADR 0006): the version a state was loaded with is the expected
+   optimistic-concurrency token (ADR 0005): the version a state was loaded with is the expected
    version when the next state is saved.
 6. **No ambient input.** The clock, new ids and randomness are arguments: the handler passes a
-   `now` from `TimeProvider`, as ADR 0005 already requires, and an id it created. Domain code
+   `now` from `TimeProvider`, as ADR 0006 already requires, and an id it created. Domain code
    never reads `DateTime.UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid()` or `Random.Shared`.
 7. **Domain events travel with the new state.** A behaviour adds its events to an immutable
    `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns; the repository
-   drains them into the outbox when it saves (ADR 0006), and a loaded instance has none. There
+   drains them into the outbox when it saves (ADR 0005), and a loaded instance has none. There
    is no mutable event list and no `ClearDomainEvents()`. The strict alternative returns events
    apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
    `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
@@ -86,7 +86,7 @@ The aggregate: a private constructor, a factory, behaviours that return the new 
 pending events, and equality by `Id`.
 
 ```csharp
-namespace Contoso.Orders.DomainModels;
+namespace Company.Product.Orders.DomainModels;
 
 public sealed record Order : IAggregateRoot
 {
@@ -157,7 +157,7 @@ The use case is the only place the reference moves: load, call the pure domain, 
 expected version, and pass every other outcome through.
 
 ```csharp
-namespace Contoso.Orders.Features.SubmitOrder;
+namespace Company.Product.Orders.Features.SubmitOrder;
 
 internal sealed class SubmitOrderHandler(IOrderRepository orders, TimeProvider time)
 {
@@ -194,8 +194,8 @@ public interface IOrderRepository
 |---|---|---|
 | `Company.Product.Core` | Markers, `Result<T>` | None |
 | Module `DomainModels/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
-| Module `Features/` handlers (ADR 0005) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
-| `{Module}.Data.{Provider}` (ADR 0006) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
+| Module `Features/` handlers (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
+| `{Module}.Data.{Provider}` (ADR 0005) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
 | API, frontend | Unchanged | Still records and DTOs only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
@@ -265,8 +265,8 @@ small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`.
 - [EF Core entity types with constructors](https://learn.microsoft.com/ef/core/modeling/constructors) and [concurrency conflicts](https://learn.microsoft.com/ef/core/saving/concurrency)
 - [CA1806: Do not ignore method results](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1806)
 - ADR 0003: Solution Structure
-- ADR 0005: Application Layer
-- ADR 0006: Persistence and Messaging
+- ADR 0005: Persistence and Messaging
+- ADR 0006: Application Layer
 - ADR 0010: Testing
 - ADR 0014: Generated C4 Model
 - [08 Crosscutting Concepts: Domain model](../08-crosscutting-concepts.md#domain-model)

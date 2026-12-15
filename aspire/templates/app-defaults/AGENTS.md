@@ -15,8 +15,8 @@ A decision this app makes differently is recorded in its own ADR.
 | Path | Holds |
 |---|---|
 | `src/Aspire/Company.Product.AppHost` | The Aspire model of every resource (ADR 0002) |
-| `src/Aspire/Company.Product.ServiceDefaults` | Telemetry, health, discovery and resilience (ADR 0007) |
-| `src/Core/Company.Product.Core` | `Result<T>`, the handler interfaces (ADR 0005) and the domain markers (ADR 0014) |
+| `src/Aspire/Company.Product.ServiceDefaults` | Telemetry, health, discovery and resilience (ADR 0004) |
+| `src/Core/Company.Product.Core` | `Result<T>`, the handler interfaces (ADR 0006) and the domain markers (ADR 0014) |
 | `src/ModuleName/` | The ModuleName module: domain and slices, `Abstractions`, `Api`, `Data.SqlServer` (ADR 0003) |
 | `.devbook/arc42/c4/aspire-map.json` | The AppHost resources mapped to C4 containers; the one hand-written input of the generated C4 model (ADR 0014) |
 | `tests/` | Unit, integration and architecture tests; nothing test-only lives in `src/` (ADR 0010) |

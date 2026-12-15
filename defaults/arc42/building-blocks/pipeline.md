@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Pipeline"
-date: 2026-12-08
+date: 2026-12-15
 status: Accepted
 tags: [building-blocks, pipeline, ci-cd, github-actions, dependabot, lock-files, auto-merge, rollback]
 ---
@@ -138,6 +138,6 @@ jobs:
 - **Roll back only while the schema is unchanged**: redeploy the previous images with
   `aspire deploy`, or shift traffic back to the previous Container Apps revision.
 - **After a migration has run, fix forward** with a new change; a migration is never reversed
-  in production ([ADR 0006](../adr/0006-persistence-and-messaging.md)).
+  in production ([ADR 0005](../adr/0005-persistence-and-messaging.md)).
 - A risky feature ships behind a flag ([08 Feature flags](../08-crosscutting-concepts.md#feature-flags)),
   so turning it off is the first rollback.

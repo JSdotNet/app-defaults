@@ -1,6 +1,6 @@
 ---
 title: "ADR 0002: Aspire, Configuration and Infrastructure"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, deployment, adr, orchestration, c4, aspire-map]
 ---
@@ -33,7 +33,7 @@ templates, integrations and agent skills from one Git repository.
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
-builder.AddDotnetProject("orders-api", "../Orders/Contoso.Orders.Api/Contoso.Orders.Api.csproj");
+builder.AddDotnetProject("orders-api", "../Orders/Company.Product.Orders.Api/Company.Product.Orders.Api.csproj");
 builder.Build().Run();
 ```
 
@@ -85,15 +85,15 @@ var builder = DistributedApplication.CreateBuilder(args);
 var db = builder.AddPostgres("postgres").AddDatabase("orders-db");
 
 var migrations = builder
-    .AddDotnetProject("orders-migrations", "../Contoso.Orders.MigrationRunner/Contoso.Orders.MigrationRunner.csproj")
+    .AddDotnetProject("orders-migrations", "../Company.Product.MigrationRunner/Company.Product.MigrationRunner.csproj")
     .WithReference(db).WaitFor(db);
 
 var api = builder
-    .AddDotnetProject("orders-api", "../../Orders/Contoso.Orders.Api/Contoso.Orders.Api.csproj")
+    .AddDotnetProject("orders-api", "../../Orders/Company.Product.Orders.Api/Company.Product.Orders.Api.csproj")
     .WithReference(db).WaitForCompletion(migrations)
     .WithCommand("reset-db", "Reset database", ResetDatabaseAsync);
 
-builder.AddDotnetProject("app", "../../App/Contoso.Orders.App.Web/Contoso.Orders.App.Web.csproj")
+builder.AddDotnetProject("app", "../../App/Company.Product.App.Web/Company.Product.App.Web.csproj")
     .WithReference(api).WaitFor(api)
     .WithBrowserLogs();
 
@@ -102,7 +102,7 @@ var tunnel = builder.AddDevTunnel("app-tunnel")
     .WithAnonymousAccess()
     .WithReference(api.GetEndpoint("https"));
 
-var maui = builder.AddMauiProject("app-maui", "../../App/Contoso.Orders.App.Maui/Contoso.Orders.App.Maui.csproj");
+var maui = builder.AddMauiProject("app-maui", "../../App/Company.Product.App.Maui/Company.Product.App.Maui.csproj");
 maui.AddWindowsDevice().WithReference(api);
 maui.AddAndroidEmulator().WithOtlpDevTunnel().WithReference(api, tunnel);
 
@@ -119,7 +119,7 @@ only hand-written input of the generated container level (ADR 0014). Resources s
 {
   "drop": ["*-browser-logs"],
   "resources": {
-    "orders-api":        { "element": "orders.api", "name": "Contoso.Orders.Api", "description": "HTTP edge of the Orders module.", "technology": "ASP.NET Core Minimal APIs" },
+    "orders-api":        { "element": "orders.api", "name": "Company.Product.Orders.Api", "description": "HTTP edge of the Orders module.", "technology": "ASP.NET Core Minimal APIs" },
     "orders-migrations": { "element": "orders.migrations", "name": "MigrationRunner", "description": "Applies every module's migrations, then exits.", "technology": ".NET worker" },
     "postgres":          { "element": "orders.db", "name": "orders-db", "description": "The Orders module's schema, outbox and notifications.", "technology": "PostgreSQL" },
     "orders-db":         { "element": "orders.db" },
@@ -137,7 +137,7 @@ only hand-written input of the generated container level (ADR 0014). Resources s
   platform, never a `ProjectReference`; iOS and Android reach the API through a dev tunnel
   (ADR 0009).
 - Migrations run in `Company.Product.MigrationRunner`, a worker that applies every module's
-  migrations and exits; each Api waits for its completion (ADR 0006).
+  migrations and exits; each Api waits for its completion (ADR 0005).
 - Settings and secrets are Aspire parameters; nothing secret is committed.
 - Routine development actions are resource commands (`WithCommand`), not scripts.
 - A [harness](0010-testing.md#test-harness) service can be started in place of an external one for local
@@ -170,6 +170,4 @@ only hand-written input of the generated container level (ADR 0014). Resources s
 - [Upgrade Aspire](https://aspire.dev/whats-new/upgrade-aspire/)
 - [Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options)
 - ADR 0001: Platform and Build
-- ADR 0007: Observability and Resilience
-
-Replaces: ADR 0003 (.NET Aspire Recommendation for ASP.NET Services), ADR 0018 (Configuration and Options Binding).
+- ADR 0004: Observability and Resilience

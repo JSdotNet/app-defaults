@@ -23,7 +23,7 @@ internal sealed class ItemRepository(ModuleNameDbContext db) : IItemRepository
         }
         catch (DbUpdateConcurrencyException)
         {
-            // ADR 0006: another write moved Version on after this item was read.
+            // ADR 0005: another write moved Version on after this item was read.
             return false;
         }
     }

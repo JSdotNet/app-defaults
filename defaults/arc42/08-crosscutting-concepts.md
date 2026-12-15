@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-10
+date: 2026-12-15
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -13,8 +13,8 @@ only concepts of its own.
 
 ## Caching
 
-Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (the source of truth) and
-[ADR 0007](adr/0007-observability-and-resilience.md) (the metrics).
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the source of truth) and
+[ADR 0004](adr/0004-observability-and-resilience.md) (the metrics).
 
 - Cache only for a named read-performance or cost goal. **Cache-aside** is the pattern.
 - The cache lives in an adapter or a dedicated read service, never in a handler or an entity.
@@ -29,7 +29,7 @@ Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (the source of trut
 ## Feature flags
 
 Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (flags are
-validated options) and [ADR 0007](adr/0007-observability-and-resilience.md) (a risky rollout
+validated options) and [ADR 0004](adr/0004-observability-and-resilience.md) (a risky rollout
 is watched).
 
 - A flag hides incomplete or high-risk work that has to merge before it is released; it is not
@@ -41,8 +41,8 @@ is watched).
 
 ## Idempotency
 
-Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (at-least-once delivery,
-idempotent consumers) and [ADR 0004](adr/0004-http-api.md) (the command endpoints).
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (at-least-once delivery,
+idempotent consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoints).
 
 - A command endpoint with an expensive or externally visible side effect is idempotent:
   payments, registrations and invitations, webhook-triggered commands, and any endpoint a
@@ -56,7 +56,7 @@ idempotent consumers) and [ADR 0004](adr/0004-http-api.md) (the command endpoint
 
 ## API versioning
 
-Decided by [ADR 0004](adr/0004-http-api.md).
+Decided by [ADR 0007](adr/0007-http-api.md).
 
 - Evolve the contract additively within one version: new fields are optional, request and
   response types are explicit.
@@ -65,12 +65,12 @@ Decided by [ADR 0004](adr/0004-http-api.md).
   old version stays supported for a documented transition period.
 - The Problem Details shape is the same in every version. A solution uses one versioning
   scheme throughout.
-- Generated clients ([ADR 0004](adr/0004-http-api.md)) are regenerated in the change that
+- Generated clients ([ADR 0007](adr/0007-http-api.md)) are regenerated in the change that
   alters the OpenAPI document.
 
 ## Logging and audit
 
-Decided by [ADR 0007](adr/0007-observability-and-resilience.md) (diagnostic logs) and
+Decided by [ADR 0004](adr/0004-observability-and-resilience.md) (diagnostic logs) and
 [ADR 0008](adr/0008-security.md) (audit records).
 
 - **Diagnostic logs** are structured `[LoggerMessage]` source-generated methods, never string
@@ -83,8 +83,8 @@ Decided by [ADR 0007](adr/0007-observability-and-resilience.md) (diagnostic logs
 
 ## Background jobs
 
-Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (outbox, idempotent consumers),
-[ADR 0007](adr/0007-observability-and-resilience.md) (telemetry, resilience) and
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent consumers),
+[ADR 0004](adr/0004-observability-and-resilience.md) (telemetry, resilience) and
 [ADR 0008](adr/0008-security.md) (worker identity).
 
 - Long-lived work is a `BackgroundService` hosted in the module's Api; scheduling and
@@ -99,7 +99,7 @@ Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (outbox, idempotent
 
 ## Validation
 
-Decided by [ADR 0004](adr/0004-http-api.md).
+Decided by [ADR 0007](adr/0007-http-api.md).
 
 - **At the edge**, the built-in minimal-API validation (`AddValidation()`) checks transport
   shape: required fields, format, simple ranges. A failure is a 400 Problem Details with an
@@ -107,7 +107,6 @@ Decided by [ADR 0004](adr/0004-http-api.md).
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
   and return `Result` ([domain model](#domain-model)). Edge validation never
   stands in for them.
-- FluentValidation is not used.
 
 ## Testing
 
@@ -154,7 +153,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 ## Code style and domain code
 
 Decided by [ADR 0001](adr/0001-platform-and-build.md) (one `.editorconfig`, style enforced in
-the build) and [ADR 0005](adr/0005-application-layer.md) (handlers and the domain). The
+the build) and [ADR 0006](adr/0006-application-layer.md) (handlers and the domain). The
 aggregate shape is in [domain model](#domain-model).
 
 **All C#** follows the
@@ -189,7 +188,7 @@ handlers follow them where they fit, while DTOs, configuration and infrastructur
 
 ## Time
 
-Decided by [ADR 0005](adr/0005-application-layer.md).
+Decided by [ADR 0006](adr/0006-application-layer.md).
 
 - Inject `TimeProvider` wherever code needs the current time; `DateTime.Now` and
   `DateTime.UtcNow` are not used.
@@ -199,8 +198,8 @@ Decided by [ADR 0005](adr/0005-application-layer.md).
 
 ## Concurrency
 
-Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (the token) and
-[ADR 0004](adr/0004-http-api.md) (the 409).
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the token) and
+[ADR 0007](adr/0007-http-api.md) (the 409).
 
 - Every aggregate has a concurrency token, configured in its `Data.{Provider}` project.
 - Clients read the version with the resource and send it back with every change.
@@ -210,7 +209,7 @@ Decided by [ADR 0006](adr/0006-persistence-and-messaging.md) (the token) and
 
 ## Real-time updates
 
-Decided by [ADR 0004](adr/0004-http-api.md) (the client re-reads through the generated API
+Decided by [ADR 0007](adr/0007-http-api.md) (the client re-reads through the generated API
 client) and [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (the transport is
 an Aspire resource). The same nudge drives push [notifications](#notifications).
 
@@ -219,7 +218,7 @@ an Aspire resource). The same nudge drives push [notifications](#notifications).
   versioning and concurrency apply exactly as on any other read.
 - **The push never carries the data.** A lost or duplicate nudge costs one extra read, never a
   wrong screen.
-- The nudge is sent after the change commits, from the outbox ([ADR 0006](adr/0006-persistence-and-messaging.md)).
+- The nudge is sent after the change commits, from the outbox ([ADR 0005](adr/0005-persistence-and-messaging.md)).
 - A client that reconnects re-reads what it shows, because nudges sent while it was away are
   gone.
 - The transport (SignalR, Web PubSub, server-sent events) is the app's choice, recorded in its
@@ -255,7 +254,7 @@ Every domain type implements one empty marker interface from `Company.Product.Co
 reader and the generated C4 code level (ADR 0014) see its role without reading its body.
 
 ```csharp
-namespace Contoso.Orders.Core;
+namespace Company.Product.Core;
 
 public interface IAggregateRoot;
 public interface IEntity;
@@ -268,7 +267,7 @@ An aggregate root implements `IAggregateRoot` alone; a child entity `IEntity`.
 ### An aggregate root
 
 ```csharp
-namespace Contoso.Orders.DomainModels;
+namespace Company.Product.Orders.DomainModels;
 
 public sealed class Order : IAggregateRoot
 {
@@ -336,13 +335,13 @@ public sealed class OrderLine : IEntity
 - Outside code references only the aggregate root; child entities are created through its
   methods and have `internal` or `private` constructors.
 - Every state change is a method named for the business intent that checks the rule and
-  returns a `Result` (ADR 0005). Setters are private; collections are `IReadOnlyList<T>`.
+  returns a `Result` (ADR 0006). Setters are private; collections are `IReadOnlyList<T>`.
 - A `Create` factory builds the root when construction needs a rule.
 - An aggregate references another aggregate by id, never by navigation property.
 - Aggregate methods never call a repository, clock or other infrastructure; the handler
   passes in what they need (the time from `TimeProvider`).
-- The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0006-persistence-and-messaging.md#data-provider).
-- Every aggregate has a concurrency token (`Version`, ADR 0006).
+- The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider).
+- Every aggregate has a concurrency token (`Version`, ADR 0005).
 - Every domain type implements its marker interface, and its name is in a `domain/`
   chapter's `aliases` (ADR 0014).
 
@@ -371,8 +370,8 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 ### Domain events
 
 A domain event records something the business cares about, as a past-tense record raised by
-the aggregate. The [Data.{Provider}](adr/0006-persistence-and-messaging.md#data-provider) repository writes the events that
-cross the module to the outbox in the same transaction (ADR 0006).
+the aggregate. The [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider) repository writes the events that
+cross the module to the outbox in the same transaction (ADR 0005).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
@@ -447,7 +446,7 @@ sequenceDiagram
 
 - A notification is a stored record (recipient, kind, payload reference, status, attempts,
   next attempt), written in the same transaction as the change that caused it.
-- A background worker (a hosted service in the module's [Api](adr/0004-http-api.md#api)) sends due
+- A background worker (a hosted service in the module's [Api](adr/0007-http-api.md#api)) sends due
   notifications and retries with backoff; after the last attempt the record is marked failed
   and logged.
 - Sending is idempotent: the record id is the deduplication key at the channel.

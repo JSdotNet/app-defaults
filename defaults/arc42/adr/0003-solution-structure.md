@@ -1,6 +1,6 @@
 ---
 title: "ADR 0003: Solution Structure"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, abstractions, c4, csproj]
 ---
@@ -8,8 +8,8 @@ tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, sl
 
 ## Context
 
-The guidance offered a simple and a modular solution shape, two slice layouts (the retired
-ADRs 0008 and 0009) that were both Accepted, `.sln` and `.slnx`, and module-local test projects next to a
+The guidance offered a simple and a modular solution shape, two slice layouts that were both
+Accepted, `.sln` and `.slnx`, and module-local test projects next to a
 root `tests/` folder. Each choice is a variation every reader has to resolve, and code moved
 between apps does not fit.
 
@@ -18,12 +18,12 @@ between apps does not fit.
 **One shape: a modular monolith with feature slices per module.**
 
 - A module owns a business capability, its data and its public contract. Modules talk only
-  through those contracts or integration events (ADR 0006), never each other's internals.
+  through those contracts or integration events (ADR 0005), never each other's internals.
 - Inside a module, code is organized by feature slice: one folder per use case holding its
   endpoint, command or query, handler and types. Shared technical layers per module stay thin.
 - A small app is the same shape with one module. There is no second, "simple" profile.
 - A module's data access lives in `{Module}.Data.{Provider}` (for example
-  `Contoso.Orders.Data.Postgres`). The provider is the app's choice, recorded in its own ADR.
+  `Company.Product.Orders.Data.Postgres`). The provider is the app's choice, recorded in its own ADR.
 
 **Solution files.** `.slnx` only. Tests live under the root `tests/` folder only, one test
 project per production project it covers; no test project sits inside `src/`.
@@ -44,7 +44,7 @@ its data and its public contract.
 
 ```text
 src/Orders/
-├── Contoso.Orders/
+├── Company.Product.Orders/
 │   ├── DomainModels/                 # 08 Domain model
 │   │   ├── Order.cs
 │   │   └── OrderLine.cs
@@ -58,7 +58,7 @@ src/Orders/
 │   ├── IOrderRepository.cs           # port, implemented in Data.{Provider}
 │   ├── OrdersTelemetry.cs            # ActivitySource and Meter for the module
 │   └── OrdersModule.cs               # AddOrdersModule()
-└── Contoso.Orders.Abstractions/
+└── Company.Product.Orders.Abstractions/
     ├── DataTransferObjects/
     │   └── OrderDto.cs
     └── IOrderLookup.cs               # port another module may call
@@ -66,11 +66,11 @@ src/Orders/
 
 #### A feature slice
 
-A slice is one use case: a command or query record and its handler (ADR 0005). Its endpoint
-lives in the [Api](0004-http-api.md#api) under the same feature name.
+A slice is one use case: a command or query record and its handler (ADR 0006). Its endpoint
+lives in the [Api](0007-http-api.md#api) under the same feature name.
 
 ```csharp
-namespace Contoso.Orders.Features.SubmitOrder;
+namespace Company.Product.Orders.Features.SubmitOrder;
 
 public sealed record SubmitOrderCommand(Guid OrderId, uint Version);
 
@@ -95,7 +95,7 @@ public sealed class SubmitOrderCommandHandler(IOrderRepository orders, TimeProvi
 ```
 
 ```csharp
-namespace Contoso.Orders;
+namespace Company.Product.Orders;
 
 public static class OrdersModule
 {
@@ -118,10 +118,10 @@ model (ADR 0014).
 </PropertyGroup>
 ```
 
-The app's own building-block pages give the module, its [Api](0004-http-api.md#api) and its
-[Data.{Provider}](0006-persistence-and-messaging.md#data-provider) a component each, so each project's description lands on
+The app's own building-block pages give the module, its [Api](0007-http-api.md#api) and its
+[Data.{Provider}](0005-persistence-and-messaging.md#data-provider) a component each, so each project's description lands on
 its own component. The module's page names its component in `c4` (`orders.api.orders`) and
-its two folders in `code` (`src/Orders/Contoso.Orders/`, `src/Orders/Contoso.Orders.Abstractions/`).
+its two folders in `code` (`src/Orders/Company.Product.Orders/`, `src/Orders/Company.Product.Orders.Abstractions/`).
 The generator describes a component from the first of its projects in ordinal path order,
 which is `Abstractions`, so `Abstractions` carries no `<Description>` of its own.
 
@@ -133,7 +133,7 @@ which is `Abstractions`, so `Abstractions` carries no `<Description>` of its own
 - One handler per feature, called directly by its endpoint; no mediator.
 - One `Add{Module}Module` registers every handler of the module.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
-  named after it (ADR 0007).
+  named after it (ADR 0004).
 - Every production project except `Abstractions` has a `<Description>`; the main project has
   `<C4Tags>` (ADR 0014).
 - Create a new module for a distinct capability with its own data and rules, not for a
@@ -155,7 +155,5 @@ which is `Abstractions`, so `Abstractions` carries no `<Description>` of its own
 ## References
 
 - [Solution files (.slnx)](https://learn.microsoft.com/visualstudio/ide/reference/solution-file)
-- ADR 0005: Application Layer
-- ADR 0006: Persistence and Messaging
-
-Replaces: ADR 0005 (Modular Monolith Project Structure), ADR 0008 (Vertical Slice Architecture), ADR 0009 (Feature Slices Within Module Projects).
+- ADR 0005: Persistence and Messaging
+- ADR 0006: Application Layer

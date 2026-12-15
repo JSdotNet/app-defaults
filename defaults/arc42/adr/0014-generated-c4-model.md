@@ -1,6 +1,6 @@
 ---
 title: "ADR 0014: Generated C4 Model"
-date: 2026-12-10
+date: 2026-12-15
 status: Accepted
 tags: [c4, structurizr, devbook, architecture-documentation, aspire, csproj, domain-model, markers, jsdotnet-c4, adr]
 ---
@@ -12,8 +12,8 @@ A hand-drawn container or component diagram is wrong the first time a resource, 
 aggregate changes, and nobody notices until a reader is misled. devbook keeps an app's C4
 model as a Structurizr workspace in `.devbook/arc42/workspace.dsl` and runs each lower level
 as a repository procedure (`c4-containers`, `c4-components`, `c4-code`) that writes a fragment
-under `.devbook/arc42/c4/generated/`; the repository names the skill that does it. A JSdotNet
-app already holds every fact those levels need: the AppHost's resources, the `.csproj` graph,
+under `.devbook/arc42/c4/generated/`; the repository names the skill that does it. An app
+already holds every fact those levels need: the AppHost's resources, the `.csproj` graph,
 and the domain types.
 
 ## Decision
@@ -86,5 +86,3 @@ generated file.
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure
 - ADR 0013: Agent-Ready Repository
-
-Replaces: none; new in this set.

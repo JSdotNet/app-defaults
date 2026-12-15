@@ -1,6 +1,6 @@
 ---
 title: "ADR 0012: Agents in Applications"
-date: 2026-11-19
+date: 2026-12-15
 status: Accepted
 tags: [agents, ai, agent-framework, microsoft-extensions-ai, foundry, a2a, human-in-the-loop, evaluation, red-team, opentelemetry, genai, aspire, adr]
 ---
@@ -25,7 +25,7 @@ deploys with it. A Foundry hosted agent is used only when the app's own ADR says
 scale, lifetime or security boundary).
 
 **Tools.** An agent's tools are only the app's own MCP tools (ADR 0011) or in-process
-functions that call CQRS handlers (ADR 0005). Every tool result is untrusted input.
+functions that call CQRS handlers (ADR 0006). Every tool result is untrusted input.
 
 **Between agents.** A2A between agents in separate deployables; Agent Framework workflows
 inside one process.
@@ -36,7 +36,7 @@ MCP `input_required` round trip or an Agent Framework approval step.
 **Identity.** The agent proves its own identity and acts on behalf of the user (ADR 0011).
 
 **Observability.** Agent Framework and `Microsoft.Extensions.AI` emit OpenTelemetry GenAI
-spans to the Aspire dashboard (ADR 0007); token usage is a metric per agent.
+spans to the Aspire dashboard (ADR 0004); token usage is a metric per agent.
 
 **Evaluation.** Each agent has an evaluation set in `tests/`. CI runs it and compares the
 scores with a stored baseline; a regression fails the build. A red-team configuration runs
@@ -69,8 +69,6 @@ client packages `Aspire.Azure.AI.Projects` (`AddAzureAIProjectClient`) and
 - [A2A protocol](https://a2a-protocol.org/)
 - [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0005: Application Layer
-- ADR 0007: Observability and Resilience
+- ADR 0004: Observability and Resilience
+- ADR 0006: Application Layer
 - ADR 0011: Setting Up MCP
-
-Replaces: none; new in this set.

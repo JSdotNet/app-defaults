@@ -3,7 +3,7 @@ name: journey-run
 description: "Walk this repository's journeys through its e2e suite and record, per journey, each part's outcome and each screenshot label's PNG in run.json beside its scenarios file — and return them as evidence manifest items. Use when: devbook:scenario-run runs journeys, proving a journey, refreshing a stale run or missing screenshots, 'run the journeys'."
 goal: "Walk each journey and record its parts, outcomes and shots: for every journey the run covered whole, write run.json version 3 — exactly as .devbook/_tools/scenarios/README.md under The run fixes it — and one PNG per shot: label into the journey's run folder beside its scenarios file, writing nothing for a filtered run or one that executed none of its parts; and return one evidence manifest item of kind journey per run.json written and one of kind screenshot per PNG it took, each claiming the journey's address, in the version 1 shape devbook's evidence-manifest.schema.json fixes."
 title: "journey-run Recipe: xUnit with Microsoft.Playwright"
-date: 2026-12-07
+date: 2026-12-14
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, journey-run, xunit, playwright, e2e, aspire]
 ---
@@ -32,7 +32,7 @@ public sealed class GuestCheckoutJourney(AppFixture app) : JourneyPart(app)
 
 public abstract class JourneyPart(AppFixture app) : IAsyncLifetime
 {
-    string Staging => Path.Combine(app.RepoRoot, ".wip", "evidence", "journey-staging");
+    string Staging => Path.Combine(app.RepoRoot, ".evidence", "journey-staging");
     readonly Stopwatch _clock = Stopwatch.StartNew();
     readonly Dictionary<string, string> _shots = [];
     protected IPage Page { get; private set; } = null!;
@@ -71,7 +71,7 @@ holding `Address` and `Signature`.
 ## Run
 
 ```bash
-rm -rf .wip/evidence/journey-staging
+rm -rf .evidence/journey-staging
 dotnet test --project tests/<Company.Product>.E2ETests --filter-class "<journey classes>"
 node tests/<Company.Product>.E2ETests/write-runs.mjs
 ```
@@ -88,7 +88,7 @@ import { writeRun } from "../../.devbook/_tools/scenarios/report.mjs";
 import { effectiveConfig, findRepoRoot, recordedConfig } from "../../.devbook/_tools/scenarios/setup.mjs";
 
 const repoRoot = findRepoRoot(process.cwd());
-const staging = resolveInside(repoRoot, ".wip/evidence/journey-staging");
+const staging = resolveInside(repoRoot, ".evidence/journey-staging");
 const ranAt = new Date().toISOString();
 const profiles = await readProfiles(repoRoot);
 const byJourney = new Map();

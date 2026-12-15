@@ -49,8 +49,7 @@ public static class DefaultsPrompts
         => $"""
             Draft an ADR titled "{title}" for the JSdotNet application defaults.
             {(string.IsNullOrWhiteSpace(context) ? string.Empty : $"Context: {context}\n")}
-            1. Call `list_guides_by_type` with `adrs`; the new ADR takes the next free number and
-               never reuses a retired one.
+            1. Call `list_guides_by_type` with `adrs`; the new ADR takes the next free number.
             2. Call `search_guides` for the topic and read each related document with `get_guide`.
                When an existing ADR already covers the decision, propose rewriting it instead.
             3. Write `defaults/arc42/adr/NNNN-<kebab-title>.md` with Status (Proposed), Context,

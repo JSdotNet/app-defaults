@@ -32,4 +32,4 @@ depends-on: [".devbook/tech/aspire.md#aspirehosting"]
 `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.SqlServer`.
 
 - **Used for** — the database resources with a persistent data volume.
-- **Why** — the two providers the defaults' template offers, [ADR 0006](../../defaults/arc42/adr/0006-persistence-and-messaging.md).
+- **Why** — the two providers the defaults' template offers, [ADR 0005](../../defaults/arc42/adr/0005-persistence-and-messaging.md).

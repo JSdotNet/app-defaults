@@ -28,12 +28,12 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Category | Holds |
 |---|---|
-| `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them and maps retired numbers |
+| `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them |
 | `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
 | `structures` | `05-building-block-view`, which maps each part to its ADR or chapter, and the `pipeline` building block |
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
-| `tech` | `technology-graph`, `shared`, `backend`, `web`, `tooling` |
+| `tech` | `technology-graph`, `shared`, `backend`, `desktop-and-phone`, `web`, `testing`, `tooling` |
 
 ## Where to start
 
@@ -42,10 +42,10 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Solution, module or test layout | `get_guide("05-building-block-view")`, then the ADR or chapter it maps the part to |
 | Platform, build, packages | `get_guide("0001-platform-and-build")` |
 | Aspire, configuration, secrets, IaC | `get_guide("0002-aspire-configuration-and-infrastructure")` |
-| HTTP endpoints, validation, errors | `get_guide("0004-http-api")` |
-| Handlers, `Result<T>`, time | `get_guide("0005-application-layer")` |
-| EF Core, migrations, messaging | `get_guide("0006-persistence-and-messaging")` |
-| Logging, tracing, resilience | `get_guide("0007-observability-and-resilience")` |
+| Logging, tracing, resilience | `get_guide("0004-observability-and-resilience")` |
+| EF Core, migrations, messaging | `get_guide("0005-persistence-and-messaging")` |
+| Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
+| HTTP endpoints, validation, errors | `get_guide("0007-http-api")` |
 | Authentication, authorization, audit | `get_guide("0008-security")` |
 | Frontend | `get_guide("0009-frontend")` |
 | Test stack | `get_guide("0010-testing")` |

@@ -15,15 +15,16 @@ wrapper's goal and the manifest shape in `.devbook/_tools/devbook-meta/evidence-
 <!-- This seed runs .NET tests. Replace the command for another runner, then delete this comment. -->
 
 ```bash
-dotnet test --logger "trx" --results-directory .wip/evidence/tests
+dotnet test --logger "trx" --results-directory .evidence/tests
 ```
 
-One TRX file per test project lands under `.wip/evidence/tests/`. A build error is no result:
+One TRX file per test project lands under `.evidence/tests/`, which is never committed: keep
+`.evidence/` in `.gitignore`. A build error is no result:
 say so and return no items. For a new test's failing run — red first, before the code that
 makes it pass — run only that test into its own folder:
 
 ```bash
-dotnet test --filter "FullyQualifiedName~<test>" --logger "trx;LogFileName=red.trx" --results-directory .wip/evidence/red
+dotnet test --filter "FullyQualifiedName~<test>" --logger "trx;LogFileName=red.trx" --results-directory .evidence/red
 ```
 
 ## Map

@@ -3,7 +3,7 @@ name: proof
 description: "Show that each proving test in this repository fails when the claim it proves is switched off, and report a verdict per chapter or rule — PROVEN, VACUOUS, MISWIRED, or INCONCLUSIVE — as evidence manifest items. Use when: a nightly or guarded run proves the invariants, a test may be vacuous, 'would this test fail without the rule', 'prove the rules'."
 goal: "Show each proving test fails without its claim: run every proving test twice, its claim on and then switched off, and return one evidence manifest item of kind proof per claim — the chapter address, or rule:<id> where only the rule id is known, as claim; the proof report's path under the git worktree root; verdict PROVEN when every proving test passed with the claim on and failed on an assertion with it off, VACUOUS when one passed with it off, MISWIRED when one failed with it off but never reached the claim, INCONCLUSIVE when one failed with it off on anything but an assertion; outcome passed for PROVEN and failed otherwise — in the version 1 shape devbook's evidence-manifest.schema.json fixes, and name every claim whose test failed with the claim on, which has no verdict."
 title: "proof Recipe: Proven Domain Rules Report"
-date: 2026-12-07
+date: 2026-12-15
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, proof, proven-domain-rules, rule-knockout, invariants]
 ---
@@ -17,12 +17,12 @@ goal and the manifest shape in `.devbook/_tools/devbook-meta/evidence-manifest.s
 ## Run
 
 ```bash
-dotnet test --project tests/<Company.Product>.<Module>.UnitTests --results-directory .wip/evidence/proof
+dotnet test --project tests/<Company.Product>.<Module>.UnitTests --results-directory .evidence/proof
 ```
 
 One run per test project that holds `[ProofFact]` tests. Each writes `rule-proofs.json` to
 `TestResults/` in its output folder, rewritten whole on every run; copy it to
-`.wip/evidence/proof/<project>.rule-proofs.json` before the next project runs. A build error,
+`.evidence/proof/<project>.rule-proofs.json` before the next project runs. A build error,
 or a project that wrote no report, is no result: say so.
 
 The report, `schemaVersion` 1:
@@ -30,7 +30,7 @@ The report, `schemaVersion` 1:
 ```json
 { "schemaVersion": 1, "ruleOffCases": 3, "ruleOffSeconds": 1.75,
   "rules": [ { "id": "ordering.order.total-not-negative", "verdict": "PROVEN",
-      "tests": [ { "name": "Contoso.Orders.UnitTests.OrderTests.Total_never_goes_negative", "verdict": "PROVEN", "seconds": 0.25 } ] } ] }
+      "tests": [ { "name": "Company.Product.Orders.UnitTests.OrderTests.Total_never_goes_negative", "verdict": "PROVEN", "seconds": 0.25 } ] } ] }
 ```
 
 ## Map

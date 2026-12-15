@@ -1,6 +1,6 @@
 ---
 title: "Shared Technologies"
-date: 2026-11-25
+date: 2026-12-15
 status: Accepted
 tags: [tech, ratings, dotnet, csharp, openapi, oidc, opentelemetry]
 ---
@@ -21,13 +21,13 @@ The platform and the contracts every layer uses. Ratings and layers:
 - **Depends on:** [.NET](#net)
 - **Used for:** all production code, tests and file-based scripts.
 - **Why:** [ADR 0001](../arc42/adr/0001-platform-and-build.md); `Result<T>` is a union
-  ([ADR 0005](../arc42/adr/0005-application-layer.md)).
+  ([ADR 0006](../arc42/adr/0006-application-layer.md)).
 
 ## OpenAPI
 
 - **Rating:** adopted · **Version:** 3.2
 - **Used for:** the contract every Api publishes and every client is generated from.
-- **Why:** [ADR 0004](../arc42/adr/0004-http-api.md), [ADR 0009](../arc42/adr/0009-frontend.md).
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md), [ADR 0009](../arc42/adr/0009-frontend.md).
 
 ## OpenID Connect and OAuth 2.1
 
@@ -43,4 +43,4 @@ The platform and the contracts every layer uses. Ratings and layers:
 - **Depends on:** [.NET](#net)
 - **Used for:** traces, metrics and logs from every service, wired by ServiceDefaults and read
   in the Aspire dashboard locally.
-- **Why:** [ADR 0007](../arc42/adr/0007-observability-and-resilience.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).

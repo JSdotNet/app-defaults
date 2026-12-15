@@ -1,6 +1,6 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-09
+date: 2026-12-15
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, aspire, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
 ---
@@ -111,8 +111,8 @@ mail service, a partner API.
 
 ```text
 src/Harness/
-└── Contoso.Orders.Harness.Payments/     # answers like the payment provider, from scripted cases
-tests/Contoso.Orders.IntegrationTests/
+└── Company.Product.Harness.Payments/     # answers like the payment provider, from scripted cases
+tests/Company.Product.Orders.IntegrationTests/
 └── Fakes/
     └── FakePaymentGateway.cs            # implements IPaymentGateway in memory
 ```
@@ -122,7 +122,7 @@ tests/Contoso.Orders.IntegrationTests/
 if (builder.ExecutionContext.IsRunMode)
 {
     var payments = builder.AddDotnetProject("payments-harness",
-        "../../Harness/Contoso.Orders.Harness.Payments/Contoso.Orders.Harness.Payments.csproj");
+        "../../Harness/Company.Product.Harness.Payments/Company.Product.Harness.Payments.csproj");
     api.WithReference(payments);
 }
 ```
@@ -169,5 +169,3 @@ if (builder.ExecutionContext.IsRunMode)
 - [Aspire CLI](https://aspire.dev/reference/cli/overview/)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure
-
-Replaces: none; new in this set.
