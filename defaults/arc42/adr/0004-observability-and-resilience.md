@@ -1,10 +1,10 @@
 ---
-title: "ADR 0007: Observability and Resilience"
-date: 2026-12-09
+title: "ADR 0004: Observability and Resilience"
+date: 2026-12-15
 status: Accepted
 tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks]
 ---
-# ADR 0007: Observability and Resilience
+# ADR 0004: Observability and Resilience
 
 ## Context
 
@@ -79,5 +79,3 @@ app.MapDefaultEndpoints();      // /health and /alive
 - [Compile-time logging source generation](https://learn.microsoft.com/dotnet/core/extensions/logger-message-generator)
 - [Build resilient HTTP apps](https://learn.microsoft.com/dotnet/core/resilience/http-resilience)
 - ADR 0002: Aspire, Configuration and Infrastructure
-
-Replaces: ADR 0010 (Adopt OpenTelemetry for Comprehensive Observability), ADR 0015 (Resilience Strategy for Outbound Dependencies).

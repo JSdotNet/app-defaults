@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Company.Product.IntegrationTests;
 
-/// <summary>The concurrency token of ADR 0006 against a real database: a stale write is a 409.</summary>
+/// <summary>The concurrency token of ADR 0005 against a real database: a stale write is a 409.</summary>
 public sealed class ConcurrencyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]

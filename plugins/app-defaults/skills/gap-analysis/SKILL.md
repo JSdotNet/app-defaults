@@ -12,8 +12,9 @@ server's `review-against-defaults` prompt instead. Report format: [reference.md]
 
 1. **Read the target shape**: `get_guide("05-building-block-view")` and the ADRs
    that carry each part's shell: `0001-platform-and-build`,
-   `0002-aspire-configuration-and-infrastructure`, `0003-solution-structure`, `0004-http-api`,
-   `0006-persistence-and-messaging`, `0007-observability-and-resilience` and `0010-testing`.
+   `0002-aspire-configuration-and-infrastructure`, `0003-solution-structure`,
+   `0004-observability-and-resilience`, `0005-persistence-and-messaging`, `0007-http-api` and
+   `0010-testing`.
 2. **Inventory the repository**: the `.slnx`, every project and its folder, `global.json`,
    `Directory.Build.props`, `Directory.Packages.props` and lock files, the AppHost, the
    `tests/` tree, `AGENTS.md` and `.mcp.json`.

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-10T08:55:10Z",
+  "generated": "2026-12-15T12:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -70,48 +70,31 @@
       ]
     },
     {
-      "id": "0004-http-api",
-      "title": "ADR 0004: HTTP API",
-      "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: endpoint classes and Program.cs.",
+      "id": "0004-observability-and-resilience",
+      "title": "ADR 0004: Observability and Resilience",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0004-http-api.md",
+      "relativePath": "arc42/adr/0004-observability-and-resilience.md",
       "tags": [
-        "minimal-api",
-        "openapi",
-        "scalar",
-        "validation",
-        "problem-details",
+        "observability",
+        "opentelemetry",
+        "logging",
+        "loggermessage",
+        "service-defaults",
+        "resilience",
+        "polly",
         "http",
-        "errors",
-        "client-generation",
         "adr",
-        "api",
-        "endpoints"
+        "aspire",
+        "health-checks"
       ]
     },
     {
-      "id": "0005-application-layer",
-      "title": "ADR 0005: Application Layer",
-      "description": "Prescribes hand-rolled CQRS handlers without MediatR, a C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0005-application-layer.md",
-      "tags": [
-        "cqrs",
-        "handlers",
-        "result-pattern",
-        "unions",
-        "csharp-15",
-        "time-provider",
-        "application",
-        "adr"
-      ]
-    },
-    {
-      "id": "0006-persistence-and-messaging",
-      "title": "ADR 0006: Persistence and Messaging",
+      "id": "0005-persistence-and-messaging",
+      "title": "ADR 0005: Persistence and Messaging",
       "description": "Prescribes EF Core only in Data.{Provider} projects, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the Data.{Provider} shell: layout, mapping and repository.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0006-persistence-and-messaging.md",
+      "relativePath": "arc42/adr/0005-persistence-and-messaging.md",
       "tags": [
         "persistence",
         "ef-core",
@@ -127,23 +110,40 @@
       ]
     },
     {
-      "id": "0007-observability-and-resilience",
-      "title": "ADR 0007: Observability and Resilience",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
+      "id": "0006-application-layer",
+      "title": "ADR 0006: Application Layer",
+      "description": "Prescribes hand-rolled CQRS handlers without MediatR, a C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0007-observability-and-resilience.md",
+      "relativePath": "arc42/adr/0006-application-layer.md",
       "tags": [
-        "observability",
-        "opentelemetry",
-        "logging",
-        "loggermessage",
-        "service-defaults",
-        "resilience",
-        "polly",
+        "cqrs",
+        "handlers",
+        "result-pattern",
+        "unions",
+        "csharp-15",
+        "time-provider",
+        "application",
+        "adr"
+      ]
+    },
+    {
+      "id": "0007-http-api",
+      "title": "ADR 0007: HTTP API",
+      "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: endpoint classes and Program.cs.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0007-http-api.md",
+      "tags": [
+        "minimal-api",
+        "openapi",
+        "scalar",
+        "validation",
+        "problem-details",
         "http",
+        "errors",
+        "client-generation",
         "adr",
-        "aspire",
-        "health-checks"
+        "api",
+        "endpoints"
       ]
     },
     {
@@ -307,15 +307,14 @@
     {
       "id": "09-architecture-decisions",
       "title": "09 Architecture Decisions",
-      "description": "Lists ADRs 0001 to 0014 with each one's standing choice and maps every retired ADR number 0001 to 0019 to the ADR that replaced it.",
+      "description": "Lists ADRs 0001 to 0014 with each one's standing choice.",
       "category": "adrs",
       "relativePath": "arc42/09-architecture-decisions.md",
       "tags": [
         "arc42",
         "adr",
         "index",
-        "numbering",
-        "retired"
+        "numbering"
       ]
     },
     {
@@ -368,7 +367,7 @@
     {
       "id": "05-building-block-view",
       "title": "05 Building Block View",
-      "description": "Prescribes the one solution structure: the src/ and tests/ tree, the Contoso.Orders example, where each part is decided, the dependency rules and the naming conventions.",
+      "description": "Prescribes the one solution structure: the src/ and tests/ tree with Company.Product placeholders, where each part is decided, the dependency rules and the naming conventions.",
       "category": "structures",
       "relativePath": "arc42/05-building-block-view.md",
       "tags": [
@@ -544,7 +543,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; MediatR, FluentValidation, Dapper and the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, EF Core, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; FluentValidation and the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [
@@ -562,9 +561,26 @@
       ]
     },
     {
+      "id": "desktop-and-phone",
+      "title": "Desktop and Phone Technologies",
+      "description": "Rates the desktop and phone host technology: .NET MAUI Blazor Hybrid adopted, rendering the shared Blazor components.",
+      "category": "tech",
+      "relativePath": "tech/desktop-and-phone.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "frontend",
+        "ui",
+        "maui",
+        "blazor-hybrid",
+        "desktop",
+        "mobile"
+      ]
+    },
+    {
       "id": "web",
       "title": "Web Technologies",
-      "description": "Rates the UI technologies: Blazor and .NET MAUI Blazor Hybrid adopted; React, Angular, Vue, Svelte and their toolchains on hold.",
+      "description": "Rates the web UI technology: Blazor adopted, its components shared with the desktop and phone host.",
       "category": "tech",
       "relativePath": "tech/web.md",
       "tags": [
@@ -572,15 +588,33 @@
         "ratings",
         "frontend",
         "ui",
-        "blazor",
-        "maui",
-        "blazor-hybrid"
+        "blazor"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing Technologies",
+      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq on hold.",
+      "category": "tech",
+      "relativePath": "tech/testing.md",
+      "tags": [
+        "tech",
+        "ratings",
+        "testing",
+        "xunit",
+        "nsubstitute",
+        "bogus",
+        "faketimeprovider",
+        "testcontainers",
+        "netarchtest",
+        "playwright",
+        "moq"
       ]
     },
     {
       "id": "tooling",
       "title": "Tooling Technologies",
-      "description": "Rates orchestration and test tooling: Aspire 17, the jsdotnet-c4 C4 generator, xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq, Aspire.AppHost.Sdk and AddProject on hold.",
+      "description": "Rates orchestration and build tooling: Aspire 17 and the jsdotnet-c4 C4 generator adopted; Aspire.AppHost.Sdk and AddProject on hold.",
       "category": "tech",
       "relativePath": "tech/tooling.md",
       "tags": [
@@ -588,14 +622,6 @@
         "ratings",
         "tooling",
         "aspire",
-        "testing",
-        "xunit",
-        "nsubstitute",
-        "bogus",
-        "testcontainers",
-        "netarchtest",
-        "playwright",
-        "moq",
         "c4",
         "jsdotnet-c4"
       ]

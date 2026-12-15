@@ -29,9 +29,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
   `status` is Proposed, Accepted, Deprecated, or Superseded by NNNN; sections Context,
   Decision, Consequences (Positive/Negative), References, and a row in
   `09-architecture-decisions.md`. Rewrite an ADR in place when its
-  decision changes; git keeps the old text. When two ADRs overlap, merge them into one; the
-  absorbed number is retired, never reused, and
-  [09-architecture-decisions.md](../../defaults/arc42/09-architecture-decisions.md) maps it to the ADR that absorbed it.
+  decision changes; git keeps the old text. When two ADRs overlap, merge them into one.
   Write the decision in present tense and justify it rather than restating the context.
 - **arc42 chapters** — named `NN-chapter-name.md` after the arc42 chapter they fill; one
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not

@@ -11,7 +11,7 @@ namespace Microsoft.Extensions.Hosting;
 
 /// <summary>
 /// Telemetry, health checks, service discovery and HTTP resilience for every service
-/// (building block ServiceDefaults, ADR 0007). Nothing domain-specific goes here.
+/// (building block ServiceDefaults, ADR 0004). Nothing domain-specific goes here.
 /// </summary>
 public static class Extensions
 {
