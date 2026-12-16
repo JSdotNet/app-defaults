@@ -52,6 +52,3 @@ The skills expect an MCP server registered as `jsdotnet-app-defaults`:
   }
 }
 ```
-
-The publish-results server moved to its own repository,
-[JSdotNet/mcp-publish](https://github.com/JSdotNet/mcp-publish).
