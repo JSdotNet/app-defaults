@@ -9,6 +9,11 @@ name: Auto-merge
 # ready for review starts it. Converting a pull request back to a draft cancels
 # a waiting run and turns off GitHub auto-merge if it was on.
 #
+# The merge deletes the head branch itself: the repository setting that deletes
+# a merged branch does not act on a merge made with the default GITHUB_TOKEN.
+# It never uses `--auto`, because `gh pr merge` skips the deletion whenever
+# `--auto` enables GitHub auto-merge instead of merging straight away.
+#
 # A merge made with the default GITHUB_TOKEN does not trigger the push
 # workflows on the base branch, so the merge uses the AUTO_MERGE_TOKEN secret
 # (a fine-grained token with Contents and Pull requests read/write) when the
@@ -90,9 +95,13 @@ jobs:
             echo "Pull request is a draft or has a newer commit; not merging."
             exit 0
           fi
-          # --auto defers to the branch's own required checks when it has any
-          # and merges straight away when nothing is left to wait for.
-          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --merge --match-head-commit "$SHA"
+          # gh also fails when it merged but could not delete the branch; that
+          # must not stop the publish run below.
+          if ! gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --merge --delete-branch --match-head-commit "$SHA"; then
+            merged=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state --jq '.state')
+            [ "$merged" = "MERGED" ] || exit 1
+            echo "::warning::Pull request $PR is merged, but its head branch was not deleted."
+          fi
           echo "requested=true" >> "$GITHUB_OUTPUT"
 
       # A push made with GITHUB_TOKEN starts no workflow, so publish-nuget.yml would not run.
@@ -106,7 +115,7 @@ jobs:
             echo "Merged with AUTO_MERGE_TOKEN; the push to main starts publish-nuget.yml."
             exit 0
           fi
-          # --auto may merge a moment later; wait up to ten minutes for it.
+          # The merge commit may take a moment to show; wait up to ten minutes for it.
           for _ in $(seq 1 20); do
             merge=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state,mergeCommit --jq 'select(.state == "MERGED") | .mergeCommit.oid')
             [ -n "$merge" ] && break
