@@ -238,7 +238,7 @@ dnx JSdotNet.AppDefaults.Mcp --yes --add-source ./local-packages
 
 `JSdotNet.MCP.Guidelines` and `JSdotNet.MCP.Design` were merged into `JSdotNet.AppDefaults.Mcp`.
 Their last version, 1.0.13, only prints that notice to stderr and exits; earlier versions are
-unlisted. `JSdotNet.MCP.Publish` is not retired: it lives on in `JSdotNet/mcp-publish`.
+unlisted.
 
 ## Start a new app
 
