@@ -1,8 +1,8 @@
 ---
 title: "Testing Technologies"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
-tags: [tech, ratings, testing, xunit, nsubstitute, bogus, faketimeprovider, testcontainers, netarchtest, playwright, moq]
+tags: [tech, ratings, testing, xunit, nsubstitute, bogus, faketimeprovider, testcontainers, netarchtest, playwright, microsoft-playwright, aspire-hosting-testing, moq]
 ---
 # Testing Technologies
 
@@ -62,5 +62,22 @@ integration and E2E tests. Ratings and layers: [technology-graph.md](technology-
 
 - **Rating:** adopted (`@playwright/test`)
 - **Depends on:** [Aspire](tooling.md#aspire)
-- **Used for:** the E2E suite, started through `aspire start` detached and isolated.
+- **Used for:** an E2E suite written in TypeScript, started through `aspire start` detached and
+  isolated.
 - **Why:** [ADR 0010](../arc42/adr/0010-testing.md), which also lists what is on watch.
+
+## Aspire testing
+
+- **Rating:** adopted · **Version:** 17.0.0 (`Aspire.Hosting.Testing`), matching [Aspire](tooling.md#aspire)
+- **Depends on:** [Aspire](tooling.md#aspire),
+  [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform)
+- **Used for:** starting the AppHost with `DistributedApplicationTestingBuilder` in a .NET-only
+  E2E suite; never in integration tests.
+- **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
+
+## Playwright for .NET
+
+- **Rating:** adopted (`Microsoft.Playwright`)
+- **Depends on:** [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform)
+- **Used for:** driving the browser in a .NET-only E2E suite.
+- **Why:** [ADR 0010](../arc42/adr/0010-testing.md).

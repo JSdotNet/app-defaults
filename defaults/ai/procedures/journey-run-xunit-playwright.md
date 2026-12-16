@@ -3,9 +3,9 @@ name: journey-run
 description: "Walk this repository's journeys through its e2e suite and record, per journey, each part's outcome and each screenshot label's PNG in run.json beside its scenarios file — and return them as evidence manifest items. Use when: devbook:scenario-run runs journeys, proving a journey, refreshing a stale run or missing screenshots, 'run the journeys'."
 goal: "Walk each journey and record its parts, outcomes and shots: for every journey the run covered whole, write run.json version 3 — exactly as .devbook/_tools/scenarios/README.md under The run fixes it — and one PNG per shot: label into the journey's run folder beside its scenarios file, writing nothing for a filtered run or one that executed none of its parts; and return one evidence manifest item of kind journey per run.json written and one of kind screenshot per PNG it took, each claiming the journey's address, in the version 1 shape devbook's evidence-manifest.schema.json fixes."
 title: "journey-run Recipe: xUnit with Microsoft.Playwright"
-date: 2026-12-14
+date: 2026-12-16
 status: Accepted
-tags: [testing, evidence, devbook, procedures, recipes, journey-run, xunit, playwright, e2e, aspire]
+tags: [testing, evidence, devbook, procedures, recipes, journey-run, xunit, playwright, e2e, aspire, aspire-hosting-testing]
 ---
 # Journey Run: xUnit with Microsoft.Playwright
 
@@ -64,9 +64,55 @@ public abstract class JourneyPart(AppFixture app) : IAsyncLifetime
 }
 ```
 
-`AppFixture` is the suite's own: it starts the app with `aspire start`, reads the frontend URL
-Aspire assigned, and opens pages against it (ADR 0010). `JourneyAttribute` is a class attribute
-holding `Address` and `Signature`.
+`AppFixture` is the suite's own, shared by every journey: it starts the AppHost with
+`DistributedApplicationTestingBuilder`, opens pages against the frontend URL Aspire assigned, and
+fails the run on server-side and browser errors, as ADR 0010 sets out. `JourneyAttribute` is a
+class attribute holding `Address` and `Signature`.
+
+```csharp
+public sealed class AppFixture : IAsyncLifetime
+{
+    DistributedApplication _app = null!;
+    IPlaywright _playwright = null!;
+    IBrowser _browser = null!;
+    Uri _frontend = null!;
+    readonly ErrorLog _errors = new();   // a thread-safe ILoggerProvider that keeps every Error entry
+    public string RepoRoot { get; } = /* the worktree root */;
+
+    public async ValueTask InitializeAsync()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Company_Product_AppHost>(timeout.Token);
+        foreach (var resource in builder.Resources.OfType<IResourceWithEnvironment>().ToList())
+            builder.CreateResourceBuilder(resource).WithEnvironment("Logging__Console__LogToStandardErrorThreshold", "Error");
+        builder.Services.AddLogging(logging => logging.AddProvider(_errors));
+        _app = await builder.BuildAsync(timeout.Token);
+        await _app.StartAsync(timeout.Token);
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync("frontend", timeout.Token);
+        _frontend = _app.GetEndpoint("frontend");
+        _playwright = await Playwright.CreateAsync();
+        _browser = await _playwright.Chromium.LaunchAsync();
+    }
+
+    public async Task<IPage> NewPageAsync()
+    {
+        var page = await (await _browser.NewContextAsync(new() { BaseURL = _frontend.ToString() })).NewPageAsync();
+        page.Console += (_, message) => { if (message.Type == "error") _errors.Add($"browser: {message.Text}"); };
+        page.PageError += (_, error) => _errors.Add($"browser: {error}");
+        return page;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _browser.DisposeAsync();
+        _playwright.Dispose();
+        await _app.DisposeAsync();
+        Assert.Empty(_errors.Entries);   // a server-side or browser error fails the run
+    }
+}
+```
+
+Register it with `[assembly: AssemblyFixture(typeof(AppFixture))]` so the AppHost starts once per run.
 
 ## Run
 

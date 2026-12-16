@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
 tags: [arc42, adr, index, numbering]
 ---
@@ -21,7 +21,7 @@ frontend framework — as its own ADRs.
 | [0007](adr/0007-http-api.md) | HTTP API | Minimal APIs with endpoint classes, native OpenAPI and Scalar, Problem Details for every error |
 | [0008](adr/0008-security.md) | Security | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0009](adr/0009-frontend.md) | Frontend | Its own app under `src/App/`, a generated OpenAPI client, Blazor components in one Razor Class Library |
-| [0010](adr/0010-testing.md) | Testing | xUnit v3 on Microsoft Testing Platform, NSubstitute and Bogus, `WebApplicationFactory`, Playwright E2E |
+| [0010](adr/0010-testing.md) | Testing | xUnit v3 on Microsoft Testing Platform, NSubstitute and Bogus, `WebApplicationFactory`, Playwright E2E under `aspire start` or, .NET only, `Aspire.Hosting.Testing` |
 | [0011](adr/0011-setting-up-mcp.md) | Setting Up MCP | C# SDK 2.x, stateless Streamable HTTP in the Api host, OAuth 2.1, audited |
 | [0012](adr/0012-agents-in-applications.md) | Agents in Applications | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0013](adr/0013-agent-ready-repository.md) | Agent-Ready Repository | One `AGENTS.md` wrapped per host, path-scoped rules, this server through `dnx` |

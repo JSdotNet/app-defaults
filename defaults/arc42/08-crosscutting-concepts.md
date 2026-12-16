@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -119,7 +119,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | App seam | A requirement scenario, one test each | A use case through its handler in the module's unit test project, ports faked |
 | Architecture | Module and slice boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
-| E2E (with a UI) | The critical business journeys | The app started by `aspire start`, driven by Playwright |
+| E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by Playwright (ADR 0010) |
 
 - **Layout.** All under the root `tests/`: `Company.Product.{Module}.UnitTests`,
   `Company.Product.ArchitectureTests`, `Company.Product.IntegrationTests` and
