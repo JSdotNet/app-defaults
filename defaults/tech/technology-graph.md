@@ -1,6 +1,6 @@
 ---
 title: "Technology Graph"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
 tags: [tech, technology-graph, ratings, adopted, hold, packages, tech-radar]
 ---
@@ -78,6 +78,8 @@ graph LR
     netarch[NetArchTest] --> xunit
     fake[FakeTimeProvider]
     playwright[Playwright Test]
+    aspiretesting[Aspire testing] --> xunit
+    playwrightnet[Playwright for .NET] --> xunit
   end
   aspire --> dotnet
   aspnet --> dotnet
@@ -94,6 +96,7 @@ graph LR
   xunit --> dotnet
   fake --> dotnet
   playwright --> aspire
+  aspiretesting --> aspire
 ```
 
 ## Extending the graph

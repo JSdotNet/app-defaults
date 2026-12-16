@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-15T18:53:26Z",
+  "generated": "2026-12-16T22:36:23Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -193,7 +193,7 @@
     {
       "id": "0010-testing",
       "title": "ADR 0010: Testing",
-      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, a Playwright E2E suite as the only tests run through aspire start, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, on Playwright Test under aspire start for tests written in TypeScript or xUnit v3 with Microsoft.Playwright on Aspire.Hosting.Testing for a .NET-only suite, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-testing.md",
       "tags": [
@@ -207,7 +207,10 @@
         "testcontainers",
         "e2e",
         "playwright",
+        "microsoft-playwright",
         "aspire",
+        "aspire-hosting-testing",
+        "distributedapplicationtestingbuilder",
         "architecture-tests",
         "playwright-agents",
         "azure-app-testing",
@@ -615,7 +618,7 @@
     {
       "id": "testing",
       "title": "Testing Technologies",
-      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest and Playwright Test adopted; Moq on hold.",
+      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest, Playwright Test, Aspire testing (Aspire.Hosting.Testing) and Playwright for .NET adopted; Moq on hold.",
       "category": "tech",
       "relativePath": "tech/testing.md",
       "tags": [
@@ -629,6 +632,8 @@
         "testcontainers",
         "netarchtest",
         "playwright",
+        "microsoft-playwright",
+        "aspire-hosting-testing",
         "moq"
       ]
     },
@@ -666,7 +671,7 @@
     {
       "id": "journey-run-xunit-playwright",
       "title": "journey-run Recipe: xUnit with Microsoft.Playwright",
-      "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
+      "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright against an AppHost started by DistributedApplicationTestingBuilder and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
       "category": "ai",
       "relativePath": "ai/procedures/journey-run-xunit-playwright.md",
       "tags": [
@@ -679,7 +684,8 @@
         "xunit",
         "playwright",
         "e2e",
-        "aspire"
+        "aspire",
+        "aspire-hosting-testing"
       ]
     },
     {

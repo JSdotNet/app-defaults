@@ -1,8 +1,8 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, aspire, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
 ---
 # ADR 0010: Testing
 
@@ -11,7 +11,8 @@ tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integrati
 The guidance offered four testing profiles, Moq and NSubstitute side by side, and integration
 tests that started the whole AppHost. Starting every resource for a test of one module is slow
 and flaky, while mocking a database hides the bugs integration tests exist to find. End-to-end
-tests that hard-code a port collide when two worktrees run at once. Nothing said which level
+tests that hard-code a port collide when two worktrees run at once, and a team that writes
+every other test in C# had no E2E path without TypeScript. Nothing said which level
 proves which claim, so requirements drifted towards slow end-to-end tests, coverage stood in
 for proof, and the evidence a reviewer needed vanished with the worktree.
 
@@ -30,7 +31,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 | Unit | white | A type's public methods | Invariants, rules over values |
 | App seam | grey | A use case through its handler, its ports faked | Requirements and their scenarios |
 | Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, query counts |
-| E2E | black | The UI, against the whole app under `aspire start` | The few journeys the app lives by, and the wiring |
+| E2E | black | The UI, against the whole app started by Aspire | The few journeys the app lives by, and the wiring |
 | Exploratory | black | A person or the QA agent on a running environment | What nobody wrote down yet; a finding becomes a claim |
 
 - **A requirement is proved at the app seam**: one test per scenario, named after it, in the
@@ -57,15 +58,36 @@ time. Architecture tests enforce the module and slice boundaries of ADR 0003.
   harness project the AppHost can start in its place for local runs.
 - They never start the AppHost.
 
-**E2E tests are the only tests that run through Aspire.** A Playwright (`@playwright/test`)
-suite whose global setup:
+**E2E tests are the only tests that run through Aspire**, in one suite per app, picked by the
+language its E2E tests are written in:
 
-1. runs `aspire start` detached and isolated, so each worktree gets its own ports;
-2. reads the frontend URL Aspire assigned, never a hard-coded port;
-3. after the run, fails on errors in `aspire otel logs` and in the browser logs each frontend
-   sends through `.WithBrowserLogs()` (ADR 0002).
+| Suite | Choose when | Starts the app |
+|---|---|---|
+| Playwright Test (`@playwright/test`) | The E2E tests are written in TypeScript, as a JS/TS frontend's team does | A global setup runs `aspire start` detached and isolated |
+| xUnit v3 on `Microsoft.Playwright` | The test set is .NET only, as for a Blazor frontend (ADR 0009) whose team writes no TypeScript | A shared xUnit fixture (`IAsyncLifetime`) builds the AppHost with `DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing` |
 
-Devbook journeys reuse this suite rather than a second one.
+Both suites hold the same three guarantees:
+
+1. **Own ports per worktree.** `aspire start` runs isolated; the testing builder randomizes
+   ports by default.
+2. **The URL Aspire assigned, never a hard-coded port.** The global setup reads it from
+   `aspire start`; the fixture waits for `app.ResourceNotifications.WaitForResourceHealthyAsync("frontend")`
+   and reads `app.GetEndpoint("frontend")`.
+3. **A server-side or browser error fails the run.** Playwright Test checks `aspire otel logs`
+   and the browser logs each frontend sends through `.WithBrowserLogs()` (ADR 0002). The
+   fixture sets `Logging__Console__LogToStandardErrorThreshold=Error` on every resource, so
+   an error reaches the test host as an Error entry rather than stdout, collects those
+   entries through a logger registered with `builder.Services.AddLogging`, listens to each
+   page's `Console` and `PageError` events, and fails the run on either.
+
+The testing builder is chosen for a .NET-only test set because the E2E tests then share the
+runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
+install. Playwright Test stays the choice for tests written in TypeScript: they share the
+frontend team's language, and devbook's scenario tools read its spec headers. The fixture
+starts the AppHost once per run, puts a timeout on every Aspire call, and disposes it at the
+end, which removes its non-persistent containers; the dashboard stays off. Devbook journeys
+reuse the app's suite rather than a second one; the xUnit suite's recipe is
+[journey-run-xunit-playwright](../../ai/procedures/journey-run-xunit-playwright.md).
 
 **Watch, not adopted.** Two ways to run Playwright at scale are named but not defaults:
 
@@ -74,7 +96,7 @@ Devbook journeys reuse this suite rather than a second one.
   propose a change for review; it never runs unattended in CI, and its fix must still pass
   the Aspire log check above.
 - *Azure App Testing* (Playwright Workspaces, the successor of Microsoft Playwright Testing)
-  runs browsers in the cloud in parallel. The suite's apps run locally under `aspire start`,
+  runs browsers in the cloud in parallel. The suite's apps run locally under Aspire,
   so remote browsers need the local endpoints exposed to them; it is worth adopting only
   when a suite outgrows one CI agent, and the app records that choice in its own ADR.
 
@@ -145,6 +167,7 @@ if (builder.ExecutionContext.IsRunMode)
 - Integration tests find real database and serialization bugs, not mock behaviour.
 - E2E runs from parallel worktrees do not collide, and a server-side error fails the run even
   when the page looks fine.
+- A .NET-only team writes its E2E tests in C# on the same runner as every other test.
 - Requirements are proved fast at the app seam, so journeys stay few and a red run names the
   rule that broke.
 - A reviewer reads test names, evidence and the trace of claims to proofs, not test bodies,
@@ -154,7 +177,10 @@ if (builder.ExecutionContext.IsRunMode)
 
 - Integration tests need a container runtime on every developer machine and CI agent.
 - Every external service needs a `Fake*` adapter and a harness project.
-- E2E tests are slower and depend on the Aspire CLI and a browser install.
+- E2E tests are slower and need a browser install; the Playwright Test suite also needs Node
+  and the Aspire CLI.
+- Two E2E suites are offered. Devbook's scenario tools do not read the xUnit suite, and the
+  testing builder cannot replace a resource's injected services.
 - Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
   needs push rights to `evidence/main`.
 - A wall-clock regression is caught nightly or in production, after the merge that caused it.
@@ -166,6 +192,8 @@ if (builder.ExecutionContext.IsRunMode)
 - [Playwright Test](https://playwright.dev/docs/intro)
 - [Playwright test agents](https://playwright.dev/docs/test-agents)
 - [Introducing Azure App Testing](https://techcommunity.microsoft.com/blog/appsonazureblog/introducing-azure-app-testing-scalable-end-to-end-app-validation/4440496)
+- [Playwright for .NET](https://playwright.dev/dotnet/)
+- [Aspire testing overview](https://aspire.dev/testing/overview/)
 - [Aspire CLI](https://aspire.dev/reference/cli/overview/)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure

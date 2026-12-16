@@ -1,6 +1,6 @@
 ---
 title: "ADR 0002: Aspire, Configuration and Infrastructure"
-date: 2026-12-15
+date: 2026-12-16
 status: Accepted
 tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, deployment, adr, orchestration, c4, aspire-map]
 ---
@@ -145,7 +145,8 @@ only hand-written input of the generated container level (ADR 0014). Resources s
 - Resources Aspire cannot model are added through its customization hooks, never a second IaC
   tool; alert rules are modelled here too.
 - Hot reload uses `dotnet watch` until `aspire run --watch` supports `AddDotnetProject`.
-- The E2E suite starts this host with `aspire start`, detached and isolated (ADR 0010).
+- The E2E suite starts this host on its own ports per worktree, never a hard-coded one
+  (ADR 0010).
 - A resource added, renamed or removed changes `aspire-map.json` in the same pull request
   (ADR 0014).
 
