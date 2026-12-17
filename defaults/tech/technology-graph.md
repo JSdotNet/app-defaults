@@ -54,6 +54,8 @@ graph LR
   subgraph backend[backend.md]
     aspnet[ASP.NET Core Minimal APIs]
     efcore[EF Core]
+    validation[Microsoft.Extensions.Validation]
+    domain[JSdotNet.Domain] --> results[JSdotNet.Results]
     resilience[Microsoft.Extensions.Http.Resilience]
     jwt[JwtBearer / Microsoft.Identity.Web]
     mcp[MCP C# SDK]
@@ -85,6 +87,9 @@ graph LR
   aspnet --> dotnet
   aspnet --> openapi
   efcore --> dotnet
+  validation --> dotnet
+  results --> dotnet
+  results --> csharp
   resilience --> dotnet
   jwt --> aspnet
   jwt --> oidc

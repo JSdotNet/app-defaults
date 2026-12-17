@@ -29,3 +29,6 @@ c4: [system]
   `.agents/rules/mcp-server.md`.
 - The domain packages reference no other block and no `Backlog.*` project; they are a copy of the
   library in `JSdotNet/Backlog`. `JSdotNet.Domain.ArchitectureTests` checks their project files.
+- `defaults/` prescribes the domain packages, in `building-blocks/results.md`, chapter `08` and
+  ADR 0010, so a change to their public API changes those documents with it. The golden-setup
+  template keeps its own `Result<T>` and domain markers until the packages are published.

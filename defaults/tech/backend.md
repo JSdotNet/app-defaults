@@ -1,8 +1,8 @@
 ---
 title: "Backend Technologies"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
-tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai]
+tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain]
 ---
 # Backend Technologies
 
@@ -24,6 +24,35 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Used for:** all data access, only in `{Module}.Data.{Provider}` projects. The provider
   package is the app's choice.
 - **Why:** [ADR 0005](../arc42/adr/0005-persistence-and-messaging.md).
+
+## Microsoft.Extensions.Validation
+
+- **Rating:** adopted · **Version:** 11.0.0 (in the ASP.NET Core shared framework)
+- **Depends on:** [.NET](shared.md#net)
+- **Used for:** edge validation in the Api and in Blazor forms: `[ValidatableType]` models and one
+  `AddValidation()` call per assembly. `JSdotNet.Validation` puts a domain rule on a form with
+  `[Rule<T>]`.
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md),
+  [08 Validation](../arc42/08-crosscutting-concepts.md#validation).
+
+## JSdotNet.Results
+
+- **Rating:** adopted · **Version:** not published yet ([source](../../src/JSdotNet.Results/README.md))
+- **Depends on:** [.NET](shared.md#net), [C#](shared.md#c)
+- **Used for:** the `Result` union every handler and domain behaviour returns, with the analyzers
+  `JSRES001` and `JSRES002`.
+- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
+  [Building Block: Results](../arc42/building-blocks/results.md).
+
+## JSdotNet.Domain
+
+- **Rating:** adopted · **Version:** not published yet ([source](../../src/JSdotNet.Domain/README.md))
+- **Depends on:** [JSdotNet.Results](#jsdotnetresults)
+- **Used for:** the aggregate and entity bases, the domain markers, and named `Guard` and `Effect`
+  rules, with the `JSDOM` analyzers. `JSdotNet.Domain.Testing` proves each rule in the test run.
+- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
+  [ADR 0010](../arc42/adr/0010-testing.md),
+  [08 Domain model](../arc42/08-crosscutting-concepts.md#domain-model).
 
 ## Microsoft.Extensions.Http.Resilience
 

@@ -48,11 +48,12 @@ level, which starts the AppHost, runs with devbook's `c4-update`.
   `.devbook/domain/<context>/context.md` names its component in `c4`
   (`<system>.<container>.<component>`) and its source folders in `code`. A part pulled in from
   outside the repository does the same from its `.devbook/arc42/building-blocks/<slug>.md`.
-- **Domain marker interfaces** in `Company.Product.Core`: `IAggregateRoot`, `IEntity`,
-  `IValueObject` and `IDomainEvent`
-  ([Domain model](../08-crosscutting-concepts.md#domain-model)). `IValueObject` is optional: a
-  concrete `record` or `record struct` with no marker that an aggregate or entity holds is drawn
-  as a value object. An app with other names passes them with `--markers`; the defaults use these four.
+- **The domain markers of `JSdotNet.Domain`**: `IAggregateRoot`, `IEntity` and `IDomainEvent`,
+  which its base types carry ([Domain model](../08-crosscutting-concepts.md#domain-model)). They
+  are the code level's defaults, so an app on the package passes no `--markers`. The package has
+  no value-object marker: a concrete `record` or `record struct` with no marker that an aggregate
+  or entity holds is drawn as a value object. The tool matches by name, so an app's own markers of
+  the same names, `IValueObject` included, work too; one with other names passes `--markers`.
 - **`domain/` aliases**: every aggregate root, entity and value object is named in a
   `.devbook/domain/` chapter's `aliases`, or the `c4-code` report lists it.
 
@@ -77,8 +78,8 @@ generated file.
   solution, so both run on a machine with the full SDK and Aspire CLI.
 - Any concrete unmarked record an aggregate holds counts as a value object, a DTO-like one
   included, and an unmarked record nothing holds appears in no diagram.
-- The marker interfaces are empty types whose only reader besides the code level is the
-  reader of the domain model.
+- An app that declares its own marker interfaces keeps empty types whose only reader besides the
+  code level is the reader of the domain model.
 
 ## References
 
