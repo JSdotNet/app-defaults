@@ -19,3 +19,8 @@ Nothing here runs as a service. Each deliverable ships to where its consumer fet
 `pr-check.yml` builds and tests every pull request with locked restore; `auto-merge.yml`
 merges a green, non-draft pull request and, after a `GITHUB_TOKEN` merge, dispatches
 `publish-nuget.yml` itself. `GitVersion.yml` versions the packages.
+
+`publish-nuget.yml` pushes with trusted publishing: no stored key, but a short-lived one from the
+policy the nuget.org account `JSdotNet` holds for that workflow. The policy decides which ids the
+key may push: its package glob must match the id, and its scope must allow new packages for a
+first publish. Anything else is refused with a 403, so extend the policy before a new id ships.

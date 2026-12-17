@@ -197,6 +197,10 @@ jobs:
           path: ./artifacts-domain/*.nupkg
           retention-days: 7
 
+  # Every push below uses a key from nuget.org's trusted publishing policy for this workflow. The
+  # policy decides which ids that key may push: a glob must match the id, and a new id also needs the
+  # scope that allows new packages. A push outside either gets a 403.
+
   # 3. Publish AppDefaults (only when its source changed)
   publish-defaults:
     name: Publish MCP server
@@ -367,6 +371,11 @@ jobs:
     permissions:
       issues: write
     steps:
+      - name: Explain a refused push
+        if: needs.publish-defaults.result == 'failure' || needs.publish-hosting.result == 'failure' || needs.publish-c4.result == 'failure'
+        run: |
+          echo "::error title=A publish job failed::A 403 on the push, after a successful NuGet.org login, usually means the trusted publishing policy of nuget.org account JSdotNet does not cover that package id. Add the id, or JSdotNet.* for all of them, under Glob Patterns and Packages in the policy, keep its scope on Push new packages and package versions, then re-run the failed jobs."
+
       - name: Create GitHub Issue (skip if open issue exists)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
