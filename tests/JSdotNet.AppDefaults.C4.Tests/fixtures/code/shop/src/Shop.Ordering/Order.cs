@@ -22,6 +22,12 @@ public sealed class Order : OrderingRoot
 
     public IReadOnlyList<Note> Notes { get; init; } = [];
 
+    public Legacy.Discount? Voucher { get; init; }
+
+    public IReadOnlyList<Legacy.Discount> Discounts { get; init; } = [];
+
+    public IReadOnlyList<Legacy.Parcel> Parcels { get; init; } = [];
+
     public (int Count, decimal Sum) Totals => (_lines.Count, _lines.Sum(l => l.Price.Amount * l.Quantity));
 
     public void Place(Address shipTo) => ShipTo = shipTo;
@@ -39,6 +45,8 @@ public sealed class OrderLine : IEntity
     public Legacy.Money? LegacyPrice { get; init; }
 
     public int Quantity { get; init; }
+
+    public Legacy.Weight? Weight { get; init; }
 }
 
 public readonly record struct OrderId(Guid Value) : IValueObject;

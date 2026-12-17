@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-16
+date: 2026-12-17
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -252,6 +252,8 @@ that ADR is Accepted.
 
 Every domain type implements one empty marker interface from `Company.Product.Core`, so a
 reader and the generated C4 code level (ADR 0014) see its role without reading its body.
+`IValueObject` is optional: the code level draws an unmarked record an aggregate holds as a
+value object.
 
 ```csharp
 namespace Company.Product.Core;
@@ -342,8 +344,8 @@ public sealed class OrderLine : IEntity
   passes in what they need (the time from `TimeProvider`).
 - The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider).
 - Every aggregate has a concurrency token (`Version`, ADR 0005).
-- Every domain type implements its marker interface, and its name is in a `domain/`
-  chapter's `aliases` (ADR 0014).
+- Every domain type implements its marker interface, optional on a value object, and
+  its name is in a `domain/` chapter's `aliases` (ADR 0014).
 
 ### Value objects
 
@@ -415,7 +417,7 @@ public void Submit_without_lines_is_invalid()
 | A repository for a child entity | Load the root and go through it |
 | Handlers that set properties directly | Call one domain method and map its `Result` |
 | EF Core attributes or `DbContext` in the model | Mapping in the data project |
-| A domain type with no marker interface | Implement its role's marker, or the code level leaves it out |
+| A root, entity or domain event with no marker interface | Implement its role's marker, or the code level misreads it or leaves it out |
 
 ## Notifications
 

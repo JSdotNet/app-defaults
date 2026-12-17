@@ -8,6 +8,10 @@ derives from a base class of that name or that name without its leading `I` (`IE
 type named for a marker is the marker itself, and an abstract class is a base: both are
 skipped. Generic arity and namespace are ignored.
 
+A concrete `record` or `record struct` in the solution's source with no marker is a value object
+where an aggregate holds it: through a public property or field of a root, an entity or another
+value object in it. One that nothing holds is neither drawn nor reported.
+
 A root belongs to the component a context's `context.md` or a building block names in `c4`,
 three parts `<system>.<container>.<component>`, when that chapter's `code` folder holds its
 source file; the

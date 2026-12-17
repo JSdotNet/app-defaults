@@ -6,7 +6,7 @@
 ## Order
 
 ```meta
-aliases: [Order, OrderId, Note]
+aliases: [Order, OrderId, Note, Parcel, Weight]
 ```
 
 What a customer asked for.
