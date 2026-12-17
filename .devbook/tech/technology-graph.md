@@ -6,7 +6,7 @@ index: root
 ```
 
 The technologies this repository's own code is built with: the MCP server, the C4 generator,
-the Aspire hosting integration and their tooling. The ratings in `defaults/tech/` are the
+the domain packages, the Aspire hosting integration and their tooling. The ratings in `defaults/tech/` are the
 product's content, the defaults every app starts from, and are not repeated here.
 
 ## Layers
@@ -16,6 +16,7 @@ product's content, the defaults every app starts from, and are not repeated here
 | [shared.md](shared.md) | The .NET platform and the formats every block shares. |
 | [server.md](server.md) | The MCP server and its library. |
 | [generator.md](generator.md) | The `jsdotnet-c4` generator. |
+| [domain.md](domain.md) | The domain packages and their analyzers. |
 | [aspire.md](aspire.md) | The hosting integration the Aspire config source ships. |
 | [tooling.md](tooling.md) | Tests, CI, versioning and the AI hosts. |
 
@@ -30,6 +31,10 @@ graph LR
   cache[Microsoft.Extensions.Caching.Memory] --> dotnet
   roslyn[Roslyn Workspaces] --> dotnet
   roslyn --> msbuild[MSBuild Workspaces]
+  compiler[Roslyn Compiler] --> csharp
+  validation[Microsoft.Extensions.Validation] --> dotnet
+  forms[Blazor Forms] --> dotnet
+  xunitext[xUnit v3 Extensibility] --> dotnet
   structurizr[Structurizr DSL]
   aspirehosting[Aspire.Hosting] --> dotnet
   aspiredb[Aspire database integrations] --> aspirehosting

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The validation bridge for Blazor forms: a rule's Error, returned by a
+    save the form's own validation let through, put on the EditContext as the message of the
+    field whose [Rule] names it.
+  -->
+  <PropertyGroup>
+    <RootNamespace>JSdotNet.Validation.Blazor</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- NuGet Package Metadata -->
+    <IsPackable>true</IsPackable>
+    <PackageId>JSdotNet.Validation.Blazor</PackageId>
+    <Title>JSdotNet Validation for Blazor</Title>
+    <Authors>Job Schepers</Authors>
+    <Company>JSdotNet</Company>
+    <Description>Puts a JSdotNet.Domain rule's Error on a Blazor EditContext as the message of the field whose [Rule] names the rule.</Description>
+    <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>validation;blazor;forms;editcontext;domain-rules;dotnet;csharp</PackageTags>
+    <Copyright>Copyright © Job Schepers 2026</Copyright>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The analyzers asset stays out of PrivateAssets, so the packed dependency passes JSDOM and JSRES on. -->
+    <ProjectReference Include="..\JSdotNet.Validation\JSdotNet.Validation.csproj"
+                      PrivateAssets="contentfiles;build" />
+    <ProjectReference Include="..\JSdotNet.Results.Analyzers\JSdotNet.Results.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Forms" />
+  </ItemGroup>
+
+</Project>
