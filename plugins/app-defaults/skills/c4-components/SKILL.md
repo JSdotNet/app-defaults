@@ -14,7 +14,7 @@ Writes the components fragment devbook's `c4-components` procedure asks for. It 
 1. **Check the inputs**: each `.devbook/domain/<context>/context.md`, and each building block
    under `.devbook/arc42/building-blocks/`, that owns code names its component in `c4`
    (`<system>.<container>.<component>`) and its folders in `code`. Project facts come from the `.csproj`: `<Description>` and `<C4Tags>`.
-2. **Run the level**: `dnx JSdotNet.AppDefaults.C4 --yes -- components` from the repository
+2. **Run the level**: `dnx JSdotNet.Generators.C4 --yes -- components` from the repository
    root. Add `--check` to compare without writing.
 3. **Handle the exit code**: `0` done, `1` drift under `--check`, `2` a bad argument. Never
    edit `components.dsl` by hand; a change belongs in a `.csproj` or a chapter's `meta`.

@@ -14,11 +14,13 @@ component and the image views that show them. Marker rules, outputs and report l
 1. **Pick the markers**: the repository's own aggregate-root, entity, value-object and
    domain-event abstractions, in that order. The defaults are `IAggregateRoot`, `IEntity`,
    `IValueObject` and `IDomainEvent`; a repository with other names passes `--markers`.
+   `IValueObject` is optional: a record with no marker that an aggregate or entity holds is drawn
+   as a value object.
    With no marker types at all, write nothing and report that this level has no source.
 2. **Restore the solution**: `dotnet restore <solution>`. An unrestored project loads
    without its references, and the run stops rather than drawing a partial model.
 3. **Run the level** from the repository root:
-   `dnx JSdotNet.AppDefaults.C4 --yes -- code --solution <solution> [--markers <root>,<entity>,<value>,<event>]`.
+   `dnx JSdotNet.Generators.C4 --yes -- code --solution <solution> [--markers <root>,<entity>,<value>,<event>]`.
    Add `--check` to compare without writing.
 4. **Handle the exit code**: `0` done, `1` drift under `--check`, `2` a bad argument, `3` a
    project did not load (the `code: load:` lines say which); nothing was written on `3`.

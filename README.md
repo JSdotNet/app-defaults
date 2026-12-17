@@ -50,7 +50,7 @@ the C4 skills `c4-containers`, `c4-components` and `c4-code` as prompts and `ski
 **The agent plugin.** [plugins/app-defaults](plugins/app-defaults/README.md) ships the server's
 own skill, `jsdotnet-app-defaults`, beside `gap-analysis`, `migration-planning`,
 `feedback-loop`, `test-server`, and the three C4 skills that run
-the [`jsdotnet-c4`](src/JSdotNet.AppDefaults.C4/README.md) generators. Claude Code and GitHub
+the [`jsdotnet-c4`](src/JSdotNet.Generators.C4/README.md) generators. Claude Code and GitHub
 Copilot CLI both install it from this repository's marketplace:
 `app-defaults@jsdotnet-app-defaults`.
 

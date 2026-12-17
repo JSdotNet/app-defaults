@@ -1,6 +1,6 @@
 ---
 title: "ADR 0014: Generated C4 Model"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [c4, structurizr, devbook, architecture-documentation, aspire, csproj, domain-model, markers, jsdotnet-c4, adr]
 ---
@@ -25,11 +25,13 @@ and the domain types.
 | 1 System context | A person, in `workspace.dsl` | People, external systems and the app's software system |
 | 2 Containers | The `c4-containers` skill | The AppHost's resources, mapped through `aspire-map.json` |
 | 3 Components | The `c4-components` skill | The `.csproj` graph and the `c4` and `code` of each context and building block |
-| 4 Code | The `c4-code` skill | The types implementing the domain marker interfaces |
+| 4 Code | The `c4-code` skill | The types implementing the domain marker interfaces, and the plain records they hold |
 
 The three skills are served by the `jsdotnet-app-defaults` server (prompts and `skill://`
 resources) and the `app-defaults` plugin, and each runs the `jsdotnet-c4` tool through `dnx`
-(`dnx JSdotNet.AppDefaults.C4 --yes -- <level>`). Each repository recipe at
+(`dnx JSdotNet.Generators.C4 --yes -- <level>`). The tool runs on any .NET repository with a
+devbook, so its package id says only what it does; it was renamed from `JSdotNet.AppDefaults.C4` on
+2026-12-17, and the command stayed `jsdotnet-c4`. Each repository recipe at
 `.agents/skills/c4-<level>.md` names the skill of the same name. CI runs the components and
 code levels with `--check`, which fails a pull request whose fragment is stale; the container
 level, which starts the AppHost, runs with devbook's `c4-update`.
@@ -47,9 +49,10 @@ level, which starts the AppHost, runs with devbook's `c4-update`.
   (`<system>.<container>.<component>`) and its source folders in `code`. A part pulled in from
   outside the repository does the same from its `.devbook/arc42/building-blocks/<slug>.md`.
 - **Domain marker interfaces** in `Company.Product.Core`: `IAggregateRoot`, `IEntity`,
-  `IValueObject` and `IDomainEvent`, implemented by every domain type
-  ([Domain model](../08-crosscutting-concepts.md#domain-model)). An app with other names passes them
-  with `--markers`; the defaults use these four.
+  `IValueObject` and `IDomainEvent`
+  ([Domain model](../08-crosscutting-concepts.md#domain-model)). `IValueObject` is optional: a
+  concrete `record` or `record struct` with no marker that an aggregate or entity holds is drawn
+  as a value object. An app with other names passes them with `--markers`; the defaults use these four.
 - **`domain/` aliases**: every aggregate root, entity and value object is named in a
   `.devbook/domain/` chapter's `aliases`, or the `c4-code` report lists it.
 
@@ -72,12 +75,14 @@ generated file.
   model skips.
 - `c4-containers` starts an isolated AppHost instance, and `c4-code` needs a restored
   solution, so both run on a machine with the full SDK and Aspire CLI.
+- Any concrete unmarked record an aggregate holds counts as a value object, a DTO-like one
+  included, and an unmarked record nothing holds appears in no diagram.
 - The marker interfaces are empty types whose only reader besides the code level is the
   reader of the domain model.
 
 ## References
 
-- [JSdotNet.AppDefaults.C4](../../../src/JSdotNet.AppDefaults.C4/README.md)
+- [JSdotNet.Generators.C4](../../../src/JSdotNet.Generators.C4/README.md)
 - [c4-containers](../../../plugins/app-defaults/skills/c4-containers/SKILL.md),
   [c4-components](../../../plugins/app-defaults/skills/c4-components/SKILL.md),
   [c4-code](../../../plugins/app-defaults/skills/c4-code/SKILL.md)
