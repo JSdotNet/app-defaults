@@ -8,6 +8,9 @@ classDiagram
         +Address? ShipTo
         +Dictionary~string,List~OrderLine~~ ByWarehouse
         +IReadOnlyList~Note~ Notes
+        +Discount? Voucher
+        +IReadOnlyList~Discount~ Discounts
+        +IReadOnlyList~Parcel~ Parcels
         +ValueTuple~int,decimal~ Totals
         +Place(Address shipTo) void
         +Cancel(string reason) OrderPlaced
@@ -22,6 +25,7 @@ classDiagram
         +Money Price
         +Money? LegacyPrice
         +int Quantity
+        +Weight? Weight
     }
     class Address {
         <<value object>>
@@ -32,6 +36,15 @@ classDiagram
         <<value object>>
         +string Text
     }
+    class Discount {
+        <<value object>>
+        +string Reason
+        +Weight? UpTo
+    }
+    class Parcel {
+        <<entity>>
+        +string Barcode
+    }
     class Money {
         <<value object>>
         +decimal Amount
@@ -41,10 +54,19 @@ classDiagram
         <<value object>>
         +decimal Cents
     }
+    class Weight {
+        <<value object>>
+        +decimal Kilograms
+    }
     Order "1" --> "1" OrderId : Id
     Order "1" *-- "many" OrderLine : Lines
     Order "1" --> "1" Address : ShipTo
     Order "1" *-- "many" OrderLine : ByWarehouse
     Order "1" --> "many" Order_Note : Notes
+    Order "1" --> "1" Discount : Voucher
+    Order "1" --> "many" Discount : Discounts
+    Order "1" *-- "many" Parcel : Parcels
     OrderLine "1" --> "1" Money : Price
     OrderLine "1" --> "1" Money_2 : LegacyPrice
+    OrderLine "1" --> "1" Weight : Weight
+    Discount "1" --> "1" Weight : UpTo

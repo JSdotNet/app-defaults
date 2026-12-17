@@ -5,8 +5,9 @@ namespace JSdotNet.AppDefaults.C4.Tests;
 
 /// <summary>
 /// The code level against <c>fixtures/code/shop/</c>: three projects whose types carry the markers
-/// by interface and by base class, two building blocks mapping their folders to components, and a
-/// domain/ chapter carrying all but one class name in <c>aliases</c>. The fixture's committed
+/// by interface and by base class, or are plain records, two building blocks mapping their folders
+/// to components, and a domain/ chapter carrying every class name but Address and Discount in
+/// <c>aliases</c>. The fixture's committed
 /// <c>.devbook/arc42/c4/generated/</c> is the golden output. Each test runs on a restored copy.
 /// </summary>
 public sealed class CodeLevelTests : IDisposable
@@ -65,7 +66,9 @@ public sealed class CodeLevelTests : IDisposable
         Assert.Contains(lines, l => l.StartsWith("code: no-alias: Address (value object, src/Shop.Ordering/Order.cs)", StringComparison.Ordinal));
         Assert.Contains(lines, l => l.StartsWith("code: unmapped: AuditEntry (src/Shop.Kernel/Audit/AuditEntry.cs)", StringComparison.Ordinal));
         Assert.Contains("code: name-collision: shop.api.ordering: two types are named Money; Shop.Ordering.Legacy.Money is drawn as Money_2", lines);
-        Assert.DoesNotMatch(@"no-alias: (Order|OrderLine|Money|Note|Product|Sku)\b", run.Error);
+        Assert.Contains(lines, l => l.StartsWith("code: no-alias: Discount (value object, src/Shop.Ordering/Legacy/Discount.cs)", StringComparison.Ordinal));
+        Assert.DoesNotContain("DiscountRow", run.Error, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"no-alias: (Order|OrderLine|Money|Note|Parcel|Product|Sku|Weight)\b", run.Error);
         Assert.DoesNotContain("OrderingRoot", run.Error, StringComparison.Ordinal);
     }
 
@@ -83,6 +86,28 @@ public sealed class CodeLevelTests : IDisposable
         Assert.DoesNotContain("_lines", ordering, StringComparison.Ordinal);
         var catalog = Fixture.Read("code", "shop", ".devbook", "arc42", "c4", "generated", "code", "shop.api.catalog.mmd");
         Assert.Contains("Product \"1\" --> \"many\" Sku : Variants", catalog, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Golden_DrawsAHeldRecordWithNoMarkerAsAValueObject()
+    {
+        var ordering = Fixture.Read("code", "shop", ".devbook", "arc42", "c4", "generated", "code", "shop.api.ordering.mmd");
+        Assert.Contains("class Discount {\n        <<value object>>\n        +string Reason\n        +Weight? UpTo\n    }", ordering, StringComparison.Ordinal);
+        Assert.Contains("class Weight {\n        <<value object>>\n        +decimal Kilograms\n    }", ordering, StringComparison.Ordinal);
+        Assert.Contains("Order \"1\" --> \"1\" Discount : Voucher", ordering, StringComparison.Ordinal);
+        Assert.Contains("Order \"1\" --> \"many\" Discount : Discounts", ordering, StringComparison.Ordinal);
+        Assert.Contains("OrderLine \"1\" --> \"1\" Weight : Weight", ordering, StringComparison.Ordinal);
+        Assert.Contains("Discount \"1\" --> \"1\" Weight : UpTo", ordering, StringComparison.Ordinal);
+        Assert.DoesNotContain("DiscountRow", ordering, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Golden_KeepsAHeldRecordThatImplementsIEntityAnEntity()
+    {
+        var ordering = Fixture.Read("code", "shop", ".devbook", "arc42", "c4", "generated", "code", "shop.api.ordering.mmd");
+        Assert.Contains("class Parcel {\n        <<entity>>\n        +string Barcode\n    }", ordering, StringComparison.Ordinal);
+        Assert.Contains("Order \"1\" *-- \"many\" Parcel : Parcels", ordering, StringComparison.Ordinal);
+        Assert.DoesNotContain("--> \"many\" Parcel", ordering, StringComparison.Ordinal);
     }
 
     [Fact]

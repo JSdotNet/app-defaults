@@ -3,22 +3,28 @@ using Microsoft.CodeAnalysis.MSBuild;
 
 namespace JSdotNet.AppDefaults.C4.Code;
 
-/// <summary>A type a marker names, with the role it plays and the repository-relative file that declares it.</summary>
-internal sealed record MarkedType(INamedTypeSymbol Symbol, Role Role, string File)
+/// <summary>A type with the role it plays in its aggregate and the repository-relative file that declares it.</summary>
+internal sealed record DomainType(INamedTypeSymbol Symbol, Role Role, string File)
 {
     public string Key => TypeFinder.KeyOf(Symbol);
 
     public string Name => Symbol.Name;
 }
 
-/// <summary>Loads a solution with Roslyn and finds every concrete type a marker names.</summary>
+/// <summary>
+/// What the solution's own source declares, by type key: the types a marker names, and the plain
+/// records no marker names, which are value objects only where an aggregate holds them.
+/// </summary>
+internal sealed record FoundTypes(IReadOnlyDictionary<string, DomainType> Marked, IReadOnlyDictionary<string, DomainType> PlainRecords);
+
+/// <summary>Loads a solution with Roslyn and finds its concrete marked types and plain records.</summary>
 internal static class TypeFinder
 {
     public static string KeyOf(ITypeSymbol symbol) =>
         symbol.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
-    /// <summary>Every marked type, or null when a project failed to load and the answer would be partial.</summary>
-    public static async Task<IReadOnlyDictionary<string, MarkedType>?> FindAsync(string solution, string root, Markers markers, CodeReport report, CancellationToken cancellationToken)
+    /// <summary>The types found, or null when a project failed to load and the answer would be partial.</summary>
+    public static async Task<FoundTypes?> FindAsync(string solution, string root, Markers markers, CodeReport report, CancellationToken cancellationToken)
     {
         using var workspace = MSBuildWorkspace.Create();
         var label = Paths.Relative(root, solution);
@@ -32,7 +38,8 @@ internal static class TypeFinder
             failed = true;
         }
 
-        var found = new Dictionary<string, MarkedType>(StringComparer.Ordinal);
+        var marked = new Dictionary<string, DomainType>(StringComparer.Ordinal);
+        var plainRecords = new Dictionary<string, DomainType>(StringComparer.Ordinal);
         foreach (var project in projects.Where(p => p.Language == LanguageNames.CSharp).OrderBy(p => p.FilePath, StringComparer.Ordinal))
         {
             var compilation = await project.GetCompilationAsync(cancellationToken).ConfigureAwait(false);
@@ -54,18 +61,18 @@ internal static class TypeFinder
             foreach (var type in SourceTypes(compilation.Assembly.GlobalNamespace))
             {
                 var key = KeyOf(type);
-                if (found.ContainsKey(key)) continue; // one project built for several targets
                 if (type.TypeKind is not (TypeKind.Class or TypeKind.Struct) || type.IsAbstract) continue;
                 if (markers.IsMarkerName(type.Name)) continue; // a marker's own base class
                 var role = RoleOf(type, markers);
-                if (role is null) continue;
+                if (role is null && !type.IsRecord) continue;
                 var location = type.Locations.FirstOrDefault(l => l.IsInSource)?.SourceTree?.FilePath;
                 if (location is null) continue;
-                found[key] = new MarkedType(type, role.Value, Paths.Relative(root, location));
+                // The first wins: one project built for several targets declares a type once each.
+                (role is null ? plainRecords : marked).TryAdd(key, new DomainType(type, role ?? Role.ValueObject, Paths.Relative(root, location)));
             }
         }
 
-        return failed ? null : found;
+        return failed ? null : new FoundTypes(marked, plainRecords);
     }
 
     /// <summary>The first role, in marker order, an implemented interface or a base class names.</summary>

@@ -17,7 +17,7 @@ depends-on: [".devbook/tech/shared.md#net-11", ".devbook/tech/generator.md#msbui
 
 `Microsoft.CodeAnalysis.CSharp.Workspaces`: the semantic model the `code` level reads.
 
-- **Used for** — finding the types the domain markers mark, and their references.
+- **Used for** — finding the types the domain markers mark, the plain records they hold, and their references.
 - **Why** — the only way to read C# types and their relations without compiling by hand.
 
 ## MSBuild Workspaces

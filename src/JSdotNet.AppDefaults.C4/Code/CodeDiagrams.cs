@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 namespace JSdotNet.AppDefaults.C4.Code;
 
 /// <summary>
-/// Turns the marked types into the files the code level owns under <c>c4/generated/</c>, keyed by
+/// Turns the domain types into the files the code level owns under <c>c4/generated/</c>, keyed by
 /// their path there: <c>code/&lt;component&gt;.mmd</c>, one Mermaid class diagram per component, and
 /// <c>code.dsl</c>, one <c>image</c> view per diagram.
 /// </summary>
@@ -20,13 +20,12 @@ internal static class CodeDiagrams
     };
 
     public static SortedDictionary<string, string> Generate(
-        IReadOnlyDictionary<string, MarkedType> types, DevbookCodeFolders devbook, Markers markers, CodeReport report)
+        FoundTypes types, DevbookCodeFolders devbook, Markers markers, CodeReport report)
     {
-        var byComponent = new SortedDictionary<string, List<MarkedType>>(StringComparer.Ordinal);
-        foreach (var type in types.Values.OrderBy(t => t.Key, StringComparer.Ordinal))
+        var byComponent = new SortedDictionary<string, List<DomainType>>(StringComparer.Ordinal);
+        foreach (var type in types.Marked.Values.OrderBy(t => t.Key, StringComparer.Ordinal))
         {
-            if (devbook.Aliases is { } aliases && !aliases.Contains(type.Name))
-                report.Add("no-alias", $"{type.Name} ({Markers.Label(type.Role)}, {type.File}) is carried in no domain/ chapter's `aliases`");
+            CheckAlias(type, devbook, report);
             if (type.Role != Role.AggregateRoot) continue;
             var component = devbook.ComponentOf(type.File);
             if (component is null)
@@ -45,7 +44,7 @@ internal static class CodeDiagrams
         {
             roots.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
             var file = $"code/{component}.mmd";
-            files[file] = Diagram(component, roots, types, markers, report);
+            files[file] = Diagram(component, roots, types, devbook, markers, report);
             views.Append('\n')
                 .Append($"image {component} {component.Replace('.', '-')}-code {{\n")
                 .Append($"    title \"{string.Join(", ", roots.Select(r => r.Name))}\"\n")
@@ -57,10 +56,16 @@ internal static class CodeDiagrams
         return files;
     }
 
-    private static string Diagram(
-        string component, List<MarkedType> roots, IReadOnlyDictionary<string, MarkedType> types, Markers markers, CodeReport report)
+    private static void CheckAlias(DomainType type, DevbookCodeFolders devbook, CodeReport report)
     {
-        var classes = new List<MarkedType>();
+        if (devbook.Aliases is { } aliases && !aliases.Contains(type.Name))
+            report.Add("no-alias", $"{type.Name} ({Markers.Label(type.Role)}, {type.File}) is carried in no domain/ chapter's `aliases`");
+    }
+
+    private static string Diagram(
+        string component, List<DomainType> roots, FoundTypes types, DevbookCodeFolders devbook, Markers markers, CodeReport report)
+    {
+        var classes = new List<DomainType>();
         var names = new Dictionary<string, string>(StringComparer.Ordinal); // type key → class name here
         var taken = new HashSet<string>(StringComparer.Ordinal);
         var relations = new List<string>();
@@ -68,7 +73,7 @@ internal static class CodeDiagrams
 
         // A class name is unique in the diagram: a nested type is Outer_Inner, and a second type
         // of the same name takes a number and is reported, since the renderer would merge them.
-        bool Add(MarkedType type)
+        bool Add(DomainType type)
         {
             if (names.ContainsKey(type.Key)) return false;
             var name = ClassName(type.Symbol);
@@ -88,7 +93,7 @@ internal static class CodeDiagrams
 
         // Each root, then what it holds, breadth first: an entity or value object it holds, and
         // what those hold in turn. Another aggregate is a boundary and is never entered.
-        var queue = new Queue<MarkedType>();
+        var queue = new Queue<DomainType>();
         foreach (var root in roots)
             if (Add(root)) queue.Enqueue(root);
         while (queue.Count > 0)
@@ -100,7 +105,15 @@ internal static class CodeDiagrams
                 if (memberType is null) continue;
                 foreach (var (held, many) in Elements(memberType, false))
                 {
-                    if (!types.TryGetValue(TypeFinder.KeyOf(held), out var target)) continue;
+                    var key = TypeFinder.KeyOf(held);
+                    if (!types.Marked.TryGetValue(key, out var target))
+                    {
+                        // Being held is what makes a plain record a value object, so only here is
+                        // its alias worth asking for.
+                        if (!types.PlainRecords.TryGetValue(key, out target)) continue;
+                        CheckAlias(target, devbook, report);
+                    }
+
                     if (target.Role is not (Role.Entity or Role.ValueObject) || target.Key == owner.Key) continue;
                     if (Add(target)) queue.Enqueue(target);
                     var arrow = target.Role == Role.Entity ? "*--" : "-->";
