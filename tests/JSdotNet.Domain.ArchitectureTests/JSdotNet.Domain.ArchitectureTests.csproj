@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>JSdotNet.Domain.ArchitectureTests</RootNamespace>
+  </PropertyGroup>
+
+  <!-- No project references on purpose: these tests read the build files of the
+       JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation projects. -->
+
+</Project>
