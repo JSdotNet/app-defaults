@@ -2,7 +2,7 @@
 title: "08 Crosscutting Concepts"
 date: 2026-12-17
 status: Accepted
-tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
+tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
 # 08 Crosscutting Concepts
 
@@ -108,6 +108,46 @@ Decided by [ADR 0007](adr/0007-http-api.md).
   and return `Result` ([domain model](#domain-model)). Edge validation never
   stands in for them.
 
+### Blazor forms
+
+A form validates through the same `Microsoft.Extensions.Validation` as the Api, so it adds no
+validation library.
+
+- The form model carries `[ValidatableType]`, and each assembly that holds such models makes
+  **one `AddValidation()` call** of its own. A source generator builds the metadata per assembly,
+  and a model without metadata is skipped in silence.
+- A domain guard a form can break is surfaced with `[Rule<T>]` from
+  [`JSdotNet.Validation`](../../src/JSdotNet.Validation/README.md), where `T` is an adapter that
+  maps the form onto **the same `Guard`** the aggregate enforces. The rule's logic is never
+  written twice.
+- A violation reaches the form as a message on its field. An error the save returns goes to the
+  field whose `[Rule<T>]` carries its code, with `messages.Add(editContext, failure.Error)` on
+  the form's `ValidationMessageStore`, from
+  [`JSdotNet.Validation.Blazor`](../../src/JSdotNet.Validation.Blazor/README.md).
+- The form's check is a courtesy to the person typing: the aggregate enforces its rule again on
+  every save.
+
+```csharp
+[ValidatableType]
+public sealed class AddLineForm
+{
+    [Required]
+    [Rule<QuantityIsPositiveOnForm>]
+    public int? Quantity { get; set; }
+}
+
+public sealed class QuantityIsPositiveOnForm : RuleAdapter<AddLineForm, int>
+{
+    protected override Guard<int> Guard => OrderRules.QuantityIsPositive;
+
+    protected override bool TryMap(AddLineForm form, out int quantity)
+    {
+        quantity = form.Quantity.GetValueOrDefault();
+        return form.Quantity is not null; // an empty field is [Required]'s to refuse
+    }
+}
+```
+
 ## Testing
 
 Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
@@ -136,6 +176,13 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   builder exists for. Bogus is seeded wherever a test asserts on a generated value.
 - **Unit.** Test-first. Each behaviour gets a happy path, a critical failure and an edge case.
   `[Theory]` covers variations. Prefer real domain objects over substitutes.
+- **Rule proofs.** Every named domain rule has a `[ProofFact("<rule-id>")]` knockout test from
+  [`JSdotNet.Domain.Testing`](../../src/JSdotNet.Domain.Testing/README.md), which runs the test
+  with the rule on and again with it knocked out. The verdict must be PROVEN in the ordinary test
+  run; any other fails it. A `RuleCoverageGate` per domain assembly fails while a rule has no
+  proof. Knockout shows that a rule is load-bearing, not that its limit is right, so a boundary
+  (`<` against `<=`) gets ordinary tests at the edge values. The
+  [proof recipe](../ai/procedures/proof-proven-domain-rules.md) turns the verdicts into evidence.
 - **Architecture.** NetArchTest rules written as policy: domain code references neither EF Core
   nor ASP.NET Core; modules reach each other only through `Abstractions` or integration events;
   the shared kernel depends on no module. Every assembly under test has an `AssemblyReference`
@@ -183,7 +230,7 @@ handlers follow them where they fit, while DTOs, configuration and infrastructur
 - One dot per line in a chain that walks across objects.
 - A **specification** (`ISpecification<T>`) is used only for a rule with several conditions, a
   rule shared between aggregates, or a rule that is composed with `And`/`Or`/`Not`. A simple
-  guard stays inline. A specification is named in the ubiquitous language, lives in the feature
+  invariant is a named [`Guard` rule](#rules-and-results) instead. A specification is named in the ubiquitous language, lives in the feature
   folder of the aggregate that uses it, and is tested on its own.
 
 ## Time
@@ -248,82 +295,109 @@ A new app may instead trial the immutable domain layer of
 [ADR 0015](adr/0015-immutable-domain-layer.md) (Proposed); this section stays the default until
 that ADR is Accepted.
 
-### Marker interfaces
+### Base types
 
-Every domain type implements one empty marker interface from `Company.Product.Core`, so a
-reader and the generated C4 code level (ADR 0014) see its role without reading its body.
-`IValueObject` is optional: the code level draws an unmarked record an aggregate holds as a
-value object.
+The building blocks come from [`JSdotNet.Domain`](../../src/JSdotNet.Domain/README.md), which
+brings [`JSdotNet.Results`](building-blocks/results.md) along. A reader and the generated C4 code
+level (ADR 0014) see a type's role in what it derives from.
+
+| Role | Written as |
+|---|---|
+| Aggregate root | `AggregateRoot<TId>`: `Id`, the `Version` concurrency token, `DomainEvents` and `Raise` |
+| Immutable aggregate root (ADR 0015) | A `sealed record` on `ImmutableAggregateRoot<TSelf, TId>`: `Raise` returns the next version |
+| Child entity | `Entity<TId>`: equal by type and id |
+| Value object | A plain `record` or `record struct`, with no base and no marker |
+| Domain event | A `record` implementing `IDomainEvent`, raised with `Raise` |
+
+The packages are not published yet. Until they are, the golden-setup template declares its own
+marker interfaces in `Company.Product.Core/DomainMarkers.cs`; it switches to the `JSdotNet.Domain`
+package once that is published.
+
+### Rules and results
+
+Each invariant is a **named rule**, declared once as a `static readonly` field. Its id is
+`<context>.<aggregate>.<rule>` in kebab case, shared by the chapter that states the rule, the
+code that enforces it and the test that proves it.
+
+- **`Guard<T>`** rejects a change. `Enforce` returns a `Result` whose error code is the rule id;
+  `Check` answers the same question for a caller that only reads.
+- **`Effect`** makes a change happen, such as stamping a time. `Apply` takes a `static` lambda.
 
 ```csharp
-namespace Company.Product.Core;
+namespace Company.Product.Orders.DomainModels;
 
-public interface IAggregateRoot;
-public interface IEntity;
-public interface IValueObject;
-public interface IDomainEvent;
+public static class OrderRules
+{
+    public static readonly Guard<OrderStatus> OnlyADraftChanges = Rule.Guard<OrderStatus>(
+        "orders.order.only-a-draft-changes", status => status == OrderStatus.Draft, "A submitted order cannot change.");
+
+    public static readonly Guard<int> QuantityIsPositive = Rule.Guard<int>(
+        "orders.order.quantity-is-positive", quantity => quantity > 0, quantity => $"A quantity of {quantity} is not positive.");
+
+    public static readonly Guard<int> SubmittedWithLines = Rule.Guard<int>(
+        "orders.order.submitted-with-lines", lines => lines > 0, "An empty order cannot be submitted.");
+
+    public static readonly Guard<(string Street, string City)> AddressHasStreetAndCity =
+        Rule.Guard<(string Street, string City)>(
+            "orders.order.address-has-street-and-city",
+            address => !string.IsNullOrWhiteSpace(address.Street) && !string.IsNullOrWhiteSpace(address.City),
+            "Street and city are required.");
+
+    public static readonly Effect SubmitStampsTheTime = Rule.Effect("orders.order.submit-stamps-the-time");
+}
 ```
-
-An aggregate root implements `IAggregateRoot` alone; a child entity `IEntity`.
 
 ### An aggregate root
 
 ```csharp
 namespace Company.Product.Orders.DomainModels;
 
-public sealed class Order : IAggregateRoot
+public sealed class Order : AggregateRoot<Guid>
 {
     private readonly List<OrderLine> _lines = [];
-    private readonly List<IDomainEvent> _domainEvents = [];
 
-    private Order() { } // EF Core
+    private Order(Guid id) : base(id) { } // also EF Core's way in
 
-    public Guid Id { get; private set; }
     public Guid CustomerId { get; private set; }
     public OrderStatus Status { get; private set; }
+    public DateTimeOffset? SubmittedAt { get; private set; }
     public Address ShippingAddress { get; private set; } = null!;
-    public uint Version { get; private set; }
     public IReadOnlyList<OrderLine> Lines => _lines;
-    public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents;
     public decimal Total => _lines.Sum(l => l.LineTotal);
 
     public static Order Create(Guid customerId, Address shippingAddress) =>
-        new() { Id = Guid.CreateVersion7(), CustomerId = customerId,
-                ShippingAddress = shippingAddress, Status = OrderStatus.Draft };
+        new(Guid.CreateVersion7()) { CustomerId = customerId, ShippingAddress = shippingAddress };
 
     public Result<OrderLine> AddLine(Guid productId, int quantity, decimal unitPrice)
     {
-        if (Status != OrderStatus.Draft)
-            return new Invalid("status", "A submitted order cannot change.");
-        if (quantity <= 0)
-            return new Invalid("quantity", "Quantity must be positive.");
+        if (OrderRules.OnlyADraftChanges.Enforce(Status) is Failure notADraft)
+            return notADraft;
+        if (OrderRules.QuantityIsPositive.Enforce(quantity) is Failure notPositive)
+            return notPositive;
 
-        var line = new OrderLine(productId, quantity, unitPrice);
+        var line = new OrderLine(Guid.CreateVersion7(), productId, quantity, unitPrice);
         _lines.Add(line);
-        return new Ok<OrderLine>(line);
+        return line;
     }
 
-    public Result<Order> Submit(DateTimeOffset now)
+    public Result Submit(DateTimeOffset now)
     {
-        if (Status != OrderStatus.Draft)
-            return new Invalid("status", "The order is already submitted.");
-        if (_lines.Count == 0)
-            return new Invalid("lines", "An empty order cannot be submitted.");
+        if (OrderRules.OnlyADraftChanges.Enforce(Status) is Failure notADraft)
+            return notADraft;
+        if (OrderRules.SubmittedWithLines.Enforce(_lines.Count) is Failure empty)
+            return empty;
 
         Status = OrderStatus.Submitted;
-        _domainEvents.Add(new OrderSubmitted(Id, CustomerId, Total, now));
-        return new Ok<Order>(this);
+        OrderRules.SubmitStampsTheTime.Apply(this, now, static (order, at) => order.SubmittedAt = at);
+        Raise(new OrderSubmitted(Id, CustomerId, Total, now));
+        return Result.Success();
     }
-
-    public void ClearDomainEvents() => _domainEvents.Clear();
 }
 
-public sealed class OrderLine : IEntity
+public sealed class OrderLine : Entity<Guid>
 {
-    internal OrderLine(Guid productId, int quantity, decimal unitPrice) =>
+    internal OrderLine(Guid id, Guid productId, int quantity, decimal unitPrice) : base(id) =>
         (ProductId, Quantity, UnitPrice) = (productId, quantity, unitPrice);
-
-    private OrderLine() { } // EF Core
 
     public Guid ProductId { get; private set; }
     public int Quantity { get; private set; }
@@ -336,30 +410,33 @@ public sealed class OrderLine : IEntity
 
 - Outside code references only the aggregate root; child entities are created through its
   methods and have `internal` or `private` constructors.
-- Every state change is a method named for the business intent that checks the rule and
-  returns a `Result` (ADR 0006). Setters are private; collections are `IReadOnlyList<T>`.
+- Every state change is a method named for the business intent that enforces its rules and
+  returns a `Result` or `Result<T>` ([Results](building-blocks/results.md)). Setters are private;
+  collections are `IReadOnlyList<T>`.
 - A `Create` factory builds the root when construction needs a rule.
 - An aggregate references another aggregate by id, never by navigation property.
 - Aggregate methods never call a repository, clock or other infrastructure; the handler
   passes in what they need (the time from `TimeProvider`).
 - The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider).
-- Every aggregate has a concurrency token (`Version`, ADR 0005).
-- Every domain type implements its marker interface, optional on a value object, and
-  its name is in a `domain/` chapter's `aliases` (ADR 0014).
+- `Version` is the concurrency token (ADR 0005): persistence sets it, behaviour never moves it.
+- Every domain type is named in a `domain/` chapter's `aliases` (ADR 0014).
+
+The package's `JSDOM` analyzers hold the code to this: `JSDOM001` a malformed or repeated rule
+id, `JSDOM002` a state change that returns `void`, `JSDOM003` a `throw` where a `Result` belongs,
+and `JSDOM004`–`JSDOM008` the shape of an immutable aggregate.
 
 ### Value objects
 
-A value object is a `record` with a factory that validates, used only where several fields
-belong together or a rule spans them.
+A value object is a `record` or `record struct` with a factory that validates, used only where
+several fields belong together or a rule spans them.
 
 ```csharp
 public sealed record Address(string Street, string City, string PostalCode, string Country)
-    : IValueObject
 {
     public static Result<Address> Create(string street, string city, string postalCode, string country) =>
-        string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(city)
-            ? new Invalid("address", "Street and city are required.")
-            : new Ok<Address>(new(street.Trim(), city.Trim(), postalCode.Trim(), country.ToUpperInvariant()));
+        OrderRules.AddressHasStreetAndCity.Enforce((street, city)) is Failure refused
+            ? refused
+            : new Address(street.Trim(), city.Trim(), postalCode.Trim(), country.ToUpperInvariant());
 }
 ```
 
@@ -367,13 +444,14 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 |---|---|---|
 | Address, money (amount + currency), date range | Yes | Several fields with a rule between them |
 | Email, SKU, phone number | When it has format or parsing rules | A rule worth one place |
-| Id, first name, age, quantity | No | One primitive; the entity checks it |
+| Id, first name, age, quantity | No | One primitive; the aggregate's rule checks it |
 
 ### Domain events
 
-A domain event records something the business cares about, as a past-tense record raised by
-the aggregate. The [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider) repository writes the events that
-cross the module to the outbox in the same transaction (ADR 0005).
+A domain event records something the business cares about, as a past-tense record the aggregate
+raises with `Raise`. The [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider) repository takes them with
+`DequeueEvents()` and writes the events that cross the module to the outbox in the same
+transaction (ADR 0005).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
@@ -395,18 +473,47 @@ public static class OrderSpecifications
 
 ### Tests
 
-Domain behaviour is tested on the entity itself, without doubles: one test per rule and per
-outcome, in `Company.Product.{Module}.UnitTests/DomainModels/` (ADR 0010).
+Domain behaviour is tested on the entity itself, without doubles, in
+`Company.Product.{Module}.UnitTests/DomainModels/` (ADR 0010). Every rule has a `[ProofFact]`
+that must be PROVEN ([Testing](#testing)), and a rule with a limit has edge-value tests beside it.
 
 ```csharp
-[Fact]
-public void Submit_without_lines_is_invalid()
+[ProofFact("orders.order.submitted-with-lines")]
+public void Should_RefuseToSubmit_When_OrderHasNoLines()
 {
-    var order = Order.Create(Guid.NewGuid(), AddressFaker.Valid());
+    // Arrange
+    var order = OrderBuilder.Draft();
 
-    Assert.IsType<Invalid>(order.Submit(DateTimeOffset.UnixEpoch));
+    // Act
+    var result = order.Submit(DateTimeOffset.UnixEpoch);
+
+    // Assert
+    Assert.True(result is Failure { Error.Code: "orders.order.submitted-with-lines" });
+    Assert.Equal(OrderStatus.Draft, order.Status);
 }
+
+// Knockout cannot tell > 0 from >= 0; the edge values can.
+[Theory]
+[InlineData(0, false)]
+[InlineData(1, true)]
+public void Should_AcceptOnlyAPositiveQuantity_When_AddingALine(int quantity, bool accepted)
+{
+    // Arrange
+    var order = OrderBuilder.Draft();
+
+    // Act
+    var result = order.AddLine(Guid.NewGuid(), quantity, unitPrice: 10m);
+
+    // Assert
+    Assert.Equal(accepted, result is Ok<OrderLine>);
+}
+
+// Fails while a rule the domain assembly declares has no [ProofFact] here.
+public sealed class OrdersRulesAreProved() : RuleCoverageGate(typeof(Order).Assembly);
 ```
+
+The run writes each verdict to `rule-proofs.json`; the
+[proof recipe](../ai/procedures/proof-proven-domain-rules.md) reports them per invariant.
 
 ### Anti-patterns
 
@@ -417,7 +524,8 @@ public void Submit_without_lines_is_invalid()
 | A repository for a child entity | Load the root and go through it |
 | Handlers that set properties directly | Call one domain method and map its `Result` |
 | EF Core attributes or `DbContext` in the model | Mapping in the data project |
-| A root, entity or domain event with no marker interface | Implement its role's marker, or the code level misreads it or leaves it out |
+| An invariant as an unnamed `if`, or a `throw` | A named `Guard` or `Effect` rule, refused as a `Result` |
+| A root, entity or domain event with no base type or marker | Derive from its base or implement `IDomainEvent`, or the code level misreads it or leaves it out |
 
 ## Notifications
 

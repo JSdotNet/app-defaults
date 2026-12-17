@@ -34,14 +34,14 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/index.json` | The one document metadata index — update it whenever a doc changes |
 | `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
 | `defaults/arc42/adr/` | ADRs 0001–0015 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them |
-| `defaults/arc42/building-blocks/` | One page per part pulled in whole (the pipeline); every other part lives in its ADR or chapter `08` |
+| `defaults/arc42/building-blocks/` | One page per part pulled in whole (the pipeline, the results package); every other part lives in its ADR or chapter `08` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |
 | `defaults/tech/` | Default technology ratings (adopted or hold) per layer, derived from the ADRs, served as the `tech` category |
 | `aspire/` | Aspire 17 config source: `aspire.config.json`, the golden-setup template and the hosting integration |
 | `plugins/app-defaults/` | The one agent plugin, listed in `.claude-plugin/marketplace.json`: both host manifests and `skills/<name>/SKILL.md`, each a workflow of at most 40 lines with its tables in `reference.md`; `skills/jsdotnet-app-defaults/` is the server's own skill |
 | `scripts/` | C# standalone automation scripts |
-| `src/` | MCP server production code |
-| `tests/` | MCP server test projects |
+| `src/` | Production code: the MCP server, the C4 generator, and the `JSdotNet.Results*`, `JSdotNet.Domain*` and `JSdotNet.Validation*` packages |
+| `tests/` | Test projects of everything in `src/` and `aspire/` |
 | `.devbook/` | This repository's own devbook — arc42, tech and ai for the server, generator, Aspire source and plugin; not the defaults it serves |
 | `JSdotNet.AppDefaults.slnx` | Solution file |
 | `.agents/rules/` | Path-scoped rules, wrapped per host in `.claude/rules/` and `.github/instructions/` |

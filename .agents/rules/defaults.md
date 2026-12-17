@@ -35,9 +35,9 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not
   indexed.
 - **Building blocks** — only a part pulled in whole rather than written per module (today the
-  pipeline), per devbook's "Building block or bounded context". A part every app writes keeps
-  its code shell and rules in the ADR that decides it, or in a chapter `08` section when it
-  cuts across modules; `05` maps each part to that home.
+  pipeline and the results package), per devbook's "Building block or bounded context". A part
+  every app writes keeps its code shell and rules in the ADR that decides it, or in a chapter
+  `08` section when it cuts across modules; `05` maps each part to that home.
 - **Technology ratings** — devbook's `tech/` shape without `meta` blocks: one
   `## <Technology>` chapter per technology with its rating (`adopted` or `hold`), version,
   depends-on links and the ADR behind it. An ADR changes first; `tech/` records the outcome,

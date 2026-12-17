@@ -45,6 +45,8 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Logging, tracing, resilience | `get_guide("0004-observability-and-resilience")` |
 | EF Core, migrations, messaging | `get_guide("0005-persistence-and-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
+| The `Result` cases, errors to a status | `get_guide("results")` |
+| Aggregates, named rules, value objects | `get_guide("08-crosscutting-concepts")` |
 | HTTP endpoints, validation, errors | `get_guide("0007-http-api")` |
 | Authentication, authorization, audit | `get_guide("0008-security")` |
 | Frontend | `get_guide("0009-frontend")` |

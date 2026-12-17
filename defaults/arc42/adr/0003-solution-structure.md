@@ -1,6 +1,6 @@
 ---
 title: "ADR 0003: Solution Structure"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, abstractions, c4, csproj]
 ---
@@ -77,19 +77,21 @@ public sealed record SubmitOrderCommand(Guid OrderId, uint Version);
 public sealed class SubmitOrderCommandHandler(IOrderRepository orders, TimeProvider time)
     : ICommandHandler<SubmitOrderCommand, OrderDto>
 {
+    private static readonly Error NotFound = Error.NotFound("orders.order.not-found", "The order does not exist.");
+    private static readonly Error Stale = Error.Conflict(
+        "orders.order.stale-version", "The order changed after it was read; read it again and retry.");
+
     public async Task<Result<OrderDto>> Handle(SubmitOrderCommand command, CancellationToken ct)
     {
         if (await orders.GetByIdAsync(command.OrderId, ct) is not { } order)
-            return new NotFound();
+            return NotFound;
         if (order.Version != command.Version)
-            return new Conflict();
+            return Stale;
 
-        if (order.Submit(time.GetUtcNow()) is Invalid invalid)
-            return invalid;
+        if (order.Submit(time.GetUtcNow()) is Failure refused)
+            return refused;
 
-        return await orders.SaveAsync(order, ct)
-            ? new Ok<OrderDto>(order.ToDto())
-            : new Conflict();
+        return await orders.SaveAsync(order, ct) ? order.ToDto() : Stale;
     }
 }
 ```

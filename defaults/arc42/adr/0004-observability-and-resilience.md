@@ -1,6 +1,6 @@
 ---
 title: "ADR 0004: Observability and Resilience"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks]
 ---
@@ -52,6 +52,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 | Health | `/health` (ready) and `/alive` (live) endpoints |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | `AddStandardResilienceHandler()` on every `HttpClient`: timeout, jittered retry, circuit breaker |
+| Failures | `ToProblem()`, the one mapping from a `Failure` to Problem Details ([Results](../building-blocks/results.md#from-errortype-to-a-status)) |
 
 #### Rules
 

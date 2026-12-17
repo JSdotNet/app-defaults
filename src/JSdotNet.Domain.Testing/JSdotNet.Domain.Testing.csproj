@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The proof kit: [ProofFact] runs a test with its rule on and with the
+    rule knocked out, and reports a verdict per rule; RuleCoverageGate fails a rule nobody
+    proves. It writes the rules' private fields through UnsafeAccessor, so shipped code keeps
+    no switch.
+  -->
+  <PropertyGroup>
+    <RootNamespace>JSdotNet.Domain.Testing</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- NuGet Package Metadata -->
+    <IsPackable>true</IsPackable>
+    <PackageId>JSdotNet.Domain.Testing</PackageId>
+    <Title>JSdotNet Domain Testing</Title>
+    <Authors>Job Schepers</Authors>
+    <Company>JSdotNet</Company>
+    <Description>Proves JSdotNet.Domain rules in xUnit v3: a [ProofFact] test runs with its rule on and knocked out, and a coverage gate fails a rule without a proof.</Description>
+    <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>ddd;domain-rules;testing;xunit;xunit-v3;knockout;dotnet;csharp</PackageTags>
+    <Copyright>Copyright © Job Schepers 2026</Copyright>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The kit's tests run rule-off cases by hand and point them at a report of their own. -->
+    <InternalsVisibleTo Include="JSdotNet.Domain.Testing.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The analyzers asset stays out of PrivateAssets, so the packed dependency passes JSDOM and JSRES on. -->
+    <ProjectReference Include="..\JSdotNet.Domain\JSdotNet.Domain.csproj"
+                      PrivateAssets="contentfiles;build" />
+    <ProjectReference Include="..\JSdotNet.Results.Analyzers\JSdotNet.Results.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.extensibility.core" />
+  </ItemGroup>
+
+</Project>

@@ -108,12 +108,22 @@ jobs:
             tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj \
             tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj \
             tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj \
-            tests/JSdotNet.Generators.C4.Tests/JSdotNet.Generators.C4.Tests.csproj; do
+            tests/JSdotNet.Generators.C4.Tests/JSdotNet.Generators.C4.Tests.csproj \
+            tests/JSdotNet.Results.UnitTests/JSdotNet.Results.UnitTests.csproj \
+            tests/JSdotNet.Results.Analyzers.UnitTests/JSdotNet.Results.Analyzers.UnitTests.csproj \
+            tests/JSdotNet.Domain.UnitTests/JSdotNet.Domain.UnitTests.csproj \
+            tests/JSdotNet.Domain.Analyzers.UnitTests/JSdotNet.Domain.Analyzers.UnitTests.csproj \
+            tests/JSdotNet.Domain.Generators.UnitTests/JSdotNet.Domain.Generators.UnitTests.csproj \
+            tests/JSdotNet.Domain.Testing.UnitTests/JSdotNet.Domain.Testing.UnitTests.csproj \
+            tests/JSdotNet.Validation.UnitTests/JSdotNet.Validation.UnitTests.csproj \
+            tests/JSdotNet.Domain.ArchitectureTests/JSdotNet.Domain.ArchitectureTests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
               --coverlet \
               --coverlet-output-format cobertura \
               --coverlet-exclude "[*.Tests]*" \
+              --coverlet-exclude "[*.UnitTests]*" \
+              --coverlet-exclude "[*.ArchitectureTests]*" \
               --coverlet-include "[JSdotNet.*]*" \
               --coverlet-exclude "[*]*.Program" \
               --coverlet-exclude "[*]*GitHubDocumentCatalog" \
@@ -135,7 +145,7 @@ jobs:
             -reports:"coverage/**/coverage.cobertura.*.xml" \
             -targetdir:"./coverage-merged" \
             -reporttypes:Cobertura \
-            -assemblyfilters:"+JSdotNet.*;-*.Tests"
+            -assemblyfilters:"+JSdotNet.*;-*.Tests;-*.UnitTests;-*.ArchitectureTests"
         env:
           DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
@@ -172,6 +182,24 @@ jobs:
           name: nuget-${{ steps.gitversion.outputs.fullSemVer }}
           path: ./artifacts/*.nupkg
           retention-days: 7
+
+      # Kept out of ./artifacts, whose packages the GitHub release attaches: nothing publishes these yet.
+      - name: Pack the domain packages
+        run: |
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
+            dotnet pack "src/$id/$id.csproj" --configuration Release --no-build --output ./artifacts-domain /p:PackageVersion=${{ steps.gitversion.outputs.fullSemVer }} /p:Version=${{ steps.gitversion.outputs.fullSemVer }}
+          done
+
+      - name: Upload the domain packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: domain-${{ steps.gitversion.outputs.fullSemVer }}
+          path: ./artifacts-domain/*.nupkg
+          retention-days: 7
+
+  # Every push below uses a key from nuget.org's trusted publishing policy for this workflow. The
+  # policy decides which ids that key may push: a glob must match the id, and a new id also needs the
+  # scope that allows new packages. A push outside either gets a 403.
 
   # 3. Publish AppDefaults (only when its source changed)
   publish-defaults:
@@ -343,6 +371,11 @@ jobs:
     permissions:
       issues: write
     steps:
+      - name: Explain a refused push
+        if: needs.publish-defaults.result == 'failure' || needs.publish-hosting.result == 'failure' || needs.publish-c4.result == 'failure'
+        run: |
+          echo "::error title=A publish job failed::A 403 on the push, after a successful NuGet.org login, usually means the trusted publishing policy of nuget.org account JSdotNet does not cover that package id. Add the id, or JSdotNet.* for all of them, under Glob Patterns and Packages in the policy, keep its scope on Push new packages and package versions, then re-run the failed jobs."
+
       - name: Create GitHub Issue (skip if open issue exists)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

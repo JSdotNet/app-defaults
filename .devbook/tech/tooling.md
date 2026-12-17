@@ -17,7 +17,7 @@ depends-on: [".devbook/tech/tooling.md#microsoft-testing-platform"]
 
 The test framework of every project under `tests/`.
 
-- **Used for** — unit and catalog tests of the server, the generator and the integration.
+- **Used for** — unit and catalog tests of the server, the generator, the integration and the domain packages.
 - **Why** — the defaults' test stack, [ADR 0010](../../defaults/arc42/adr/0010-testing.md).
 
 ## Microsoft Testing Platform

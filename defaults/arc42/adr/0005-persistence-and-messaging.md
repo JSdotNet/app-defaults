@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005: Persistence and Messaging"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, messaging, integration-events, outbox, idempotency, adr, data, repository]
 ---
@@ -70,11 +70,18 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.ToTable("orders", "orders");
         builder.HasKey(o => o.Id);
+        builder.Property(o => o.Id).ValueGeneratedNever();
         builder.Property(o => o.Version).IsRowVersion();
         builder.OwnsOne(o => o.ShippingAddress);
         builder.HasMany(o => o.Lines).WithOne().HasForeignKey("OrderId");
         builder.Ignore(o => o.DomainEvents);
     }
+}
+
+internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLine>
+{
+    public void Configure(EntityTypeBuilder<OrderLine> builder) =>
+        builder.Property(l => l.Id).ValueGeneratedNever();
 }
 
 internal sealed class OrderRepository(OrdersDbContext db) : IOrderRepository
@@ -85,7 +92,8 @@ internal sealed class OrderRepository(OrdersDbContext db) : IOrderRepository
     // false: another write changed the order after it was read; the handler returns Conflict.
     public async Task<bool> SaveAsync(Order order, CancellationToken ct)
     {
-        db.AddOutboxMessages(order.DomainEvents);   // same transaction as the state change
+        var (events, _) = order.DequeueEvents();
+        db.AddOutboxMessages(events);   // same transaction as the state change
         try
         {
             await db.SaveChangesAsync(ct);
@@ -95,19 +103,22 @@ internal sealed class OrderRepository(OrdersDbContext db) : IOrderRepository
             return false;
         }
 
-        order.ClearDomainEvents();
         return true;
     }
 }
 ```
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
-model can hold as a number, such as SQL Server, maps an `int Version` the aggregate increments
-on every change with `IsConcurrencyToken()`, as the golden-setup template's `Item` does.
+model can hold as a number, such as SQL Server, maps `Version` with `IsConcurrencyToken()` and
+increments it in the data project on save, because behaviour never moves the `Version` of an
+`AggregateRoot<TId>`. The golden-setup template's `Item`, not on that base yet, increments an
+`int Version` itself.
 
 #### Rules
 
 - One repository per aggregate root; never one for a child entity.
+- The domain assigns every id, so each key maps with `ValueGeneratedNever()`; without it EF Core
+  takes a new child entity of a loaded aggregate for an existing row.
 - The module owns its schema; it never reads or writes another module's tables.
 - Every aggregate has a concurrency token; a stale write becomes `Conflict` and a 409. The
   repository catches `DbUpdateConcurrencyException`; it never reaches the Api.

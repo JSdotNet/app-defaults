@@ -1,6 +1,6 @@
 ---
 title: "ADR 0007: HTTP API"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, adr, api, endpoints]
 ---
@@ -25,7 +25,8 @@ invariants live in the domain model.
 
 **Errors.** Every non-success response is RFC 9457 Problem Details with `type`, `title`,
 `status`, `detail` and `traceId`. Expected outcomes map from `Result<T>` in one exhaustive
-`switch`:
+`switch`, and the [`ErrorType`](../building-blocks/results.md#from-errortype-to-a-status) of a
+failure chooses the status:
 
 | Outcome | Status |
 |---|---|
@@ -78,9 +79,7 @@ public static class SubmitOrderEndpoint
         await handler.Handle(new SubmitOrderCommand(id, request.Version), ct) switch
         {
             Ok<OrderDto> ok => TypedResults.Ok(ok.Value),
-            NotFound        => TypedResults.Problem(statusCode: 404),
-            Invalid i       => TypedResults.ValidationProblem(i.Errors),
-            Conflict        => TypedResults.Problem(statusCode: 409),
+            Failure failure => failure.ToProblem(),
         };
 }
 ```

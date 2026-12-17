@@ -1,8 +1,8 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-16
+date: 2026-12-17
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
 # ADR 0010: Testing
 
@@ -50,6 +50,14 @@ no claim names is not added. The levels, and how much each knows of the code (it
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
 doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
 time. Architecture tests enforce the module and slice boundaries of ADR 0003.
+
+**Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
+[`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN
+in the ordinary unit test run ([08 Testing](../08-crosscutting-concepts.md#testing)). The package
+extends xUnit v3, adding a fact its runner runs with the rule on and again with it off; it is not
+a new test library. **Mutation testing is not adopted.** A knockout answers the question that
+matters per rule, whether a test would notice its absence, without a second tool or a slow
+separate run; the boundaries it cannot see get tests at their edge values.
 
 **Integration tests** host one module's Api in-process with `WebApplicationFactory`:
 
@@ -168,6 +176,7 @@ if (builder.ExecutionContext.IsRunMode)
 - E2E runs from parallel worktrees do not collide, and a server-side error fails the run even
   when the page looks fine.
 - A .NET-only team writes its E2E tests in C# on the same runner as every other test.
+- A domain rule no test depends on fails the build, in the same run as every other unit test.
 - Requirements are proved fast at the app seam, so journeys stay few and a red run names the
   rule that broke.
 - A reviewer reads test names, evidence and the trace of claims to proofs, not test bodies,
@@ -175,6 +184,8 @@ if (builder.ExecutionContext.IsRunMode)
 
 ### Negative
 
+- Knockout switches a whole rule off, so a wrong boundary passes it unless an edge-value test
+  exists, and code outside the named rules has no such proof.
 - Integration tests need a container runtime on every developer machine and CI agent.
 - Every external service needs a `Fake*` adapter and a harness project.
 - E2E tests are slower and need a browser install; the Playwright Test suite also needs Node
