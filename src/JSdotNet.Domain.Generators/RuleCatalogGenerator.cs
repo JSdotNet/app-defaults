@@ -131,9 +131,10 @@ public sealed class RuleCatalogGenerator : IIncrementalGenerator
         }
 
         var type = member.ContainingType;
+        var typeName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         return new Found(
             id,
-            IsReachable(type) ? $"typeof({type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})" : null,
+            IsReachable(type) ? $"typeof({typeName})" : null,
             MetadataName(type),
             member.Name,
             location,

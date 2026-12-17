@@ -27,7 +27,7 @@ public class EntityTests
     [Fact]
     public void Should_BeEqual_When_TheTypeAndIdMatch()
     {
-        var one = new Book(SomeId, "Domain");
+        Entity<Guid> one = new Book(SomeId, "Domain");
         var other = new Book(SomeId, "Renamed");
 
         Assert.True(one.Equals(other));
