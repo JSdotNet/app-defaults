@@ -1,6 +1,6 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [arc42, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
@@ -8,8 +8,8 @@ tags: [arc42, solution-structure, modular-monolith, feature-slices, naming, slnx
 
 The one solution structure for an application (ADR 0003): a modular monolith with
 feature slices per module. A small app is the same shape with one module. Each part's rules
-live with the ADR or chapter that decides them, the pipeline on its own building-block page
-(table below); the C4 seed a project starts from is
+live with the ADR or chapter that decides them, the parts pulled in whole on their own
+building-block pages (table below); the C4 seed a project starts from is
 [workspace.dsl](workspace.dsl), whose container, component and code levels are generated
 from this structure (ADR 0014).
 
@@ -30,7 +30,7 @@ Company.Product/
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # ADR 0004
 │   ├── Core/
-│   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler, Result<T>, domain markers
+│   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler
 │   ├── Harness/                                # ADR 0010
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
@@ -58,6 +58,7 @@ Company.Product/
 |---|---|---|
 | Module | One business capability: its domain, feature slices, data and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
 | Domain model | Aggregates, entities and value objects that guard the invariants | [08 Domain model](08-crosscutting-concepts.md#domain-model) |
+| Results | The `Result` union every layer returns, its errors and their HTTP status | [building-blocks/results.md](building-blocks/results.md) |
 | Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
 | `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
 | AppHost and ServiceDefaults | The Aspire model of every resource, locally and in Azure; telemetry, health checks, service discovery and resilience for every service | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost), [ADR 0004 ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults) |

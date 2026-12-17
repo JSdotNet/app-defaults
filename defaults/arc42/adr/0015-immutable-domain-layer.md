@@ -1,6 +1,6 @@
 ---
 title: "ADR 0015: Immutable Domain Layer"
-date: 2026-12-15
+date: 2026-12-17
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, domain-events, decider, time-provider, concurrency, adr]
 ---
@@ -10,7 +10,7 @@ tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immut
 
 The [domain model](../08-crosscutting-concepts.md#domain-model) section of chapter 08 makes aggregates rich
 and mutable: private setters, a `List<T>` behind `IReadOnlyList<T>`, and a `DomainEvents`
-list the repository clears after saving. That shape scales badly. A wide aggregate grows dozens
+list the repository empties when it saves. That shape scales badly. A wide aggregate grows dozens
 of `void` mutators, each a chance to leave the object half-changed when a rule fails midway, to
 stamp a time from an ambient clock, or to forget an event. There is no before state to diff,
 undo or audit, and a shared instance is unsafe across threads.
@@ -26,12 +26,11 @@ Until this ADR is Accepted, chapter 08's domain model remains the default for ev
 and its accepted `Order` example is not rewritten. Once Accepted, this ADR supersedes these
 parts of chapter 08: under domain code, "properties have `private set` or `init`" and
 "collections are exposed as `IReadOnlyList<T>`"; under domain model, the rule "Setters are private; collections are
-`IReadOnlyList<T>`", the `List<T>` fields behind `IReadOnlyList<T>`, the mutable
-`_domainEvents` list with `ClearDomainEvents()`, and `return new Ok<Order>(this)` after a
-mutation. The "rich entities" line in
+`IReadOnlyList<T>`", the `List<T>` fields behind `IReadOnlyList<T>`, and the mutable
+`AggregateRoot<TId>` base, whose behaviour returns a plain `Result`. The "rich entities" line in
 [04 Solution Strategy](../04-solution-strategy.md#pragmatic-domain-driven-design) and the
-[data provider](0005-persistence-and-messaging.md#data-provider) repository, which calls
-`ClearDomainEvents()` after saving, change with it.
+[data provider](0005-persistence-and-messaging.md#data-provider) repository, which saves a tracked
+instance, change with it.
 
 ## Decision
 
@@ -45,7 +44,7 @@ carries the new instance. Only the use case moves from one state to the next.
 1. **No setters and no mutable fields.** State is fixed at construction. Properties are
    get-only or `private init`; there are no `set` accessors and no non-`readonly` fields.
 2. **A behaviour returns a new instance**, never `void`: `Result<Order> Submit(DateTimeOffset
-   now)` returns `Invalid` or `Conflict` on failure and `Ok<Order>` with the new order on
+   now)` returns a `Failure` when a rule refuses and `Ok<Order>` with the new order on
    success. The receiver is unchanged after the call. A behaviour that would return a child
    (`AddLine`) returns `Result<Order>` too, because the child alone loses the new root; the
    caller reads the child from the new root.
@@ -71,7 +70,7 @@ carries the new instance. Only the use case moves from one state to the next.
 7. **Domain events travel with the new state.** A behaviour adds its events to an immutable
    `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns; the repository
    drains them into the outbox when it saves (ADR 0005), and a loaded instance has none. There
-   is no mutable event list and no `ClearDomainEvents()`. The strict alternative returns events
+   is no mutable event list. The strict alternative returns events
    apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
    `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
    ever built by folding events. Use it when a module is event-sourced; it is not the default.
@@ -79,6 +78,13 @@ carries the new instance. Only the use case moves from one state to the next.
    domain behaviour, and saves the new state with the version it loaded as the expected
    version. It never chains behaviours on a discarded result, and nothing below it holds or
    replaces "the current order".
+
+**The package.** [`JSdotNet.Domain`](../../../src/JSdotNet.Domain/README.md) ships this shape as
+`ImmutableAggregateRoot<TSelf, TId>`: `Version`, `PendingEvents`, a `Raise` that returns the next
+version, and equality by `Id`, with analyzers `JSDOM002` and `JSDOM004`–`JSDOM008` holding a
+subtype to rules 1, 2, 4 and 5. An app on the package derives from it and returns the `Result` of
+[`JSdotNet.Results`](../building-blocks/results.md); the example below predates both and is
+written out by hand, with the golden-setup template's own `Result<T>` cases.
 
 ### Example
 
@@ -192,7 +198,7 @@ public interface IOrderRepository
 
 | Layer (ADR 0003) | Holds | Changes from the mutable default |
 |---|---|---|
-| `Company.Product.Core` | Markers, `Result<T>` | None |
+| The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
 | Module `DomainModels/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
 | Module `Features/` handlers (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
 | `{Module}.Data.{Provider}` (ADR 0005) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
