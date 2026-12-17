@@ -2,16 +2,16 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>JSdotNet.AppDefaults.C4</RootNamespace>
+    <RootNamespace>JSdotNet.Generators.C4</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- A repository on an older runtime than the one this tool targets still runs it. -->
     <RollForward>LatestMajor</RollForward>
 
-    <!-- NuGet Package Metadata: a .NET tool, run with dnx JSdotNet.AppDefaults.C4 and its yes flag -->
+    <!-- NuGet Package Metadata: a .NET tool, run with dnx JSdotNet.Generators.C4 and its yes flag -->
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>jsdotnet-c4</ToolCommandName>
-    <PackageId>JSdotNet.AppDefaults.C4</PackageId>
-    <Title>JSdotNet Application Defaults C4 Generators</Title>
+    <PackageId>JSdotNet.Generators.C4</PackageId>
+    <Title>JSdotNet C4 Generators</Title>
     <Authors>Job Schepers</Authors>
     <Company>JSdotNet</Company>
     <Description>Generates the container, component and code levels of a devbook C4 model from a .NET repository: the Aspire AppHost, the .csproj graph and the domain types. The c4-containers, c4-components and c4-code skills of the jsdotnet-app-defaults MCP server run it.</Description>
@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="JSdotNet.AppDefaults.C4.Tests" />
+    <InternalsVisibleTo Include="JSdotNet.Generators.C4.Tests" />
   </ItemGroup>
 
   <ItemGroup>

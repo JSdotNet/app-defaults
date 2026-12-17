@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\JSdotNet.AppDefaults.C4\JSdotNet.AppDefaults.C4.csproj" />
+    <ProjectReference Include="..\..\src\JSdotNet.Generators.C4\JSdotNet.Generators.C4.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,9 +1,9 @@
 using System.Text.Json;
-using JSdotNet.AppDefaults.C4.Code;
-using JSdotNet.AppDefaults.C4.Components;
-using JSdotNet.AppDefaults.C4.Containers;
+using JSdotNet.Generators.C4.Code;
+using JSdotNet.Generators.C4.Components;
+using JSdotNet.Generators.C4.Containers;
 
-namespace JSdotNet.AppDefaults.C4;
+namespace JSdotNet.Generators.C4;
 
 /// <summary>
 /// <c>jsdotnet-c4 &lt;level&gt; [options]</c>: one command per generated C4 level. Exit codes:

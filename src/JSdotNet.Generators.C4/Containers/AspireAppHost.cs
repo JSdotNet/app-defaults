@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
-namespace JSdotNet.AppDefaults.C4.Containers;
+namespace JSdotNet.Generators.C4.Containers;
 
 /// <summary>What a finished process printed, and its exit code.</summary>
 internal sealed record ProcessResult(int ExitCode, string Output, string Error);

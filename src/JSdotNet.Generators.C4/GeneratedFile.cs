@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4;
+namespace JSdotNet.Generators.C4;
 
 /// <summary>The step that ends every level's run: write the file, or with --check only compare it.</summary>
 internal static class GeneratedFile

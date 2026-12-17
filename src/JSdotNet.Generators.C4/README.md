@@ -1,4 +1,4 @@
-# JSdotNet.AppDefaults.C4
+# JSdotNet.Generators.C4
 
 Generates the lower levels of a devbook C4 model from a .NET repository, as the Structurizr
 fragments under `.devbook/arc42/c4/generated/` that `workspace.dsl` includes. No person edits
@@ -6,7 +6,7 @@ what it writes. The `c4-containers`, `c4-components` and `c4-code` skills of the
 `jsdotnet-app-defaults` MCP server run it; their `reference.md` holds each level's rules.
 
 ```bash
-dnx JSdotNet.AppDefaults.C4 --yes -- <level> [options]
+dnx JSdotNet.Generators.C4 --yes -- <level> [options]
 ```
 
 | Level | Reads | Writes |

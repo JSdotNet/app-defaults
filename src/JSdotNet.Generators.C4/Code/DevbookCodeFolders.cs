@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4.Code;
+namespace JSdotNet.Generators.C4.Code;
 
 /// <summary>A code folder of a building block or a bounded context's <c>context.md</c>, and the component it documents.</summary>
 internal sealed record CodeFolder(string Folder, string Component, string Block);

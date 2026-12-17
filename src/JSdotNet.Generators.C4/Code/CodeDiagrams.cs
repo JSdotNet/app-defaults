@@ -1,7 +1,7 @@
 using System.Text;
 using Microsoft.CodeAnalysis;
 
-namespace JSdotNet.AppDefaults.C4.Code;
+namespace JSdotNet.Generators.C4.Code;
 
 /// <summary>
 /// Turns the domain types into the files the code level owns under <c>c4/generated/</c>, keyed by

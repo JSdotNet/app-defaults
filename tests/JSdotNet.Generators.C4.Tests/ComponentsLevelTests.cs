@@ -1,6 +1,6 @@
-using JSdotNet.AppDefaults.C4.Components;
+using JSdotNet.Generators.C4.Components;
 
-namespace JSdotNet.AppDefaults.C4.Tests;
+namespace JSdotNet.Generators.C4.Tests;
 
 /// <summary>
 /// The component level from the .NET project graph. The fixture repository is built in a

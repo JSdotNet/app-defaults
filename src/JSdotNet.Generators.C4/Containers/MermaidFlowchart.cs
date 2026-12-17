@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace JSdotNet.AppDefaults.C4.Containers;
+namespace JSdotNet.Generators.C4.Containers;
 
 /// <summary>A reference between two flowchart nodes.</summary>
 internal sealed record FlowEdge(string From, string To);

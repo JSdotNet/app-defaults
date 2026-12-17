@@ -1,3 +1,3 @@
-using JSdotNet.AppDefaults.C4;
+using JSdotNet.Generators.C4;
 
 return await Cli.RunAsync(args, Console.Out, Console.Error);
