@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4.Code;
+namespace JSdotNet.Generators.C4.Code;
 
 /// <summary>The part a marked type plays in its aggregate.</summary>
 internal enum Role { AggregateRoot, Entity, ValueObject, DomainEvent }

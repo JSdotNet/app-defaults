@@ -17,7 +17,7 @@ format, report lines and exit codes are in [reference.md](reference.md).
    with an `element` of `<system>.<container>` the workspace already declares, and stop for
    the person to review it.
 3. **Run the level**, which starts an isolated instance, describes it, and always stops it:
-   `dnx JSdotNet.AppDefaults.C4 --yes -- containers --apphost <AppHost.csproj>`.
+   `dnx JSdotNet.Generators.C4 --yes -- containers --apphost <AppHost.csproj>`.
    Add `--check` to compare without writing.
 4. **Handle the exit code**: `0` done, `1` drift under `--check`, `2` a bad argument or an
    unreadable mapping, `3` the instance did not start or describe; fix the cause and rerun.

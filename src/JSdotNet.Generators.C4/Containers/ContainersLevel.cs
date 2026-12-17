@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace JSdotNet.AppDefaults.C4.Containers;
+namespace JSdotNet.Generators.C4.Containers;
 
 /// <summary>
 /// The C4 container level, from an Aspire AppHost: one container per resource the person's

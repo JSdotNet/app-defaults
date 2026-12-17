@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4;
+namespace JSdotNet.Generators.C4;
 
 /// <summary>A command line of <c>--name value</c> options and bare flags, checked against what a level accepts.</summary>
 internal sealed class Arguments

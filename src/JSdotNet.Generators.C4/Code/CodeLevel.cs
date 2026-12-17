@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4.Code;
+namespace JSdotNet.Generators.C4.Code;
 
 /// <summary>
 /// The C4 code level, from the domain abstractions: loads a solution with Roslyn and writes one

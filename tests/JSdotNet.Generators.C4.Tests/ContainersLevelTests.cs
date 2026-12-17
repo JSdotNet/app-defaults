@@ -1,7 +1,7 @@
 using System.Text.Json;
-using JSdotNet.AppDefaults.C4.Containers;
+using JSdotNet.Generators.C4.Containers;
 
-namespace JSdotNet.AppDefaults.C4.Tests;
+namespace JSdotNet.Generators.C4.Tests;
 
 /// <summary>
 /// The container level from <c>aspire describe --format mermaid</c>: the fixture is the shape

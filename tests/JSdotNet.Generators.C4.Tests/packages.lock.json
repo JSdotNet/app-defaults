@@ -328,7 +328,7 @@
           "xunit.v3.runner.common": "[4.0.0]"
         }
       },
-      "jsdotnet.appdefaults.c4": {
+      "jsdotnet.generators.c4": {
         "type": "Project",
         "dependencies": {
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "[5.12.0, )",

@@ -22,7 +22,7 @@ drafts an ADR. They replace the former `code-review` and `decision-validation` s
 The server also serves each C4 skill, `SKILL.md` and `reference.md`, as a prompt of the same
 name and as `skill://<name>/<file>` resources, so a repository whose `c4-<level>` recipe names
 the skill needs no plugin (ADR 0011). The skills run the `jsdotnet-c4` tool
-([JSdotNet.AppDefaults.C4](../../src/JSdotNet.AppDefaults.C4/README.md)).
+([JSdotNet.Generators.C4](../../src/JSdotNet.Generators.C4/README.md)).
 
 ## Layout
 

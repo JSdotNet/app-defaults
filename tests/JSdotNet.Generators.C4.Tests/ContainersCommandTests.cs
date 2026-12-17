@@ -1,6 +1,6 @@
-using JSdotNet.AppDefaults.C4.Containers;
+using JSdotNet.Generators.C4.Containers;
 
-namespace JSdotNet.AppDefaults.C4.Tests;
+namespace JSdotNet.Generators.C4.Tests;
 
 /// <summary><c>jsdotnet-c4 containers</c> end to end, with the Aspire CLI replaced by a script.</summary>
 public sealed class ContainersCommandTests : IDisposable

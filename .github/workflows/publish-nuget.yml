@@ -19,7 +19,7 @@ env:
   SOLUTION_PATH: 'JSdotNet.AppDefaults.slnx'
   DEFAULTS_PROJECT_PATH: 'src/JSdotNet.AppDefaults.Mcp/JSdotNet.AppDefaults.Mcp.csproj'
   HOSTING_PROJECT_PATH: 'aspire/integrations/JSdotNet.AppDefaults.Hosting/JSdotNet.AppDefaults.Hosting.csproj'
-  C4_PROJECT_PATH: 'src/JSdotNet.AppDefaults.C4/JSdotNet.AppDefaults.C4.csproj'
+  C4_PROJECT_PATH: 'src/JSdotNet.Generators.C4/JSdotNet.Generators.C4.csproj'
 
 permissions:
   contents: write
@@ -52,7 +52,7 @@ jobs:
             hosting:
               - 'aspire/integrations/**'
             c4:
-              - 'src/JSdotNet.AppDefaults.C4/**'
+              - 'src/JSdotNet.Generators.C4/**'
 
   # 2. Build, test and pack (always runs)
   build-test:
@@ -108,7 +108,7 @@ jobs:
             tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj \
             tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj \
             tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj \
-            tests/JSdotNet.AppDefaults.C4.Tests/JSdotNet.AppDefaults.C4.Tests.csproj; do
+            tests/JSdotNet.Generators.C4.Tests/JSdotNet.Generators.C4.Tests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
               --coverlet \
@@ -287,7 +287,7 @@ jobs:
 
       - name: Push to NuGet.org
         run: |
-          dotnet nuget push ./artifacts/JSdotNet.AppDefaults.C4.*.nupkg \
+          dotnet nuget push ./artifacts/JSdotNet.Generators.C4.*.nupkg \
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
@@ -324,7 +324,7 @@ jobs:
             ### Published packages
             ${{ needs.publish-defaults.result == 'success' && format('- **JSdotNet.AppDefaults.Mcp** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Mcp/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Mcp - not updated' }}
             ${{ needs.publish-hosting.result == 'success' && format('- **JSdotNet.AppDefaults.Hosting** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Hosting/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Hosting - not updated' }}
-            ${{ needs.publish-c4.result == 'success' && format('- **JSdotNet.AppDefaults.C4** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.C4/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.C4 - not updated' }}
+            ${{ needs.publish-c4.result == 'success' && format('- **JSdotNet.Generators.C4** [{0}](https://www.nuget.org/packages/JSdotNet.Generators.C4/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Generators.C4 - not updated' }}
 
             ### Build info
             | | |

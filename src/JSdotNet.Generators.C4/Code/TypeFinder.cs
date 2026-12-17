@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.MSBuild;
 
-namespace JSdotNet.AppDefaults.C4.Code;
+namespace JSdotNet.Generators.C4.Code;
 
 /// <summary>A type with the role it plays in its aggregate and the repository-relative file that declares it.</summary>
 internal sealed record DomainType(INamedTypeSymbol Symbol, Role Role, string File)

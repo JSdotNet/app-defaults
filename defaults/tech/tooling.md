@@ -1,6 +1,6 @@
 ---
 title: "Tooling Technologies"
-date: 2026-12-15
+date: 2026-12-17
 status: Accepted
 tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4]
 ---
@@ -26,7 +26,7 @@ layers: [technology-graph.md](technology-graph.md).
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
 - **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
 
-## JSdotNet.AppDefaults.C4
+## JSdotNet.Generators.C4
 
 - **Rating:** adopted (`jsdotnet-c4`, run through `dnx`)
 - **Depends on:** [Aspire](#aspire)

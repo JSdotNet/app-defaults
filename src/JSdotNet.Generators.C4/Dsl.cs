@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace JSdotNet.AppDefaults.C4;
+namespace JSdotNet.Generators.C4;
 
 /// <summary>A child element a generated file declares inside the hand-written element it reopens.</summary>
 internal sealed record DslChild(string Parent, string Local, string Line);

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace JSdotNet.AppDefaults.C4.Components;
+namespace JSdotNet.Generators.C4.Components;
 
 /// <summary>What a project file says about itself, read with no build. <c>Path</c> is repository-relative with <c>/</c>.</summary>
 internal sealed record ProjectFile(string Path, string? Description, IReadOnlyList<string> References, IReadOnlyList<string> Tags);

@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using JSdotNet.AppDefaults.C4.Code;
+using JSdotNet.Generators.C4.Code;
 
-namespace JSdotNet.AppDefaults.C4.Tests;
+namespace JSdotNet.Generators.C4.Tests;
 
 /// <summary>
 /// The code level against <c>fixtures/code/shop/</c>: three projects whose types carry the markers

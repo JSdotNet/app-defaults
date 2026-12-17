@@ -1,6 +1,6 @@
 ---
 title: "Technology Graph"
-date: 2026-12-16
+date: 2026-12-17
 status: Accepted
 tags: [tech, technology-graph, ratings, adopted, hold, packages, tech-radar]
 ---
@@ -68,7 +68,7 @@ graph LR
   end
   subgraph tooling[tooling.md]
     aspire[Aspire 17]
-    c4[JSdotNet.AppDefaults.C4] --> aspire
+    c4[JSdotNet.Generators.C4] --> aspire
   end
   subgraph testing[testing.md]
     xunit[xUnit v3 on MTP]

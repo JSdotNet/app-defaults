@@ -29,7 +29,9 @@ and the domain types.
 
 The three skills are served by the `jsdotnet-app-defaults` server (prompts and `skill://`
 resources) and the `app-defaults` plugin, and each runs the `jsdotnet-c4` tool through `dnx`
-(`dnx JSdotNet.AppDefaults.C4 --yes -- <level>`). Each repository recipe at
+(`dnx JSdotNet.Generators.C4 --yes -- <level>`). The tool runs on any .NET repository with a
+devbook, so its package id says only what it does; it was renamed from `JSdotNet.AppDefaults.C4` on
+2026-12-17, and the command stayed `jsdotnet-c4`. Each repository recipe at
 `.agents/skills/c4-<level>.md` names the skill of the same name. CI runs the components and
 code levels with `--check`, which fails a pull request whose fragment is stale; the container
 level, which starts the AppHost, runs with devbook's `c4-update`.
@@ -80,7 +82,7 @@ generated file.
 
 ## References
 
-- [JSdotNet.AppDefaults.C4](../../../src/JSdotNet.AppDefaults.C4/README.md)
+- [JSdotNet.Generators.C4](../../../src/JSdotNet.Generators.C4/README.md)
 - [c4-containers](../../../plugins/app-defaults/skills/c4-containers/SKILL.md),
   [c4-components](../../../plugins/app-defaults/skills/c4-components/SKILL.md),
   [c4-code](../../../plugins/app-defaults/skills/c4-code/SKILL.md)

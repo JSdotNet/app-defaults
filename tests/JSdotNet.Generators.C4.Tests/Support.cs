@@ -1,6 +1,6 @@
-using JSdotNet.AppDefaults.C4.Containers;
+using JSdotNet.Generators.C4.Containers;
 
-namespace JSdotNet.AppDefaults.C4.Tests;
+namespace JSdotNet.Generators.C4.Tests;
 
 /// <summary>A throwaway repository folder, removed on dispose.</summary>
 internal sealed class TempRepository : IDisposable

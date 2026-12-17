@@ -1,4 +1,4 @@
-namespace JSdotNet.AppDefaults.C4;
+namespace JSdotNet.Generators.C4;
 
 /// <summary>
 /// What the generators read from a devbook chapter: its <c>#</c> heading and its <c>```meta</c>
