@@ -84,7 +84,7 @@ carries the new instance. Only the use case moves from one state to the next.
 version, and equality by `Id`, with analyzers `JSDOM002` and `JSDOM004`–`JSDOM008` holding a
 subtype to rules 1, 2, 4 and 5. An app on the package derives from it and returns the `Result` of
 [`JSdotNet.Results`](../building-blocks/results.md); the example below predates both and is
-written out by hand, with the golden-setup template's own `Result<T>` cases.
+written out by hand, with a `Result<T>` whose cases are its own.
 
 ### Example
 

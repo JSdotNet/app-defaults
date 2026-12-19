@@ -1,6 +1,8 @@
 using Company.Product.Abstractions.DataTransferObjects;
 using Company.Product.Core;
 using Company.Product.Features.GetItemById;
+using Company.Product.ServiceDefaults;
+using JSdotNet.Results;
 
 namespace Company.Product.Api.Features.GetItemById;
 
@@ -19,8 +21,6 @@ internal static class GetItemByIdEndpoint
         await handler.Handle(new GetItemByIdQuery(id), cancellationToken) switch
         {
             Ok<ItemDto> ok => TypedResults.Ok(ok.Value),
-            NotFound => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound),
-            Invalid invalid => TypedResults.ValidationProblem(invalid.Errors),
-            Conflict => TypedResults.Problem(statusCode: StatusCodes.Status409Conflict),
+            Failure failure => failure.ToProblem(),
         };
 }

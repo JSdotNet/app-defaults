@@ -1,3 +1,5 @@
+using JSdotNet.Results;
+
 namespace Company.Product.Core;
 
 /// <summary>Handles one command; called directly by its endpoint, no mediator (ADR 0006).</summary>
