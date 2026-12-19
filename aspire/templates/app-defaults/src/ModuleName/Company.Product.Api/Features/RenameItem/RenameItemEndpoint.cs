@@ -1,6 +1,8 @@
 using Company.Product.Abstractions.DataTransferObjects;
 using Company.Product.Core;
 using Company.Product.Features.RenameItem;
+using Company.Product.ServiceDefaults;
+using JSdotNet.Results;
 
 namespace Company.Product.Api.Features.RenameItem;
 
@@ -20,10 +22,6 @@ internal static class RenameItemEndpoint
         await handler.Handle(new RenameItemCommand(id, request.Name, request.Version), cancellationToken) switch
         {
             Ok<ItemDto> ok => TypedResults.Ok(ok.Value),
-            NotFound => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound),
-            Invalid invalid => TypedResults.ValidationProblem(invalid.Errors),
-            Conflict => TypedResults.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                detail: "The item changed after it was read; read it again and retry."),
+            Failure failure => failure.ToProblem(),
         };
 }

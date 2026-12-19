@@ -1,5 +1,6 @@
 using Company.Product.Abstractions.DataTransferObjects;
-using Company.Product.Core;
+using JSdotNet.Domain.Entities;
+using JSdotNet.Results;
 
 namespace Company.Product.DomainModels;
 
@@ -23,40 +24,35 @@ public sealed class Item : IAggregateRoot
 
     /// <summary>
     /// Concurrency token (ADR 0005): every change increments it, the client sends back the value it
-    /// read, and a stale value becomes <see cref="Conflict"/>.
+    /// read, and a stale value becomes <see cref="ItemErrors.Stale"/>.
     /// </summary>
     public int Version { get; private set; }
 
     public static Result<Item> Create(string name, DateTimeOffset now) =>
-        Validate(name) is { } invalid
-            ? invalid
-            : new Ok<Item>(new Item(Guid.CreateVersion7(now), name.Trim(), now));
+        IsValidName(name)
+            ? new Item(Guid.CreateVersion7(now), name.Trim(), now)
+            : ItemErrors.NameInvalid;
 
     /// <summary>Renames the item when <paramref name="expectedVersion"/> is the version it holds.</summary>
     public Result<Item> Rename(string name, int expectedVersion)
     {
         if (expectedVersion != Version)
         {
-            return new Conflict();
+            return ItemErrors.Stale;
         }
 
-        if (Validate(name) is { } invalid)
+        if (!IsValidName(name))
         {
-            return invalid;
+            return ItemErrors.NameInvalid;
         }
 
         Name = name.Trim();
         Version++;
-        return new Ok<Item>(this);
+        return this;
     }
 
     public ItemDto ToDto() => new(Id, Name, CreatedAt, Version);
 
-    private static Invalid? Validate(string name) =>
-        string.IsNullOrWhiteSpace(name) || name.Length > MaxNameLength
-            ? new Invalid(new Dictionary<string, string[]>
-            {
-                [nameof(Name)] = [$"Name is required and at most {MaxNameLength} characters."],
-            })
-            : null;
+    private static bool IsValidName(string name) =>
+        !string.IsNullOrWhiteSpace(name) && name.Length <= MaxNameLength;
 }

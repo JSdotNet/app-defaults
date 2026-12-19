@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Result types, handler interfaces and domain marker interfaces every module shares.</Description>
+    <Description>The handler interfaces every module shares, with the JSdotNet.Results and JSdotNet.Domain packages.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JSdotNet.Domain" />
+    <PackageReference Include="JSdotNet.Results" />
+  </ItemGroup>
 
 </Project>
