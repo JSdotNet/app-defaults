@@ -35,6 +35,7 @@ jobs:
       defaults: ${{ steps.filter.outputs.defaults }}
       hosting: ${{ steps.filter.outputs.hosting }}
       c4: ${{ steps.filter.outputs.c4 }}
+      domain: ${{ steps.filter.outputs.domain }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,6 +54,10 @@ jobs:
               - 'aspire/integrations/**'
             c4:
               - 'src/JSdotNet.Generators.C4/**'
+            domain:
+              - 'src/JSdotNet.Results*/**'
+              - 'src/JSdotNet.Domain*/**'
+              - 'src/JSdotNet.Validation*/**'
 
   # 2. Build, test and pack (always runs)
   build-test:
@@ -183,7 +188,7 @@ jobs:
           path: ./artifacts/*.nupkg
           retention-days: 7
 
-      # Kept out of ./artifacts, whose packages the GitHub release attaches: nothing publishes these yet.
+      # Kept out of ./artifacts, whose packages the GitHub release attaches: publish-domain pushes these.
       - name: Pack the domain packages
         run: |
           for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
@@ -322,15 +327,56 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
+  # 3b3. Publish the five domain packages (only when one of them changed)
+  publish-domain:
+    name: Publish domain packages
+    runs-on: ubuntu-latest
+    needs: [detect-changes, build-test]
+    permissions:
+      contents: read
+      id-token: write
+    if: |
+      needs.detect-changes.outputs.domain == 'true' ||
+      (github.event_name == 'workflow_dispatch' && inputs.since == '')
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Download the domain packages
+        uses: actions/download-artifact@v4
+        with:
+          name: domain-${{ needs.build-test.outputs.fullSemVer }}
+          path: ./artifacts-domain
+
+      - name: Log in to NuGet.org (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: JSdotNet
+
+      - name: Push to NuGet.org
+        run: |
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
+            # A digit after the id keeps JSdotNet.Domain from matching JSdotNet.Domain.Testing.
+            dotnet nuget push ./artifacts-domain/$id.[0-9]*.nupkg \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+
   # 4. GitHub Release (only when at least one package was published)
   create-release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
-    needs: [build-test, publish-defaults, publish-hosting, publish-c4]
+    needs: [build-test, publish-defaults, publish-hosting, publish-c4, publish-domain]
     if: |
       always() &&
       needs.build-test.result == 'success' &&
-      (needs.publish-defaults.result == 'success' || needs.publish-hosting.result == 'success' || needs.publish-c4.result == 'success')
+      (needs.publish-defaults.result == 'success' || needs.publish-hosting.result == 'success' || needs.publish-c4.result == 'success' || needs.publish-domain.result == 'success')
     steps:
       - name: Download NuGet packages
         uses: actions/download-artifact@v4
@@ -353,6 +399,11 @@ jobs:
             ${{ needs.publish-defaults.result == 'success' && format('- **JSdotNet.AppDefaults.Mcp** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Mcp/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Mcp - not updated' }}
             ${{ needs.publish-hosting.result == 'success' && format('- **JSdotNet.AppDefaults.Hosting** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Hosting/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Hosting - not updated' }}
             ${{ needs.publish-c4.result == 'success' && format('- **JSdotNet.Generators.C4** [{0}](https://www.nuget.org/packages/JSdotNet.Generators.C4/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Generators.C4 - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Results** [{0}](https://www.nuget.org/packages/JSdotNet.Results/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Results - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Domain** [{0}](https://www.nuget.org/packages/JSdotNet.Domain/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Domain - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Domain.Testing** [{0}](https://www.nuget.org/packages/JSdotNet.Domain.Testing/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Domain.Testing - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation** [{0}](https://www.nuget.org/packages/JSdotNet.Validation/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation.Blazor** [{0}](https://www.nuget.org/packages/JSdotNet.Validation.Blazor/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation.Blazor - not updated' }}
 
             ### Build info
             | | |
@@ -365,14 +416,14 @@ jobs:
   # 5. Report pipeline failure as a GitHub issue
   report-failure:
     name: Report Pipeline Failure
-    needs: [build-test, publish-defaults, publish-hosting, publish-c4, create-release]
+    needs: [build-test, publish-defaults, publish-hosting, publish-c4, publish-domain, create-release]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
       - name: Explain a refused push
-        if: needs.publish-defaults.result == 'failure' || needs.publish-hosting.result == 'failure' || needs.publish-c4.result == 'failure'
+        if: needs.publish-defaults.result == 'failure' || needs.publish-hosting.result == 'failure' || needs.publish-c4.result == 'failure' || needs.publish-domain.result == 'failure'
         run: |
           echo "::error title=A publish job failed::A 403 on the push, after a successful NuGet.org login, usually means the trusted publishing policy of nuget.org account JSdotNet does not cover that package id. Add the id, or JSdotNet.* for all of them, under Glob Patterns and Packages in the policy, keep its scope on Push new packages and package versions, then re-run the failed jobs."
 
