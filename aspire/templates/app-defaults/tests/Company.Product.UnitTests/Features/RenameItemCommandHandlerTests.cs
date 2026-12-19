@@ -1,7 +1,7 @@
 using Company.Product.Abstractions.DataTransferObjects;
-using Company.Product.Core;
 using Company.Product.DomainModels;
 using Company.Product.Features.RenameItem;
+using JSdotNet.Results;
 using NSubstitute;
 using Xunit;
 
@@ -39,7 +39,7 @@ public sealed class RenameItemCommandHandlerTests
 
         var result = await handler.Handle(new RenameItemCommand(_item.Id, "Renamed", 7), TestContext.Current.CancellationToken);
 
-        Assert.IsType<Conflict>(result.Value);
+        Assert.Equal([ItemErrors.Stale], Assert.IsType<Failure>(result.Value).Errors);
         Assert.Equal("Original", _item.Name);
         await _items.DidNotReceiveWithAnyArgs().SaveAsync(default!, TestContext.Current.CancellationToken);
     }
@@ -52,7 +52,7 @@ public sealed class RenameItemCommandHandlerTests
 
         var result = await handler.Handle(new RenameItemCommand(_item.Id, "Renamed", 0), TestContext.Current.CancellationToken);
 
-        Assert.IsType<Conflict>(result.Value);
+        Assert.Equal([ItemErrors.Stale], Assert.IsType<Failure>(result.Value).Errors);
     }
 
     [Fact]
@@ -62,6 +62,6 @@ public sealed class RenameItemCommandHandlerTests
 
         var result = await handler.Handle(new RenameItemCommand(Guid.NewGuid(), "Renamed", 0), TestContext.Current.CancellationToken);
 
-        Assert.IsType<NotFound>(result.Value);
+        Assert.Equal([ItemErrors.NotFound], Assert.IsType<Failure>(result.Value).Errors);
     }
 }

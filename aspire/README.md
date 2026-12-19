@@ -45,7 +45,7 @@ Contoso.Orders/
 ├── src/
 │   ├── Aspire/Contoso.Orders.AppHost/         # Microsoft.NET.Sdk, AddDotnetProject, SQL Server
 │   ├── Aspire/Contoso.Orders.ServiceDefaults/
-│   ├── Core/Contoso.Orders.Core/              # union Result<T>, handler interfaces
+│   ├── Core/Contoso.Orders.Core/              # handler interfaces, JSdotNet.Results, JSdotNet.Domain
 │   └── Orders/                                # module name = last segment of the app name
 │       ├── Contoso.Orders/                    # domain model, feature slices, ports
 │       ├── Contoso.Orders.Abstractions/
