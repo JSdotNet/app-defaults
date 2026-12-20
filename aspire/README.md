@@ -73,6 +73,19 @@ own ADR (ADR 0005).
   `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the
   version the client read, the aggregate increments it, and a stale version or a
   `DbUpdateConcurrencyException` becomes a 409 Problem Details (ADR 0005).
+- **Named rules** — `ItemRules.NameIsRequiredAndBounded` is a `Guard<string>` from
+  `JSdotNet.Domain` that `Item.Create` and `Item.Rename` enforce, and that both commands ask
+  first through `[Rule<T>]`, so the pipeline refuses a bad name with the same code before
+  anything loads. Its id is the error code; `[ProofFact]` tests from `JSdotNet.Domain.Testing`
+  prove it at the aggregate and at each command, with a `RuleCoverageGate` failing on any rule or
+  adapter left unproved ([chapter 08](../defaults/arc42/08-crosscutting-concepts.md#rules-and-results)).
+  The stale-version check stays a 409 conflict, not a rule: it is a race between writers, not an
+  invariant of the item.
+- **Module name in ids** — a rule id's first part, and the Aspire resource names
+  (`{module}-db`, `{module}-api`), are the module name in kebab case, the shape `JSDOM001` and
+  Aspire accept: capitals are split and underscores become hyphens, so `Acme.Order_Management`
+  and `Acme.OrderManagement` both give `order-management`, and `Acme.HRPortal` gives
+  `hr-portal`. Routes, the schema and the meter keep the lower-cased name.
 - **Handler pipeline** — `Core` holds the
   [Handler Pipeline](../defaults/arc42/building-blocks/handler-pipeline.md) block without
   `AddEventHandlers` and the outbox, because the sample raises no event. The architecture tests check

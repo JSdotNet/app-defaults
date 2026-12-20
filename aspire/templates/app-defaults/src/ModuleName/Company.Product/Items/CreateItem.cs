@@ -1,8 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using Company.Product.Core;
 using Company.Product.Items.Domain;
 using Company.Product.ServiceDefaults;
+using JSdotNet.Domain.Rules;
 using JSdotNet.Results;
+using JSdotNet.Validation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -13,7 +14,19 @@ namespace Company.Product.Items;
 public static class CreateItem
 {
     [ValidatableType]
-    public sealed record Command([Required, StringLength(Item.MaxNameLength)] string Name);
+    public sealed record Command([Rule<NameIsRequiredAndBounded>] string Name);
+
+    /// <summary>Asks <see cref="ItemRules.NameIsRequiredAndBounded"/> before anything loads; the aggregate asks it again.</summary>
+    internal sealed class NameIsRequiredAndBounded : RuleAdapter<Command, string>
+    {
+        protected override Guard<string> Guard => ItemRules.NameIsRequiredAndBounded;
+
+        protected override bool TryMap(Command command, out string name)
+        {
+            name = command.Name;
+            return true;
+        }
+    }
 
     public sealed record Response(Guid Id, string Name, DateTimeOffset CreatedAt, int Version);
 

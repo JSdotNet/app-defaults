@@ -41,7 +41,7 @@ public sealed class CreateItemTests
 
         var result = await handler.Handle(new CreateItem.Command(" "), TestContext.Current.CancellationToken);
 
-        Assert.Equal([ItemErrors.NameInvalid], Assert.IsType<Failure>(result.Value).Errors);
+        Assert.Equal(ItemRules.NameIsRequiredAndBounded.Id, Assert.IsType<Failure>(result.Value).Error.Code);
         _items.DidNotReceiveWithAnyArgs().Add(default!);
         await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(TestContext.Current.CancellationToken);
     }
