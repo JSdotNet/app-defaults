@@ -6,18 +6,19 @@ tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions
 ---
 # ADR 0005: Persistence
 
-EF Core is the only data-access library. Each module owns its data, a command is one transaction, and a
-query reads through a port without loading an aggregate.
+Data access is EF Core. Each module owns its data, a command handler saves its changes in one
+transaction, and a query reads through a port without loading an aggregate.
 
 ## Why
 
 - A module that owns its tables can change them without asking another module.
-- A repository that commits on its own can save half of a change. With one transaction per command,
-  everything is saved or nothing is.
+- A repository that saves on its own can save half of a change. With one save per command, everything
+  is saved or nothing is.
 - Two people can edit the same record. The concurrency token refuses the second save instead of losing
   the first.
 - A migration run by the app at startup runs once per instance and can fail half-way through a release.
-- Each app needs another database, so this record fixes the pattern and leaves the product to the app.
+- The pattern outlives the choice of database, so this record fixes the pattern and the database is a
+  decision of its own.
 
 ## Rejected
 
@@ -33,7 +34,7 @@ query reads through a port without loading an aggregate.
 
 - The module's project references the database provider, so every host of the module carries it
   until storage is split out.
-- EF Core-only rules out hand-tuned SQL libraries; a hot path uses EF Core raw SQL instead.
+- A hot path uses EF Core raw SQL.
 - Nothing remote fits inside a command, so a use case that calls another system is split around the
   transaction.
 - A read port repeats what the aggregate computes, such as a total.
@@ -43,16 +44,16 @@ query reads through a port without loading an aggregate.
 
 **Persistence.**
 
-- EF Core is the only data-access library. It is used only under a module's `Storage/` folder
+- EF Core is used only under a module's `Storage/` folder
   (ADR 0003), or in the [data project](#when-storage-is-a-project-of-its-own) that replaces it,
   never under `Domain/` or in a use case, and mapping is configured outside the entities. The Api
   only registers the `DbContext`.
 - Each module owns its schema, migrations and repositories, and never touches another
   module's tables.
-- Each app chooses its database and records the choice in its own ADR; Aspire hosts it
-  locally (ADR 0002).
+- The database is chosen in an ADR of its own; Aspire hosts it
+  locally (ADR 0004).
 - Every aggregate has a concurrency token. A stale write returns 409 Problem Details
-  (ADR 0007), and clients send back the version they read.
+  (ADR 0009), and clients send back the version they read.
 - Migrations run through a migration-runner resource in the AppHost that the API waits for;
   the API never migrates on startup.
 - Roll back a deployment only while the schema is unchanged. After a migration has run, fix
@@ -60,17 +61,18 @@ query reads through a port without loading an aggregate.
 
 **Unit of work.**
 
-- A command runs on one connection and in one transaction, opened by the unit-of-work decorator of
-  the [handler pipeline](../building-blocks/handler-pipeline.md#unit-of-work-and-events) (ADR 0006).
-  A DI scope does not open it, because a scope can outlive a command: a Blazor circuit's lives as
-  long as the circuit.
-- Repositories enlist in that unit of work. None opens a connection or a transaction of its own.
-- A repository hands the unit of work each aggregate it saves, so the aggregate's events are taken
-  inside the transaction.
+- A command handler saves its module's [unit of work](../building-blocks/handler-pipeline.md#unit-of-work-and-events)
+  once, as its last step (ADR 0007): its domain events are handled, then every change is written in
+  one `SaveChanges`, one transaction. Commands of one module that must commit together share a
+  transaction through `InTransactionAsync`; modules never share one.
+- Repositories load and add on the `DbContext` the unit of work saves. None calls `SaveChanges` or
+  opens a connection or a transaction of its own.
+- A repository hands the unit of work each aggregate it loads or adds, so the aggregate's events are
+  taken before the save.
 - A query opens no transaction. Its handler projects columns straight into its own `Response`
   through a [read port](#read-side) and loads no aggregate.
 
-Domain events, the outbox and integration events are in [ADR 0019](0019-messaging.md).
+Domain events, the outbox and integration events are in [ADR 0008](0008-messaging.md).
 
 ### Data provider
 
@@ -89,7 +91,7 @@ Company.Product.Orders/
     ├── OrderRepository.cs        # implements IOrderRepository, for commands
     ├── OrdersDbContext.cs
     ├── OrdersOutbox.cs           # only in a module with a [Durable] handler
-    └── OrdersUnitOfWork.cs       # the transaction the handler pipeline runs a command in
+    └── OrdersUnitOfWork.cs       # implements IOrdersUnitOfWork: the save a command handler ends with
 ```
 
 In a module with several areas, each aggregate's configuration, repository and reads live in
@@ -107,10 +109,8 @@ technology, named after its database (`Postgres`, `SqlServer`, `Cosmos`):
   `Add{Module}Module()`.
 - It implements the module's repository and read ports, its unit of work and its outbox. The module references neither the project nor any
   storage package.
-- The module cannot name a class of the data project, so it declares the unit of work as a port,
-  `IOrdersUnitOfWork : IUnitOfWork` (or `: IOutboxUnitOfWork`), and registers
-  `AddHandlers<IOrdersUnitOfWork>` and `AddEventHandlers<IOrdersUnitOfWork>`. `Add{Module}Data()`
-  registers the class as scoped, and the port as that same instance.
+- It implements the module's unit of work port, `IOrdersUnitOfWork`, and `Add{Module}Data()` registers
+  it.
 - The unit of work and the outbox shown below are for a relational database. Cosmos DB has one
   transaction per partition, so a Cosmos data project brings its own version of both and records its
   limits in the app's ADR.
@@ -143,41 +143,31 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
         builder.Property(l => l.Id).ValueGeneratedNever();
 }
 
-internal sealed class OrderRepository(OrdersDbContext db, OrdersUnitOfWork unitOfWork) : IOrderRepository
+internal sealed class OrderRepository(OrdersDbContext db, IOrdersUnitOfWork unitOfWork) : IOrderRepository
 {
-    public Task<Order?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        db.Orders.Include(o => o.Lines).SingleOrDefaultAsync(o => o.Id == id, ct);
-
-    // false: another write changed the order after it was read; the handler returns Conflict.
-    public async Task<bool> SaveAsync(Order order, CancellationToken ct)
+    public async Task<Order?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        var root = db.Entry(order);
-        if (root.State == EntityState.Detached)
-            db.Add(order); // a new order
-        else if (root.State == EntityState.Unchanged)
-            root.State = EntityState.Modified; // only a line changed: the order's version still moves
+        var order = await db.Orders.Include(o => o.Lines).SingleOrDefaultAsync(o => o.Id == id, ct);
+        if (order is not null)
+            unitOfWork.Track(order); // its events are handled when the handler saves
+        return order;
+    }
 
-        try
-        {
-            await db.SaveChangesAsync(ct); // writes inside the command's transaction, commits nothing
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return false;
-        }
-
-        unitOfWork.Track(order); // the events decorator takes its events from here
-        return true;
+    public void Add(Order order)
+    {
+        db.Add(order);
+        unitOfWork.Track(order);
     }
 }
 ```
 
-The repository and the unit of work share the `DbContext` of the command's scope. That is how the
-repository enlists: every statement runs on the connection and transaction the unit of work opened.
-Every save writes the root's row, so the concurrency token guards the whole aggregate and not only the
-root's own columns. The repository never calls `DequeueEvents()`; the
-[events decorator](../building-blocks/handler-pipeline.md#unit-of-work-and-events) does, for every
-aggregate the command saved.
+The repository and the unit of work share the `DbContext` of the command's scope, so the handler's one
+`SaveChangesAsync` writes what the repositories loaded and added. The unit of work marks every tracked
+root as modified before it saves, so the concurrency token guards the whole aggregate and not only the
+root's own columns; a stale token comes back as `Conflict`, which the handler maps to its aggregate's
+error. The repository never calls `DequeueEvents()`; the
+[unit of work](../building-blocks/handler-pipeline.md#unit-of-work-and-events) does, for every
+aggregate it tracks.
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
 model can hold as a number, such as SQL Server, maps `Version` with `IsConcurrencyToken()` and
@@ -257,16 +247,16 @@ Both ways can write twice, so the write is idempotent.
 - The domain assigns every id, so each key of a domain type maps with `ValueGeneratedNever()`; without
   it EF Core takes a new child entity of a loaded aggregate for an existing row.
 - The module owns its schema; it never reads or writes another module's tables.
-- Every aggregate has a concurrency token; a stale write becomes `Conflict` and a 409. The
-  repository catches `DbUpdateConcurrencyException`; it never reaches the Api.
-- A repository opens no connection or transaction, commits nothing and dispatches no event. It hands
-  each aggregate it saved to the unit of work.
-- A query handler takes a read port, never a repository or a `DbContext`. A read port changes nothing
-  and uses no second data-access library.
+- Every aggregate has a concurrency token; a stale write becomes `Conflict` and a 409. The unit of
+  work catches `DbUpdateConcurrencyException`; it never reaches the Api.
+- A repository saves nothing, opens no connection or transaction and dispatches no event. It hands
+  each aggregate it loads or adds to the unit of work.
+- A query handler takes a read port, never a repository, a unit of work or a `DbContext`. A read port
+  changes nothing.
 - Architecture tests hold two of these: no query handler takes a repository, and no type in
   `Storage/` but the unit of work begins a transaction.
 - Migrations live here and run through the `MigrationRunner` resource in the
-  [AppHost](0002-aspire-configuration-and-infrastructure.md#apphost), in every environment, local included; the Api never migrates on
+  [AppHost](0004-aspire-configuration-and-infrastructure.md#apphost), in every environment, local included; the Api never migrates on
   startup.
 - A migration is generated in the same change as the model change, named for its business
   intent and reviewed like code; an operation that loses data is called out in the pull
@@ -277,10 +267,3 @@ Both ways can write twice, so the write is idempotent.
 ### Further reading
 
 - [EF Core concurrency conflicts](https://learn.microsoft.com/ef/core/saving/concurrency)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | One transaction per command, queries through a read port, storage inside the module; messaging moved to ADR 0019. | Repositories committed on their own, and messaging is a concern of its own. |
-| 2026-11-19 | EF Core only, with a concurrency token and a migration runner. | Mixed data-access libraries and lost updates. |

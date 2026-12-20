@@ -5,13 +5,49 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Company.Product.Items.Storage;
 
-/// <summary>The one transaction the handler pipeline runs a command in (ADR 0005).</summary>
-internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db) : IUnitOfWork
+/// <summary>The work of one command over the module's DbContext; the handler saves it (ADR 0005).</summary>
+internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDispatcher events) : IModuleNameUnitOfWork
 {
+    private static readonly Error _stale = Error.Conflict(
+        "modulename.stale-version", "The data changed after it was read; read it again and retry.");
+
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
 
-    public Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
+    public void Track(IVersionedAggregateRoot aggregate)
+    {
+        _tracked.Remove(aggregate);
+        _tracked.Add(aggregate);
+    }
+
+    public async Task<Result> SaveChangesAsync(CancellationToken ct)
+    {
+        while (DequeueEvents() is { Count: > 0 } raised) // a reaction may raise more
+        {
+            if (await events.DispatchAsync(raised, ct) is Failure refused)
+            {
+                return refused; // nothing was written
+            }
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(ct); // one transaction of its own, or joins InTransactionAsync's
+            return Result.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return _stale;
+        }
+    }
+
+    public Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is not null)
+        {
+            return work(ct); // an outer handler opened it
+        }
+
+        return db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
             db.ChangeTracker.Clear(); // a retry starts from nothing
             _tracked.Clear();
@@ -28,17 +64,8 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db) : IUnitOfWork
 
             return result;
         }, ct);
-
-    public void Track(IVersionedAggregateRoot aggregate)
-    {
-        _tracked.Remove(aggregate);
-        _tracked.Add(aggregate);
     }
 
-    public IReadOnlyList<IDomainEvent> DequeueEvents()
-    {
-        List<IDomainEvent> events = [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
-        _tracked.Clear();
-        return events;
-    }
+    private List<IDomainEvent> DequeueEvents() =>
+        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
 }

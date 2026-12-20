@@ -1,17 +1,17 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Company.Product.Core;
 
-/// <summary>Wraps every handler of a module in the same decorators (building block Handler Pipeline, ADR 0006).</summary>
+/// <summary>Wraps every handler of a module in its kind's decorators (building block Handler Pipeline, ADR 0007).</summary>
 public static class HandlerPipeline
 {
-    /// <summary>
-    /// Registers the handlers <paramref name="register"/> adds, each wrapped from outer to inner in
-    /// tracing, validation and errors, and a command also in its unit of work and events.
-    /// </summary>
-    public static IServiceCollection AddHandlers<TUnitOfWork>(
-        this IServiceCollection services, Action<IServiceCollection> register)
-        where TUnitOfWork : class, IUnitOfWork
+    // Outer to inner. Each kind has its own list, so a decorator joins one without the other.
+    private static readonly Type[] _commands = [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)];
+    private static readonly Type[] _queries = [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)];
+
+    /// <summary>Registers the handlers <paramref name="register"/> adds, each wrapped in its kind's decorators.</summary>
+    public static IServiceCollection AddHandlers(this IServiceCollection services, Action<IServiceCollection> register)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(register);
@@ -20,13 +20,14 @@ public static class HandlerPipeline
         register(handlers);
 
         // Inner to outer: the decorator added last runs first.
-        handlers.Decorate(typeof(ICommandHandler<,>), typeof(EventsDecorator<,,>), typeof(TUnitOfWork));
-        handlers.Decorate(typeof(ICommandHandler<,>), typeof(UnitOfWorkDecorator<,,>), typeof(TUnitOfWork));
-        foreach (var kind in new[] { typeof(ICommandHandler<,>), typeof(IQueryHandler<,>) })
+        foreach (var decorator in _commands.Reverse())
         {
-            handlers.Decorate(kind, typeof(ErrorsDecorator<,>));
-            handlers.Decorate(kind, typeof(ValidationDecorator<,>));
-            handlers.Decorate(kind, typeof(TracingDecorator<,>));
+            handlers.Decorate(typeof(ICommandHandler<,>), decorator);
+        }
+
+        foreach (var decorator in _queries.Reverse())
+        {
+            handlers.Decorate(typeof(IQueryHandler<,>), decorator);
         }
 
         foreach (var handler in handlers)
@@ -34,10 +35,11 @@ public static class HandlerPipeline
             services.Add(handler);
         }
 
+        services.TryAddScoped<DomainEventDispatcher>();
         return services;
     }
 
-    private static void Decorate(this ServiceCollection handlers, Type kind, Type decorator, params Type[] leading)
+    private static void Decorate(this ServiceCollection handlers, Type kind, Type decorator)
     {
         for (var i = 0; i < handlers.Count; i++)
         {
@@ -47,7 +49,7 @@ public static class HandlerPipeline
                 continue;
             }
 
-            var outer = decorator.MakeGenericType([.. leading, .. inner.ServiceType.GenericTypeArguments]);
+            var outer = decorator.MakeGenericType(inner.ServiceType.GenericTypeArguments);
             handlers[i] = ServiceDescriptor.Describe(
                 inner.ServiceType,
                 provider => ActivatorUtilities.CreateInstance(provider, outer, Create(provider, inner)),

@@ -24,13 +24,13 @@ The members live in the `Aspire.Hosting` namespace, so an AppHost needs no extra
 
 ## Integration
 
-- The [AppHost](../adr/0002-aspire-configuration-and-infrastructure.md#apphost) references the package
+- The [AppHost](../adr/0004-aspire-configuration-and-infrastructure.md#apphost) references the package
   and adds its database and projects through these members.
 - `aspire new` with the team's config source puts the package in a new app, and `aspire add
   JSdotNet.AppDefaults.Hosting` adds it to an existing one
   ([aspire/README.md](../../../aspire/README.md)).
 - `WithDefaultsHealthCheck` relies on the `/health` endpoint
-  [ServiceDefaults](../adr/0004-observability.md#servicedefaults) maps; `WaitFor` on such a project
+  [ServiceDefaults](../adr/0012-observability.md#servicedefaults) maps; `WaitFor` on such a project
   waits until the service is ready, not only started.
 - A default the whole team needs goes in this package, not in a per-solution `Aspire.Extensions`
   project.

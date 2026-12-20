@@ -3,7 +3,7 @@ using Aspire.Hosting.ApplicationModel;
 namespace Aspire.Hosting;
 
 /// <summary>
-/// The resource definitions every JSdotNet application shares (ADR 0002). Each one applies the
+/// The resource definitions every JSdotNet application shares (ADR 0004). Each one applies the
 /// defaults once, so an AppHost does not repeat them per resource.
 /// </summary>
 public static class AppDefaultsResourceExtensions

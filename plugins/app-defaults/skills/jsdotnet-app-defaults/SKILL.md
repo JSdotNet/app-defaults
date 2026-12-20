@@ -5,7 +5,7 @@ description: "Use the jsdotnet-app-defaults MCP server: which tool, category or 
 
 # jsdotnet-app-defaults
 
-The server's own skill (ADR 0011). Tools, categories, document ids and tags are in
+The server's own skill (ADR 0016). Tools, categories, document ids and tags are in
 [reference.md](reference.md).
 
 ## Workflow

@@ -10,7 +10,7 @@ builder.AddSqlServerDbContext<ModuleNameDbContext>("modulename-db");
 builder.Services.AddModuleNameModule();
 builder.Services.AddProblemDetails();
 
-// Every use case nests a Command or Query and a Response, so a schema is named after both (ADR 0007).
+// Every use case nests a Command or Query and a Response, so a schema is named after both (ADR 0009).
 builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = type =>
     type.Type.DeclaringType is { } useCase
         ? useCase.Name + type.Type.Name

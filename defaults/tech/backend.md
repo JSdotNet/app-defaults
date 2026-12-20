@@ -15,14 +15,14 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
 - **Used for:** an endpoint in each use case's file, native OpenAPI
   with Scalar in development, and Problem Details for every error.
-- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
+- **Why:** [ADR 0009](../arc42/adr/0009-http-api.md).
 
 ## Scalar
 
 - **Rating:** adopted (`Scalar.AspNetCore`)
 - **Depends on:** [ASP.NET Core Minimal APIs](#aspnet-core-minimal-apis), [OpenAPI](shared.md#openapi)
 - **Used for:** browsing and calling the Api from its OpenAPI document, in development only.
-- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
+- **Why:** [ADR 0009](../arc42/adr/0009-http-api.md).
 
 ## Kiota
 
@@ -30,7 +30,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
 - **Used for:** generating the C# client of an Api from its OpenAPI document, as a build step. Not a
   default yet: an app that picks it records that in its own ADR.
-- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md) requires a generated client and leaves the
+- **Why:** [ADR 0009](../arc42/adr/0009-http-api.md) requires a generated client and leaves the
   generator open.
 
 ## Entity Framework Core
@@ -48,7 +48,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** validating commands and queries in the handler pipeline, and Blazor forms:
   `[ValidatableType]` models and one `AddValidation()` call per assembly.
-- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
+- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [08 Validation](../arc42/08-crosscutting-concepts.md#validation).
 
 ## JSdotNet.Results
@@ -58,7 +58,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net), [C#](shared.md#c)
 - **Used for:** the `Result` union every handler and domain behaviour returns, with the analyzers
   `JSRES001` and `JSRES002`.
-- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
+- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [Building Block: Results](../arc42/building-blocks/results.md).
 
 ## JSdotNet.Domain
@@ -68,8 +68,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [JSdotNet.Results](#jsdotnetresults)
 - **Used for:** the aggregate and entity bases, the domain markers, and named `Guard` and `Effect`
   rules, with the `JSDOM` analyzers. `JSdotNet.Domain.Testing` proves each rule in the test run.
-- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
-  [ADR 0010](../arc42/adr/0010-testing.md),
+- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
+  [ADR 0014](../arc42/adr/0014-testing.md),
   [08 Domain model](../arc42/08-crosscutting-concepts.md#domain-model).
 
 ## JSdotNet.Validation
@@ -80,7 +80,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   [Microsoft.Extensions.Validation](#microsoftextensionsvalidation)
 - **Used for:** `CommandValidator` in the handler pipeline, and `[Rule<T>]`, which puts a domain rule on
   a command or a form. `JSdotNet.Validation.Blazor` shows an error on its field.
-- **Why:** [ADR 0006](../arc42/adr/0006-application-layer.md),
+- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [Building Block: Handler Pipeline](../arc42/building-blocks/handler-pipeline.md).
 
 ## Microsoft.Extensions.Http.Resilience
@@ -89,7 +89,16 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** the standard resilience handler on every HTTP client, from ServiceDefaults.
   Polly v8 pipelines only for non-HTTP adapters.
-- **Why:** [ADR 0018](../arc42/adr/0018-resilience.md).
+- **Why:** [ADR 0013](../arc42/adr/0013-resilience.md).
+
+## ASP.NET Core SignalR
+
+- **Rating:** adopted · **Version:** 11.0.0 (in the ASP.NET Core shared framework; the client from
+  `Microsoft.AspNetCore.SignalR.Client`)
+- **Depends on:** [ASP.NET Core Minimal APIs](#aspnet-core-minimal-apis)
+- **Used for:** the change hub of an Api host, which forwards change notices to the screens after a
+  commit; Azure SignalR Service when the Api scales out.
+- **Why:** [ADR 0008](../arc42/adr/0008-messaging.md#to-the-frontend).
 
 ## Microsoft.Extensions.ServiceDiscovery
 
@@ -97,7 +106,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** resolving a service by its AppHost resource name on every HTTP client, from
   ServiceDefaults.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
+- **Why:** [ADR 0012](../arc42/adr/0012-observability.md).
 
 ## Azure.Identity
 
@@ -105,7 +114,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** the managed identity credential for every Azure resource that supports one, instead of
   a key or connection secret.
-- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md).
 
 ## JWT bearer and OpenID Connect handlers
 
@@ -114,21 +123,21 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   [OpenID Connect and OAuth 2.1](shared.md#openid-connect-and-oauth-21)
 - **Used for:** full token validation. `Microsoft.Identity.Web` for Entra ID;
   `Microsoft.AspNetCore.Authentication.JwtBearer` and `.OpenIdConnect` for other providers.
-- **Why:** [ADR 0008](../arc42/adr/0008-security.md).
+- **Why:** [ADR 0011](../arc42/adr/0011-security.md).
 
 ## MCP C# SDK
 
 - **Rating:** adopted · **Version:** 2.x (`ModelContextProtocol`)
 - **Depends on:** [ASP.NET Core Minimal APIs](#aspnet-core-minimal-apis)
 - **Used for:** an app's MCP server, stateless Streamable HTTP inside its Api host.
-- **Why:** [ADR 0011](../arc42/adr/0011-setting-up-mcp.md).
+- **Why:** [ADR 0016](../arc42/adr/0016-setting-up-mcp.md).
 
 ## Microsoft.Extensions.AI
 
 - **Rating:** adopted
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** `IChatClient`, the only model abstraction application code sees.
-- **Why:** [ADR 0012](../arc42/adr/0012-agents-in-applications.md).
+- **Why:** [ADR 0017](../arc42/adr/0017-agents-in-applications.md).
 
 ## Microsoft Agent Framework
 
@@ -136,11 +145,11 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [Microsoft.Extensions.AI](#microsoftextensionsai)
 - **Used for:** agents and agent workflows inside an app, models from Microsoft Foundry behind
   one adapter.
-- **Why:** [ADR 0012](../arc42/adr/0012-agents-in-applications.md).
+- **Why:** [ADR 0017](../arc42/adr/0017-agents-in-applications.md).
 
 ## Aspire.Azure.AI.OpenAI and Aspire.Azure.AI.Inference
 
 - **Rating:** hold
 - **Used for:** nothing. Discontinued; `Aspire.Azure.AI.Projects` and
   `Aspire.Azure.AI.Extensions.OpenAI` replace them.
-- **Why:** [ADR 0012](../arc42/adr/0012-agents-in-applications.md).
+- **Why:** [ADR 0017](../arc42/adr/0017-agents-in-applications.md).

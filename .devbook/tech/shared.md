@@ -44,7 +44,7 @@ type: protocol
 The protocol the server speaks to agent hosts, over stdio.
 
 - **Used for** — the tools, resources, prompts and skills the server exposes.
-- **Why** — the one surface every supported agent host reads, [ADR 0011](../../defaults/arc42/adr/0011-setting-up-mcp.md).
+- **Why** — the one surface every supported agent host reads, [ADR 0016](../../defaults/arc42/adr/0016-setting-up-mcp.md).
 
 ## Structurizr DSL
 
@@ -56,4 +56,4 @@ type: format
 The C4 model format devbook reads, written by the generator and by `.devbook/arc42/workspace.dsl`.
 
 - **Used for** — the generator's output and this repository's own C4 model.
-- **Why** — devbook's workspace format, [ADR 0014](../../defaults/arc42/adr/0014-generated-c4-model.md).
+- **Why** — devbook's workspace format, [ADR 0019](../../defaults/arc42/adr/0019-generated-c4-model.md).

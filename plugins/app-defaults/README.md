@@ -21,7 +21,7 @@ application, `review-against-defaults` reviews code, a change or a design, and `
 drafts an ADR. They replace the former `code-review` and `decision-validation` skills.
 The server also serves each C4 skill, `SKILL.md` and `reference.md`, as a prompt of the same
 name and as `skill://<name>/<file>` resources, so a repository whose `c4-<level>` recipe names
-the skill needs no plugin (ADR 0011). The skills run the `jsdotnet-c4` tool
+the skill needs no plugin (ADR 0016). The skills run the `jsdotnet-c4` tool
 ([JSdotNet.Generators.C4](../../src/JSdotNet.Generators.C4/README.md)).
 
 ## Layout

@@ -1,12 +1,12 @@
 ---
-title: "ADR 0002: Aspire, Configuration and Infrastructure"
+title: "ADR 0004: Aspire, Configuration and Infrastructure"
 date: 2026-12-20
 status: Accepted
 tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, azure-container-apps, deployment, adr, orchestration]
 ---
-# ADR 0002: Aspire, Configuration and Infrastructure
+# ADR 0004: Aspire, Configuration and Infrastructure
 
-Aspire is mandatory for every app: the AppHost is the one model of its resources, from a local run to
+Aspire is mandatory: the AppHost is the one model of its resources, from a local run to
 deployment, and the only infrastructure code.
 
 ## Why
@@ -29,7 +29,7 @@ deployment, and the only infrastructure code.
 
 ## Consequences
 
-- Every app, however small, carries an AppHost.
+- The app carries an AppHost, however small it is.
 - Existing AppHosts migrate `AddProject` calls by hand; `aspire update` does not rewrite them.
 - Infrastructure limited to what Aspire models or its hooks allow.
 - The hosting default ties a deployed app to Azure.
@@ -37,7 +37,7 @@ deployment, and the only infrastructure code.
 
 ## How to apply
 
-**Aspire** is in every app, single-service ones included. The defaults follow the newest release, today
+**Aspire** is in the app, even when it is a single service. The defaults follow the newest release, today
 Aspire 17; a newer one is checked against this page.
 
 - The AppHost is a `Microsoft.NET.Sdk` project that references `Aspire.Hosting.AppHost` and
@@ -75,10 +75,10 @@ builder.Build().Run();
 and `aspire deploy` applies it with per-environment parameters. There is no second IaC tool
 and no portal change; a resource Aspire cannot model yet is added through the AppHost's
 customization hooks. Alert rules are modelled in the AppHost and deploy with it
-([ADR 0004](0004-observability.md#alerts)).
+([ADR 0012](0012-observability.md#alerts)).
 
-**Hosting.** Deployed apps run on Azure Container Apps, modelled in the AppHost with
-`Aspire.Hosting.Azure.AppContainers`. An app that needs another host records that in its own ADR.
+**Hosting.** The deployed app runs on Azure Container Apps, modelled in the AppHost with
+`Aspire.Hosting.Azure.AppContainers`.
 
 ### AppHost
 
@@ -103,9 +103,9 @@ on a laptop to `aspire deploy` in Azure.
 
 The first three packages are in every AppHost; `JSdotNet.AppDefaults.Hosting` is the
 [Aspire Hosting](../building-blocks/aspire-hosting.md) building block with the team's resource defaults. The rest follow from the app's own choices: its database
-([ADR 0005](0005-persistence.md)), a broker ([ADR 0019](0019-messaging.md)), or the desktop and phone
-host ([ADR 0009](0009-frontend.md#the-maui-host-in-the-apphost)). Versions come from
-`Directory.Packages.props` ([ADR 0016](0016-package-management.md)).
+([ADR 0005](0005-persistence.md)), a broker ([ADR 0008](0008-messaging.md)), or the desktop and phone
+host ([ADR 0010](0010-frontend.md#the-maui-host-in-the-apphost)). Versions come from
+`Directory.Packages.props` ([ADR 0002](0002-package-management.md)).
 
 #### Program.cs
 
@@ -137,18 +137,18 @@ builder.Build().Run();
 
 - Projects are added by path with `AddDotnetProject`; the Blazor web host too, with
   `.WithBrowserLogs()`. The MAUI host is
-  [added its own way](0009-frontend.md#the-maui-host-in-the-apphost).
+  [added its own way](0010-frontend.md#the-maui-host-in-the-apphost).
 - Migrations run in `Company.Product.MigrationRunner`, a worker that applies every module's
   migrations and exits; each Api waits for its completion (ADR 0005).
 - Settings and secrets are Aspire parameters; nothing secret is committed.
 - Routine development actions are resource commands (`WithCommand`), not scripts.
-- A [harness](0010-testing.md#test-harness) service can be started in place of an external one for local
+- A [harness](0014-testing.md#test-harness) service can be started in place of an external one for local
   runs.
 - Resources Aspire cannot model are added through its customization hooks, never a second IaC
   tool; alert rules are modelled here too.
 - Hot reload uses `dotnet watch` until `aspire run --watch` supports `AddDotnetProject`.
 - The E2E suite starts this host on its own ports per worktree, never a hard-coded one
-  (ADR 0010).
+  (ADR 0014).
 - A resource added, renamed or removed changes its entry in the
   [container map](../building-blocks/c4-generator.md#the-container-map) in the same pull request.
 
@@ -157,10 +157,3 @@ builder.Build().Run();
 - [Upgrade Aspire](https://aspire.dev/whats-new/upgrade-aspire/)
 - [Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options)
 - [What's new in Aspire](https://aspire.dev/whats-new/)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Resource MCP servers may write, locally only; the container map moved to its building block; the AppHost uses the Aspire Hosting building block; Azure Container Apps is the default host. | An agent sets up test cases through them; the hosting package had no page; every app chose its host again. |
-| 2026-11-19 | Aspire for every app, as its only infrastructure code. | One model from laptop to Azure. |

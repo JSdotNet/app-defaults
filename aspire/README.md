@@ -2,7 +2,7 @@
 
 This folder makes the repository an [Aspire 17 configuration source](https://aspire.dev/extensibility/config-sources/):
 `aspire new` and `aspire init` offer the JSdotNet golden-setup template, the shared hosting
-integration and the defaults skills to every new app (ADR 0002).
+integration and the defaults skills to every new app (ADR 0004).
 
 ## Use it
 
@@ -67,8 +67,8 @@ own ADR (ADR 0005).
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
   `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`. When published it adds
   Application Insights and passes its connection string to the Api; ServiceDefaults turns the
-  Azure Monitor exporter on only when that string is set (ADR 0004).
-- **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` for every package but our own `JSdotNet.*` (ADR 0016).
+  Azure Monitor exporter on only when that string is set (ADR 0012).
+- **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` for every package but our own `JSdotNet.*` (ADR 0002).
 - **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0003).
   `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the
   version the client read, the aggregate increments it, and a stale version or a

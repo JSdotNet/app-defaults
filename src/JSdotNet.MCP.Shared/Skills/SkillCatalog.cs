@@ -21,7 +21,7 @@ public sealed record ServedSkill(string Name, string Description, IReadOnlyList<
 }
 
 /// <summary>
-/// The plugin skills this server also serves (ADR 0011), embedded at build time from
+/// The plugin skills this server also serves (ADR 0016), embedded at build time from
 /// <c>plugins/app-defaults/skills/</c> as <c>skills/&lt;name&gt;/&lt;file&gt;</c>, so a client without
 /// the plugin still gets each one: as a prompt named for the skill and as <c>skill://</c> resources.
 /// </summary>

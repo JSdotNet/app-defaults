@@ -1,10 +1,10 @@
 ---
-title: "ADR 0016: Package Management"
+title: "ADR 0002: Package Management"
 date: 2026-12-20
 status: Accepted
 tags: [central-package-management, nuget, publish-age, lock-files, directory-build-props, msbuild, dotnet, adr]
 ---
-# ADR 0016: Package Management
+# ADR 0002: Package Management
 
 Central Package Management: every package version is pinned once at the repository root, locked per
 project, and chosen only after it has been public for 72 hours, our own packages excepted.
@@ -83,7 +83,7 @@ Company.Product/
 ├── Directory.Build.props         # build policy for every project (ADR 0001)
 ├── src/                          # no nested file: inherits the root
 ├── tests/Directory.Build.props   # imports the root, adds what only tests need
-└── scripts/Directory.Build.props # imports the root, turns lock files off (ADR 0017)
+└── scripts/Directory.Build.props # imports the root, turns lock files off (ADR 0015)
 ```
 
 ```xml
@@ -113,10 +113,3 @@ Company.Product/
 - [Central Package Management](https://learn.microsoft.com/nuget/consume-packages/central-package-management)
 - [Minimum package publish age](https://learn.microsoft.com/nuget/consume-packages/minimum-package-publish-age)
 - [Customize the build by folder](https://learn.microsoft.com/visualstudio/msbuild/customize-by-directory)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Split from ADR 0001; our own packages skip the publish age; build file inheritance written down. | A concern of its own, and the delay adds nothing to a package we publish. |
-| 2026-11-19 | Central Package Management with lock files and a minimum publish age. | Versions drifted, and brand-new versions are a supply-chain risk. |

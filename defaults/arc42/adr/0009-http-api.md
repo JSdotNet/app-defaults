@@ -1,17 +1,17 @@
 ---
-title: "ADR 0007: HTTP API"
+title: "ADR 0009: HTTP API"
 date: 2026-12-20
 status: Accepted
 tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, kiota, adr, api, endpoints]
 ---
-# ADR 0007: HTTP API
+# ADR 0009: HTTP API
 
 The HTTP edge is Minimal APIs that call one handler each, describe themselves in OpenAPI, and answer every
 error as Problem Details.
 
 ## Why
 
-- One endpoint style and one error shape make every app the same to call.
+- One endpoint style and one error shape make every module the same to call.
 - .NET generates OpenAPI and validates input itself, so fewer third-party packages sit on the request
   path.
 - A client generated from the contract breaks at build time, not at run time, when the contract changes.
@@ -37,7 +37,7 @@ error as Problem Details.
 ## How to apply
 
 **Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0003): each
-maps its route and calls one handler (ADR 0006). Controllers are not used. Native OpenAPI
+maps its route and calls one handler (ADR 0007). Native OpenAPI
 generates an OpenAPI 3.2 document and Scalar renders it in development.
 
 **Validation.** The edge only binds. The attributes on the command or query are checked in the
@@ -45,6 +45,17 @@ generates an OpenAPI 3.2 document and Scalar renders it in development.
 .NET's own `Microsoft.Extensions.Validation`. The built-in minimal-API validation is turned off with
 `DisableValidation()` on the route group: it would refuse the request first and key the error by
 member, so the rule id would be lost. Business invariants live in the domain model.
+
+**Success.** A success response carries the use case's own `Response`, or nothing:
+
+| Outcome | Status |
+|---|---|
+| A query, or a command that returns what it changed | 200, with the `Response` |
+| A command that creates a resource | 201, with the `Response` and a `Location` header naming the resource |
+| A command whose caller needs nothing back | 204, without a body |
+| A command whose work goes on after the response, through a [durable handler](0008-messaging.md) | 202, with a `Location` the caller can read the outcome from |
+
+The endpoint picks the status from what its use case returns; the handler knows no status.
 
 **Errors.** Every non-success response is RFC 9457 Problem Details with `type`, `title`,
 `status`, `detail` and `traceId`. Expected outcomes map from `Result<T>` in one exhaustive
@@ -84,8 +95,10 @@ Company.Product.Orders.Api/
 
 #### Endpoint
 
-The use-case class maps its own route on the module's group, with a `Map{UseCase}` extension
-method and a private `Endpoint` method:
+The endpoint lives in the vertical slice: the use case's static class maps its own route on the
+module's group, with a `Map{UseCase}` extension method and a private `Endpoint` method, beside its
+`Command`, `Response` and `Handler` ([ADR 0003](0003-solution-structure.md#a-use-case)). The Api only
+calls `Map{UseCase}` on its group:
 
 ```csharp
 // in SubmitOrder.cs, inside public static class SubmitOrder
@@ -140,25 +153,18 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
 
 - Endpoints stay thin: bind, call the handler, map the result. No business logic.
 - Every non-success response is Problem Details; the `Result<T>` switch is exhaustive
-  (ADR 0006).
+  (ADR 0007).
 - Authorization, rate limiting, tags and `DisableValidation()` are set on the route group; the fallback policy
-  requires an authenticated user (ADR 0008).
+  requires an authenticated user (ADR 0011).
 - `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
   nothing more. A module with a separate
   [data project](0005-persistence.md#when-storage-is-a-project-of-its-own) adds that,
   and a host whose module sends another module's commands adds that module.
 - Background services of the module run here, as hosted services.
-- Integration tests host this project in-process with `WebApplicationFactory` (ADR 0010).
+- Integration tests host this project in-process with `WebApplicationFactory` (ADR 0014).
 
 ### Further reading
 
 - [Minimal APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/overview)
 - [OpenAPI in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview)
 - [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Validation moved from the edge to the handler pipeline; an endpoint sits in the file of its use case. | Every caller needs the same checks. |
-| 2026-11-19 | Minimal APIs, native OpenAPI and Problem Details. | Controllers, endpoint lambdas and ad-hoc errors existed side by side. |

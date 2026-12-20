@@ -9,7 +9,7 @@ namespace Company.Product.IntegrationTests;
 
 /// <summary>
 /// Hosts the ModuleName Api in-process against a throwaway SQL Server container; it never starts
-/// the AppHost (ADR 0010).
+/// the AppHost (ADR 0014).
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {

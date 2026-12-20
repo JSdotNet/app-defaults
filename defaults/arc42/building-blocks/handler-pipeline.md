@@ -7,16 +7,16 @@ tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation
 # Building Block: Handler Pipeline
 
 The decorators around every command and query handler
-([ADR 0006](../adr/0006-application-layer.md)). An app copies this page whole into
+([ADR 0007](../adr/0007-application-layer.md)). An app copies this page whole into
 `Company.Product.Core`; a module only registers its handlers through it. Part of the
 [building-block view](../05-building-block-view.md). The CI/CD workflows are another block,
 [Pipeline](pipeline.md).
 
 ```mermaid
 flowchart LR
-    Caller["Endpoint, screen, MCP tool, background job"] --> Tracing --> Validation --> Errors
-    Errors -->|command| UnitOfWork["Unit of work"] --> Events --> Handler
-    Errors -->|query| Handler
+    Caller["Endpoint, screen, MCP tool, background job"] --> Tracing --> Validation --> Errors --> Handler
+    Handler -->|command| Save["unitOfWork.SaveChangesAsync()"] --> Events["Domain event handlers"]
+    Events --> Write["One SaveChanges"]
 ```
 
 | Decorator, outer to inner | Does | Returns a `Failure` |
@@ -24,10 +24,10 @@ flowchart LR
 | Tracing | Opens an `Activity` and a log scope per call, named after the use case | Never its own; it records the ids of the errors that pass |
 | Validation | Checks the attributes on the command or query, before anything loads | One error per refused member: the rule's own, or `Error.Validation` keyed by the member |
 | Errors | Catches and logs an unexpected exception | `Error.Unexpected`, with no detail of the exception |
-| Unit of work | Runs the command in one transaction: commits on `Ok`, rolls back on a `Failure` or an exception | Never its own |
-| Events | Hands the domain events the command raised to their handlers, inside the transaction; for a [durable](#durable-event-handlers) one it writes an outbox row instead | The first one an event handler returns, which rolls the command back |
 
-A query changes nothing, so it skips the last two.
+Commands and queries each have their own list of decorators, so a decorator joins one kind without the
+other. Both lists hold these three today. The pipeline holds no transaction: a command handler ends by
+saving its [unit of work](#unit-of-work-and-events), and a query handler saves nothing.
 
 ## Contracts
 
@@ -56,45 +56,44 @@ public static IServiceCollection AddOrdersModule(this IServiceCollection service
     .AddValidation() // generated per assembly, so every module makes its own call
     .AddScoped<IOrderRepository, OrderRepository>()
     .AddScoped<IOrderReads, OrderReads>()
-    .AddScoped<OrdersUnitOfWork>()
-    .AddEventHandlers<OrdersUnitOfWork>(handlers => handlers // an event handler is not decorated
-        .AddScoped<IDomainEventHandler<OrderSubmitted>, CountOrder>()             // in the transaction
+    .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
+    .AddEventHandlers<IOrdersUnitOfWork>(handlers => handlers // an event handler is not decorated
+        .AddScoped<IDomainEventHandler<OrderSubmitted>, CountOrder>()             // in the same save
         .AddScoped<IDomainEventHandler<OrderSubmitted>, PublishOrderSubmitted>()) // [Durable], after the commit
-    .AddHandlers<OrdersUnitOfWork>(handlers => handlers
+    .AddHandlers(handlers => handlers
         .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>()
         .AddScoped<IQueryHandler<GetOrderById.Query, GetOrderById.Response>, GetOrderById.Handler>());
 ```
 
-`AddEventHandlers` is under [Durable event handlers](#durable-event-handlers). `Decorate` does what MediatR or Scrutor would be added for:
+`AddEventHandlers` is under [Durable event handlers](#durable-event-handlers). `Decorate` wraps each handler of one kind:
 
 ```csharp
 namespace Company.Product.Core;
 
 public static class HandlerPipeline
 {
-    public static IServiceCollection AddHandlers<TUnitOfWork>(
-        this IServiceCollection services, Action<IServiceCollection> register)
-        where TUnitOfWork : class, IUnitOfWork
+    // Outer to inner. Each kind has its own list, so a decorator joins one without the other.
+    private static readonly Type[] _commands = [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)];
+    private static readonly Type[] _queries = [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)];
+
+    public static IServiceCollection AddHandlers(this IServiceCollection services, Action<IServiceCollection> register)
     {
         var handlers = new ServiceCollection(); // this module's handlers only, so none is wrapped twice
         register(handlers);
 
         // Inner to outer: the decorator added last runs first.
-        handlers.Decorate(typeof(ICommandHandler<,>), typeof(EventsDecorator<,,>), typeof(TUnitOfWork));
-        handlers.Decorate(typeof(ICommandHandler<,>), typeof(UnitOfWorkDecorator<,,>), typeof(TUnitOfWork));
-        foreach (var kind in new[] { typeof(ICommandHandler<,>), typeof(IQueryHandler<,>) })
-        {
-            handlers.Decorate(kind, typeof(ErrorsDecorator<,>));
-            handlers.Decorate(kind, typeof(ValidationDecorator<,>));
-            handlers.Decorate(kind, typeof(TracingDecorator<,>));
-        }
+        foreach (var decorator in _commands.Reverse())
+            handlers.Decorate(typeof(ICommandHandler<,>), decorator);
+        foreach (var decorator in _queries.Reverse())
+            handlers.Decorate(typeof(IQueryHandler<,>), decorator);
 
         foreach (var handler in handlers)
             services.Add(handler);
+        services.TryAddScoped<DomainEventDispatcher>();
         return services;
     }
 
-    private static void Decorate(this ServiceCollection handlers, Type kind, Type decorator, params Type[] leading)
+    private static void Decorate(this ServiceCollection handlers, Type kind, Type decorator)
     {
         for (var i = 0; i < handlers.Count; i++)
         {
@@ -102,7 +101,7 @@ public static class HandlerPipeline
             if (!inner.ServiceType.IsGenericType || inner.ServiceType.GetGenericTypeDefinition() != kind)
                 continue;
 
-            var outer = decorator.MakeGenericType([.. leading, .. inner.ServiceType.GenericTypeArguments]);
+            var outer = decorator.MakeGenericType(inner.ServiceType.GenericTypeArguments);
             handlers[i] = ServiceDescriptor.Describe(
                 inner.ServiceType,
                 provider => ActivatorUtilities.CreateInstance(provider, outer, Create(provider, inner)),
@@ -116,8 +115,9 @@ public static class HandlerPipeline
 }
 ```
 
-- Each module names its own unit of work, because one transaction changes one module
-  ([04](../04-solution-strategy.md#pragmatic-domain-driven-design)) and a host may hold several.
+- Each module declares its own unit of work port, `I{Module}UnitOfWork : IUnitOfWork`, because one
+  transaction changes one module ([04](../04-solution-strategy.md#pragmatic-domain-driven-design)) and a
+  host may hold several.
 - The container does not check a factory registration at startup. The test under [Tests](#tests)
   finds a handler with a missing dependency.
 - The container does not dispose a decorated handler, so a handler never implements `IDisposable`.
@@ -230,7 +230,6 @@ and no order was loaded.
   cannot carry a `[Rule<T>]` either. Every command and query carries the attribute, with or without
   rules on its members.
 - When a rule and another attribute refuse the same member, the caller gets the rule's error.
-- FluentValidation is not used.
 
 ## Errors
 
@@ -255,23 +254,29 @@ internal sealed class ErrorsDecorator<TRequest, TResult>(
 ```
 
 - A cancelled call stays an `OperationCanceledException`; the caller asked for it.
-- The unit of work sits inside, so a failed commit also comes back as a `Failure`.
+- The handler's save sits inside, so an unexpected fault while saving also comes back as a `Failure`.
 - Validation sits outside. An exception there is a wiring fault, or an async rule whose own lookup
   failed, and it reaches the host.
 
 ## Unit of work and events
 
+The command handler owns its unit of work. It loads and changes aggregates through repositories, which
+write nothing, and ends with one `SaveChangesAsync`. That call hands the raised domain events to their
+handlers and then writes every change, the reactions' included, in one `SaveChanges`: EF Core's own
+transaction, so it all commits or nothing does.
+
 ```csharp
 public interface IUnitOfWork
 {
-    // Commits when work returns Ok, rolls back on a Failure or an exception.
-    Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct);
-
-    // A repository hands over each aggregate it saves; a later version replaces an earlier one.
+    // A repository hands over each aggregate it loads or adds; a later version replaces an earlier one.
     void Track(IVersionedAggregateRoot aggregate);
 
-    // The events of the tracked aggregates, once.
-    IReadOnlyList<IDomainEvent> DequeueEvents();
+    // Dispatches the tracked aggregates' events, then writes every change in one save. A refused event
+    // handler writes nothing; a write another one changed first is a Conflict.
+    Task<Result> SaveChangesAsync(CancellationToken ct);
+
+    // Several handlers of this module in one transaction: every SaveChangesAsync inside work joins it.
+    Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct);
 }
 
 // The unit of work of a module with a durable event handler.
@@ -294,51 +299,24 @@ public interface IDomainEventHandler<in TEvent> : IDomainEventHandler
         Handle((TEvent)domainEvent, ct);
 }
 
-internal sealed class UnitOfWorkDecorator<TUnitOfWork, TCommand, TResult>(
-    IHandler<TCommand, TResult> inner, TUnitOfWork unitOfWork)
-    : ICommandHandler<TCommand, TResult>
-    where TUnitOfWork : class, IUnitOfWork
+public sealed class DomainEventDispatcher(IServiceProvider services)
 {
-    public Task<Result<TResult>> Handle(TCommand request, CancellationToken ct) =>
-        unitOfWork.RunAsync(token => inner.Handle(request, token), ct);
-}
-
-internal sealed class EventsDecorator<TUnitOfWork, TCommand, TResult>(
-    IHandler<TCommand, TResult> inner, TUnitOfWork unitOfWork, IServiceProvider services)
-    : ICommandHandler<TCommand, TResult>
-    where TUnitOfWork : class, IUnitOfWork
-{
-    public async Task<Result<TResult>> Handle(TCommand request, CancellationToken ct)
+    public async Task<Result> DispatchAsync(IReadOnlyList<IDomainEvent> events, IOutbox? outbox, CancellationToken ct)
     {
-        var result = await inner.Handle(request, ct);
-        if (result is Failure)
-            return result;
-
-        while (unitOfWork.DequeueEvents() is { Count: > 0 } events) // a reaction may raise more
+        foreach (var domainEvent in events)
         {
-            foreach (var domainEvent in events)
+            var handlers = services.GetServices(typeof(IDomainEventHandler<>).MakeGenericType(domainEvent.GetType()));
+            foreach (var handler in handlers.Cast<IDomainEventHandler>())
             {
-                if (await DispatchAsync(domainEvent, ct) is Failure refused)
+                if (handler.GetType().IsDefined(typeof(DurableAttribute), inherit: false))
+                {
+                    outbox!.Add(domainEvent, handler.GetType()); // saved with the command
+                    continue;
+                }
+
+                if (await handler.Handle(domainEvent, ct) is Failure refused)
                     return refused;
             }
-        }
-
-        return result;
-    }
-
-    private async Task<Result> DispatchAsync(IDomainEvent domainEvent, CancellationToken ct)
-    {
-        var handlers = services.GetServices(typeof(IDomainEventHandler<>).MakeGenericType(domainEvent.GetType()));
-        foreach (var handler in handlers.Cast<IDomainEventHandler>())
-        {
-            if (handler.GetType().IsDefined(typeof(DurableAttribute), inherit: false))
-            {
-                await ((IOutboxUnitOfWork)unitOfWork).Outbox.AddAsync(domainEvent, handler.GetType(), ct);
-                continue;
-            }
-
-            if (await handler.Handle(domainEvent, ct) is Failure refused)
-                return refused;
         }
 
         return Result.Success();
@@ -346,18 +324,62 @@ internal sealed class EventsDecorator<TUnitOfWork, TCommand, TResult>(
 }
 ```
 
-The module implements `IUnitOfWork` in its `Storage/` folder, over its own `DbContext`:
+The module declares its port beside its ports to storage and implements it in its `Storage/` folder, over
+its own `DbContext`:
 
 ```csharp
-// Without a durable handler: OrdersUnitOfWork(OrdersDbContext db) : IUnitOfWork, and no Outbox.
-internal sealed class OrdersUnitOfWork(OrdersDbContext db, TimeProvider time) : IOutboxUnitOfWork
+// Company.Product.Orders/IOrdersUnitOfWork.cs; without a durable handler it extends IUnitOfWork.
+public interface IOrdersUnitOfWork : IOutboxUnitOfWork;
+
+// Company.Product.Orders/Storage/OrdersUnitOfWork.cs
+internal sealed class OrdersUnitOfWork(OrdersDbContext db, DomainEventDispatcher events, TimeProvider time)
+    : IOrdersUnitOfWork
 {
+    private static readonly Error Stale = Error.Conflict(
+        "orders.stale-version", "The data changed after it was read; read it again and retry.");
+
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
 
-    public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0019
+    public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0008
 
-    public Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
+    public void Track(IVersionedAggregateRoot aggregate)
+    {
+        _tracked.Remove(aggregate);
+        _tracked.Add(aggregate);
+    }
+
+    public async Task<Result> SaveChangesAsync(CancellationToken ct)
+    {
+        while (DequeueEvents() is { Count: > 0 } raised) // a reaction may raise more
+        {
+            if (await events.DispatchAsync(raised, Outbox, ct) is Failure refused)
+                return refused; // nothing was written
+        }
+
+        foreach (var aggregate in _tracked)
+        {
+            var root = db.Entry(aggregate);
+            if (root.State == EntityState.Unchanged)
+                root.State = EntityState.Modified; // only a child changed: the root's version still moves
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(ct); // its own transaction, or joins InTransactionAsync's
+            return Result.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Stale;
+        }
+    }
+
+    public Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is not null)
+            return work(ct); // an outer handler opened it
+
+        return db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
             db.ChangeTracker.Clear(); // a retry starts from nothing
             _tracked.Clear();
@@ -369,36 +391,95 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, TimeProvider time) : 
                 await transaction.CommitAsync(token);
             return result;
         }, ct);
-
-    public void Track(IVersionedAggregateRoot aggregate)
-    {
-        _tracked.Remove(aggregate);
-        _tracked.Add(aggregate);
     }
 
-    public IReadOnlyList<IDomainEvent> DequeueEvents()
+    private List<IDomainEvent> DequeueEvents() =>
+        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
+}
+```
+
+A command handler saves once, after its last change, and maps a conflict to its aggregate's own error:
+
+```csharp
+internal sealed class Handler(IOrderRepository orders, IOrdersUnitOfWork unitOfWork, TimeProvider time)
+    : ICommandHandler<Command, Response>
+{
+    public async Task<Result<Response>> Handle(Command command, CancellationToken ct)
     {
-        List<IDomainEvent> events = [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
-        _tracked.Clear();
-        return events;
+        if (await orders.GetByIdAsync(command.OrderId, ct) is not { } order)
+            return OrderErrors.NotFound;
+        if (order.Submit(time.GetUtcNow()) is Failure refused)
+            return refused;
+
+        return await unitOfWork.SaveChangesAsync(ct) switch
+        {
+            Ok => new Response(order.Id, order.Total, order.Version),
+            Failure { Error.Type: ErrorType.Conflict } => OrderErrors.Stale,
+            Failure failed => failed,
+        };
     }
 }
 ```
 
-- The decorator opens the transaction, not the DI scope: nothing is open before the command runs or
-  after it returns. A scope runs one command at a time, because its repositories share one `DbContext`.
-- The execution strategy may run a command again after a transient database fault. A handler and an
-  in-process event handler therefore make no remote call and write no file
+### A transaction across handlers
+
+One save is one transaction, which covers the command and every in-process reaction to its events. Work
+that spans several commands of **one module** and must commit together runs them inside
+`InTransactionAsync`, from a command handler of that module that names the whole step:
+
+```csharp
+internal sealed class Handler(
+    ICommandHandler<SubmitOrder.Command, SubmitOrder.Response> submit,
+    ICommandHandler<ReserveStock.Command, ReserveStock.Response> reserve,
+    IOrdersUnitOfWork unitOfWork)
+    : ICommandHandler<Command, Response>
+{
+    public Task<Result<Response>> Handle(Command command, CancellationToken ct) =>
+        unitOfWork.InTransactionAsync(async token =>
+        {
+            if (await submit.Handle(new(command.OrderId, command.Version), token) is Failure refused)
+                return refused;
+            return await reserve.Handle(new(command.OrderId), token) switch
+            {
+                Ok<ReserveStock.Response> reserved => new Response(reserved.Value.ReservationId),
+                Failure failed => failed,
+            };
+        }, ct);
+}
+```
+
+- Each inner handler goes through its own pipeline, saves as it always does, and joins the open
+  transaction; only the outer one commits, and a `Failure` from any of them rolls all of it back.
+- Inside an open transaction `InTransactionAsync` joins it, so a step can itself be such a handler.
+- The execution strategy may run the whole step again after a transient fault; it starts from a clean
+  change tracker.
+- **Across modules there is no shared transaction**: each module owns its data and may own its database.
+  What another module must do goes out through a [durable event handler](#durable-event-handlers) and
+  its own command.
+- A caller outside the module never opens one: it cannot see the module's unit of work, and the step is
+  the module's to name.
+
+### Rules
+
+- A command handler saves through its module's unit of work, once, as its last step. A repository loads
+  and adds; it never calls `SaveChanges`, opens a transaction or dispatches an event.
+- A query handler takes no unit of work and saves nothing.
+- The execution strategy retries a single `SaveChanges` by itself. A command handler and an in-process
+  event handler therefore make no remote call and write no file
   ([ADR 0005](../adr/0005-persistence.md#inside-the-transaction)).
 - A commit whose confirmation was lost also runs again. An update then meets its own concurrency
   token; a command that only creates needs an
   [idempotency key](../08-crosscutting-concepts.md#idempotency).
 - One class handles one event; a class that implements `IDomainEventHandler<TEvent>` twice does not
   compile. An event without a registered handler is ignored.
-- An in-process event handler reacts inside its own module and uses repositories, not command
-  handlers. It leaves the aggregate that raised the event alone, because the command has already
-  built its response from that version.
+- An in-process event handler reacts inside its own module and changes aggregates through repositories,
+  never through a command handler and never by saving: the command's save writes its changes. It leaves
+  the aggregate that raised the event alone, because the command has already built its response from
+  that version.
 - What another module must know goes out through a durable handler.
+- Once its save has committed, the unit of work raises a
+  [change notice](../adr/0008-messaging.md#to-the-frontend) per tracked aggregate; inside
+  `InTransactionAsync` it holds them until the outer commit.
 
 ## Durable event handlers
 
@@ -435,8 +516,8 @@ public sealed record OutboxMessage
 
 public interface IOutbox
 {
-    // Writes the row in the transaction of the command.
-    Task AddAsync(IDomainEvent domainEvent, Type handler, CancellationToken ct);
+    // Adds the row to the command's save.
+    void Add(IDomainEvent domainEvent, Type handler);
 
     // The handler's oldest row when it is due, held for the length of the lease.
     Task<OutboxMessage?> ClaimAsync(Type handler, TimeSpan lease, CancellationToken ct);
@@ -566,7 +647,7 @@ internal static partial void GaveUp(ILogger logger, string handler, long message
 - The dispatcher polls. A retry and a restart need that anyway, and a second of delay is no harm to work
   that is already asynchronous.
 - The order, the retries and giving up are the outbox's, in
-  [ADR 0019](../adr/0019-messaging.md#outbox).
+  [ADR 0008](../adr/0008-messaging.md#outbox).
 
 ## Callers
 
@@ -574,8 +655,8 @@ Every caller injects the handler's interface, so every caller gets the pipeline:
 
 | Caller | Does |
 |---|---|
-| Endpoint | Binds the command and maps the result ([ADR 0007](../adr/0007-http-api.md#endpoint)). The route group calls `DisableValidation()`, so the pipeline is the one that refuses and the rule id survives |
-| MCP tool | Maps its arguments to the command and returns the result ([ADR 0011](../adr/0011-setting-up-mcp.md)) |
+| Endpoint | Binds the command and maps the result ([ADR 0009](../adr/0009-http-api.md#endpoint)). The route group calls `DisableValidation()`, so the pipeline is the one that refuses and the rule id survives |
+| MCP tool | Maps its arguments to the command and returns the result ([ADR 0016](../adr/0016-setting-up-mcp.md)) |
 | Background job | Opens one DI scope per item and calls the handler from it |
 | Another module | Sends the command from `.Contracts`, outside a command of its own: each module commits its own transaction, so a rollback in one does not undo the other. Inside a command that is the work of a [durable event handler](#durable-event-handlers) |
 | Screen in the same process | The same as a job: one DI scope per call, because a Blazor circuit's scope lives as long as the circuit |
@@ -585,30 +666,32 @@ Every caller injects the handler's interface, so every caller gets the pipeline:
 - A module registers every handler inside `AddHandlers` and every event handler inside
   `AddEventHandlers`, by its type, and nothing registers one outside them.
 - A command, query or in-process event handler calls no other handler of its module; shared steps move
-  to the domain or a plain class. A `[Durable]` handler may send a command, because it runs outside the
-  transaction.
-- A handler holds no `try`/`catch` for unexpected faults, opens no transaction, and starts no
-  `Activity` for the use case as a whole.
+  to the domain or a plain class. Two exceptions: a command handler that runs a
+  [transaction across handlers](#a-transaction-across-handlers), and a `[Durable]` handler, which runs
+  outside the transaction and may send a command.
+- A handler holds no `try`/`catch` for unexpected faults and starts no `Activity` for the use case as a
+  whole.
 - A concern only some handlers need is no decorator here. Authorization stays with the
-  [policies](../adr/0008-security.md).
+  [policies](../adr/0011-security.md).
 
 ## Tests
 
 - One test per module resolves every `ICommandHandler` and `IQueryHandler` of the module from
   `Add{Module}Module()`, with the `DbContext`, logging and `TimeProvider` the host normally adds, and
-  checks the order of the decorators around it.
+  checks its kind's decorators around it.
 - An integration test makes an event handler refuse and finds neither the command's change nor the
-  reactions before it.
+  reactions before it, and one per transaction across handlers makes its last step refuse and finds
+  nothing of the earlier ones.
 - A module with a durable handler has an integration test that round-trips each of its events through the
   outbox, and one that lets the handler fail once and finds it retried.
 - Each `RuleAdapter` has a `[ProofFact]` that names it as `Adapter` and validates the command with
   `CommandValidator` ([`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md)).
-- An [app seam test](../adr/0010-testing.md) calls the handler itself and skips the pipeline. An
+- An [app seam test](../adr/0014-testing.md) calls the handler itself and skips the pipeline. An
   integration test goes through it.
 
 ## References
 
 - [Validation in Minimal APIs](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 - [EF Core connection resiliency](https://learn.microsoft.com/ef/core/miscellaneous/connection-resiliency)
-- [ADR 0006: Application Layer](../adr/0006-application-layer.md)
+- [ADR 0007: Application Layer](../adr/0007-application-layer.md)
 - [Building Block: Results](results.md)

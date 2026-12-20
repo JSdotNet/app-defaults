@@ -42,24 +42,24 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Solution, module or test layout | `get_guide("0003-solution-structure")` |
 | Which packages and parts an app takes or writes | `get_guide("05-building-block-view")`, then the page it maps the part to |
 | Platform, build policy | `get_guide("0001-platform-and-build")` |
-| Packages, lock files, `Directory.Build.props` | `get_guide("0016-package-management")` |
-| Scripts | `get_guide("0017-scripts")` |
-| Aspire, configuration, secrets, IaC | `get_guide("0002-aspire-configuration-and-infrastructure")` |
-| Logging, tracing, alerts | `get_guide("0004-observability")` |
-| Retries, timeouts, circuit breakers | `get_guide("0018-resilience")` |
+| Packages, lock files, `Directory.Build.props` | `get_guide("0002-package-management")` |
+| Scripts | `get_guide("0015-scripts")` |
+| Aspire, configuration, secrets, IaC | `get_guide("0004-aspire-configuration-and-infrastructure")` |
+| Logging, tracing, alerts | `get_guide("0012-observability")` |
+| Retries, timeouts, circuit breakers | `get_guide("0013-resilience")` |
 | EF Core, migrations, transactions, read ports | `get_guide("0005-persistence")` |
-| Domain and integration events, the optional outbox | `get_guide("0019-messaging")` |
-| Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
+| Domain and integration events, the optional outbox, change notices to screens | `get_guide("0008-messaging")` |
+| Handlers, `Result<T>`, time | `get_guide("0007-application-layer")` |
 | Decorators, validating a command, unit of work, domain event handlers | `get_guide("handler-pipeline")` |
 | The `Result` cases, errors to a status | `get_guide("results")` |
-| Aggregates, named rules, value objects | `get_guide("0015-domain-layer")`, `get_guide("domain-rules")`, then the domain model in `08-crosscutting-concepts` |
-| HTTP endpoints, Problem Details | `get_guide("0007-http-api")` |
-| Authentication, authorization, audit | `get_guide("0008-security")` |
-| Frontend | `get_guide("0009-frontend")` |
-| Test stack | `get_guide("0010-testing")` |
-| An MCP server in an app | `get_guide("0011-setting-up-mcp")` |
-| Agents inside an app | `get_guide("0012-agents-in-applications")` |
-| Instruction files, `.mcp.json` | `get_guide("0013-agent-ready-repository")` |
+| Aggregates, named rules, value objects | `get_guide("0006-domain-layer")` (an immutable trial: `0006a-immutable-domain-layer`), `get_guide("domain-rules")`, then the domain model in `08-crosscutting-concepts` |
+| HTTP endpoints, Problem Details | `get_guide("0009-http-api")` |
+| Authentication, authorization, audit | `get_guide("0011-security")` |
+| Frontend | `get_guide("0010-frontend")` |
+| Test stack | `get_guide("0014-testing")` |
+| An MCP server in an app | `get_guide("0016-setting-up-mcp")` |
+| Agents inside an app | `get_guide("0017-agents-in-applications")` |
+| Instruction files, `.mcp.json` | `get_guide("0018-agent-ready-repository")` |
 | Caching, flags, idempotency, code style | `get_guide("08-crosscutting-concepts")` |
 
 ## Common tags

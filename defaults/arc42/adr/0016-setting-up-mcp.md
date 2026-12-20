@@ -1,10 +1,10 @@
 ---
-title: "ADR 0011: Setting Up MCP"
+title: "ADR 0016: Setting Up MCP"
 date: 2026-12-20
 status: Accepted
 tags: [mcp, model-context-protocol, streamable-http, oauth, cimd, pkce, token-exchange, rfc-8693, zero-trust, audit, skills, mcp-apps, adr]
 ---
-# ADR 0011: Setting Up MCP
+# ADR 0016: Setting Up MCP
 
 An app exposes itself to agents through a stateless MCP server in its Api host, where every call is
 checked for both the user and the agent.
@@ -12,7 +12,7 @@ checked for both the user and the agent.
 ## Why
 
 - An MCP tool is an API endpoint that an agent calls for a user. It needs at least the protection of
-  [ADR 0008](0008-security.md), plus a way to tell which agent is calling.
+  [ADR 0011](0011-security.md), plus a way to tell which agent is calling.
 - A stateless server scales and deploys like the rest of the Api host.
 - The MCP specification deprecates Roots, Sampling, Logging and Dynamic Client Registration.
 - A client without our plugin still gets the server's workflow guidance.
@@ -57,14 +57,14 @@ waits.
 **Security.**
 
 - Each server is an OAuth 2.1 protected resource that publishes protected-resource metadata;
-  the app's identity provider (ADR 0008) is the authorization server. Clients identify with
+  the app's identity provider (ADR 0011) is the authorization server. Clients identify with
   Client ID Metadata Documents, never Dynamic Client Registration, and PKCE is always on.
 - **Two identities.** The agent proves its own identity with a managed or federated
   credential, never a shared key. Working for a user, it exchanges the user's token for one
   scoped to the server (RFC 8693) that names the user as subject and the agent as actor.
   Downstream calls repeat the exchange; a token is never passed through.
 - A call is allowed only when the user may make it **and** this agent may make it for that
-  user, through the same per-call policies as the HTTP API (ADR 0008).
+  user, through the same per-call policies as the HTTP API (ADR 0011).
 - Tools are annotated read-only or destructive; a destructive tool asks for confirmation
   through `input_required` before it runs.
 - A tool's input is validated by the handler pipeline, and every tool is rate-limited per user and
@@ -72,17 +72,10 @@ waits.
   Management gateway in front is optional and exists in Azure only; locally, clients call the
   server directly and every check stays in the server.
 - Every call writes an audit record: user, agent, tool, outcome and a hash of the arguments,
-  correlated with its trace (ADR 0004).
+  correlated with its trace (ADR 0012).
 
 ### Further reading
 
 - [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
 - [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)
 - [RFC 8693 OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | A tool sits in the file of its use case, and the handler pipeline validates its input. | Every caller goes through the same handler. |
-| 2026-11-19 | Stateless Streamable HTTP servers with OAuth 2.1 and two identities. | Agents need an identity of their own. |
