@@ -137,9 +137,13 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
             {
                 try
                 {
-                    while (await DispatchNextAsync(handler, ct))
+                    bool completed;
+                    do
                     {
+                        // Drain every due row before waiting for the next tick.
+                        completed = await DispatchNextAsync(handler, ct);
                     }
+                    while (completed);
                 }
                 catch (Exception exception) when (!ct.IsCancellationRequested)
                 {
