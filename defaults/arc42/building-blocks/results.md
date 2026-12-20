@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Results"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, problem-details, analyzers, jsdotnet-results]
 ---
@@ -78,6 +78,7 @@ The `ErrorType` of the first error chooses the Problem Details status
 | `Validation` | `Error.Validation`, and every refused `Guard` rule | 400, with an `errors` extension |
 | `NotFound` | `Error.NotFound` | 404 |
 | `Conflict` | `Error.Conflict` | 409 |
+| `Forbidden` | `Error.Forbidden`, after a failed resource-based authorization check ([ADR 0011](../adr/0011-security.md)) | 403 |
 | `Unexpected`, `Failure` | `Error.Unexpected`, or an `Error` given no type | 500 |
 
 The package knows no HTTP, so the app writes the mapping once, in ServiceDefaults, and every
@@ -94,6 +95,7 @@ public static class FailureProblems
             .ToDictionary(errors => errors.Key, errors => errors.Select(error => error.Message).ToArray())),
         ErrorType.NotFound => Problem(failure.Error, StatusCodes.Status404NotFound),
         ErrorType.Conflict => Problem(failure.Error, StatusCodes.Status409Conflict),
+        ErrorType.Forbidden => Problem(failure.Error, StatusCodes.Status403Forbidden),
         _ => Problem(failure.Error, StatusCodes.Status500InternalServerError),
     };
 
@@ -103,7 +105,9 @@ public static class FailureProblems
 ```
 
 The `_` arm here is over the `ErrorType` enum, which the compiler never treats as closed; the
-rule against `_` is for the result.
+rule against `_` is for the result. A 401 is never a result: the authentication middleware answers
+a caller it does not know before any handler runs. A switch over `ErrorType` without the `_` arm
+stops building, with CS8509 as an error, when the package adds a kind.
 
 ## Rules
 

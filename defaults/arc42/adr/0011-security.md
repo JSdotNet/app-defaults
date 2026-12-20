@@ -1,6 +1,6 @@
 ---
 title: "ADR 0011: Security"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [security, keycloak, authentication, authorization, oidc, oauth, jwt, pkce, zero-trust, policies, rate-limiting, audit, entra-id, adr]
 ---
@@ -65,8 +65,9 @@ policies, also between modules.
   explicit `.AllowAnonymous()`.
 - Authorization is expressed as named, claims-based policies registered in one place.
 - Per-record access (ownership, tenancy) uses resource-based authorization through
-  `IAuthorizationService` in the handler, returning `Forbidden` as a [`Result`](../building-blocks/results.md)
-  (ADR 0007); the [handler pipeline](../building-blocks/handler-pipeline.md) has no authorization step.
+  `IAuthorizationService` in the handler, returning an `Error.Forbidden` failure as its
+  [`Result`](../building-blocks/results.md) (ADR 0007), which the endpoint answers with 403 (ADR 0009);
+  the [handler pipeline](../building-blocks/handler-pipeline.md) has no authorization step.
 - No implicit trust: a call between modules carries the caller's `ClaimsPrincipal` and is
   checked again. Background workers run under their own narrowly scoped identity, never an
   elevated ambient one.
