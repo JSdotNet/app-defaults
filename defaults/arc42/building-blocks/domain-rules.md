@@ -9,7 +9,7 @@ tags: [building-blocks, domain-rules, jsdotnet-domain, aggregates, rules, invari
 `JSdotNet.Domain` and `JSdotNet.Domain.Testing`: the base types a domain model derives from, named rules
 that refuse a change as a `Result`, and tests that prove each rule does its work. A rule carries the id of
 the devbook chapter that states it, so the chapter, the code and the proof can be matched
-([ADR 0015](../adr/0015-domain-layer.md)). Part of the [building-block view](../05-building-block-view.md);
+([ADR 0006](../adr/0006-domain-layer.md)). Part of the [building-block view](../05-building-block-view.md);
 the sources are [src/JSdotNet.Domain](../../../src/JSdotNet.Domain/README.md) and
 [src/JSdotNet.Domain.Testing](../../../src/JSdotNet.Domain.Testing/README.md).
 
@@ -32,7 +32,7 @@ derives from.
 | Role | Written as |
 |---|---|
 | Aggregate root | `AggregateRoot<TId>`: `Id`, the `Version` concurrency token, `DomainEvents` and `Raise` |
-| Immutable aggregate root ([proposed](../adr/0015-domain-layer.md#proposed)) | A `sealed record` on `ImmutableAggregateRoot<TSelf, TId>`: `Raise` returns the next version |
+| Immutable aggregate root ([proposed](../adr/0006a-immutable-domain-layer.md)) | A `sealed record` on `ImmutableAggregateRoot<TSelf, TId>`: `Raise` returns the next version |
 | Child entity | `Entity<TId>`: equal by type and id |
 | Value object | A plain `record` or `record struct`, with no base and no marker |
 | Domain event | A `record` implementing `IDomainEvent`, raised with `Raise` |

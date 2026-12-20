@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Company.Product.Items;
+using JSdotNet.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -43,14 +44,16 @@ public sealed class ConcurrencyTests(ApiFactory factory) : IClassFixture<ApiFact
         using var second = factory.Services.CreateScope();
         var firstItems = first.ServiceProvider.GetRequiredService<IItemRepository>();
         var secondItems = second.ServiceProvider.GetRequiredService<IItemRepository>();
+        var firstWork = first.ServiceProvider.GetRequiredService<IModuleNameUnitOfWork>();
+        var secondWork = second.ServiceProvider.GetRequiredService<IModuleNameUnitOfWork>();
         var firstRead = (await firstItems.GetByIdAsync(created.Id, cancellationToken))!;
         var secondRead = (await secondItems.GetByIdAsync(created.Id, cancellationToken))!;
 
         firstRead.Rename(new RenameItem.Command(created.Id, "First writer", created.Version));
         secondRead.Rename(new RenameItem.Command(created.Id, "Second writer", created.Version));
 
-        Assert.True(await firstItems.SaveAsync(firstRead, cancellationToken));
-        Assert.False(await secondItems.SaveAsync(secondRead, cancellationToken));
+        Assert.IsType<Ok>((await firstWork.SaveChangesAsync(cancellationToken)).Value);
+        Assert.Equal(ErrorType.Conflict, Assert.IsType<Failure>((await secondWork.SaveChangesAsync(cancellationToken)).Value).Error.Type);
     }
 
     private static async Task<CreateItem.Response> CreateAsync(HttpClient client, CancellationToken cancellationToken)

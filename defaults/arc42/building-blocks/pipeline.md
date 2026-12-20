@@ -25,7 +25,7 @@ GitHub Actions, in three parts:
 
 1. **Pull request** — the required checks: locked restore, build (warnings are errors,
    [ADR 0001](../adr/0001-platform-and-build.md)), unit, architecture and integration tests, E2E
-   when there is a UI ([ADR 0010](../adr/0010-testing.md)), CodeQL and dependency review. Results
+   when there is a UI ([ADR 0014](../adr/0014-testing.md)), CodeQL and dependency review. Results
    and failure artifacts are published.
 2. **Main** — builds the images once and runs `aspire deploy` to each environment in order;
    a later environment deploys the same images, never a rebuild.
@@ -70,7 +70,7 @@ updates:
 
 Dependabot's NuGet updater rewrites `Directory.Packages.props` and the lock files of the
 projects that reference the bumped package directly, but not the `CentralTransitive` pins that
-transitive pinning ([ADR 0016](../adr/0016-package-management.md)) writes into every other
+transitive pinning ([ADR 0002](../adr/0002-package-management.md)) writes into every other
 `packages.lock.json`. Locked restore then fails with NU1004 and the pull request arrives red.
 The `dependabot-lockfiles.yml` workflow below fixes every Dependabot NuGet pull request:
 

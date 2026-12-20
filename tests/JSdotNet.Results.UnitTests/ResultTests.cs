@@ -1,7 +1,7 @@
 namespace JSdotNet.Results.UnitTests;
 
 /// <summary>
-/// The result union (ADR 0006): the factories and conversions put
+/// The result union (ADR 0007): the factories and conversions put
 /// the outcome in the case a caller's exhaustive switch reads, and a failure
 /// always carries a real error.
 /// </summary>

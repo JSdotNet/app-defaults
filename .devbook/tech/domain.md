@@ -34,7 +34,7 @@ The platform's validation of forms and commands.
 
 - **Used for** — `JSdotNet.Validation`, which puts a named rule on a form or command member.
 - **Why** — the defaults validate commands and forms with it,
-  [ADR 0006](../../defaults/arc42/adr/0006-application-layer.md).
+  [ADR 0007](../../defaults/arc42/adr/0007-application-layer.md).
 
 ## Blazor Forms
 
@@ -48,7 +48,7 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 `Microsoft.AspNetCore.Components.Forms`: the `EditContext` of a Blazor form.
 
 - **Used for** — `JSdotNet.Validation.Blazor`, which shows a rule's error at its field.
-- **Why** — the defaults' UI framework for components, [ADR 0009](../../defaults/arc42/adr/0009-frontend.md).
+- **Why** — the defaults' UI framework for components, [ADR 0010](../../defaults/arc42/adr/0010-frontend.md).
 
 ## xUnit v3 Extensibility
 

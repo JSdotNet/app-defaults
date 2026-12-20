@@ -19,7 +19,7 @@ architecture, patterns, C# style, testing, observability, or another technical d
    (MCP server unreachable)"; never answer from memory alone.
 
 - Cite the source of every architectural answer: ADR number, doc id, or relative path
-  (e.g. `// ADR-0004: circuit breaker at adapter layer`).
+  (e.g. `// ADR-0013: circuit breaker at adapter layer`).
 - When a request conflicts with established guidance, name the conflict and offer the
   compliant alternative.
 - When no document covers the question, propose a new ADR or recommendation instead of
@@ -33,7 +33,7 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/` | The application defaults the `jsdotnet-app-defaults` MCP server serves, shaped like a devbook `.devbook/` |
 | `defaults/index.json` | The one document metadata index — update it whenever a doc changes |
 | `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
-| `defaults/arc42/adr/` | ADRs 0001–0019 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them |
+| `defaults/arc42/adr/` | ADRs 0001–0019 as `NNNN-title.md`, numbered in reading order, a proposed change as `NNNNa-title.md`; chapter `09` indexes them |
 | `defaults/arc42/building-blocks/` | One page per part pulled in whole (the JSdotNet packages, the handler pipeline, the C4 generator, the CI/CD pipeline); every other part lives in its ADR or chapter `08` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, and standard config files in `config/` |
 | `defaults/tech/` | Default technology ratings (adopted, reviewing or hold) per layer, derived from the ADRs and building blocks, served as the `tech` category |
@@ -69,7 +69,7 @@ under `.claude/rules/` and `.github/instructions/`:
 
 ## Dependencies
 
-- Manage every package version centrally (ADR 0016, `0016-package-management`).
+- Manage every package version centrally (ADR 0002, `0002-package-management`).
 - Pin versions of critical libraries (logging, DI, resilience) and update them in a dedicated
   `chore:` PR.
 - Prefer the BCL over a third-party package where they are equivalent.

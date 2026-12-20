@@ -1,10 +1,10 @@
 ---
-title: "ADR 0017: Scripts"
+title: "ADR 0015: Scripts"
 date: 2026-12-20
 status: Accepted
 tags: [scripts, file-based-apps, powershell, automation, csharp, dotnet, adr]
 ---
-# ADR 0017: Scripts
+# ADR 0015: Scripts
 
 Repository automation is a script in `scripts/`: PowerShell when it strings commands together, a C#
 file-based app when it holds logic.
@@ -44,9 +44,9 @@ file-based app when it holds logic.
 - One file per task, named `verb-noun`, flat in `scripts/`. A task never has a version in each language.
 - A script takes parameters, never edits to its source, and returns a non-zero exit code on failure.
 - It runs the same on a laptop and in CI. A workflow step longer than a few lines calls a script.
-- It holds no secret ([ADR 0002](0002-aspire-configuration-and-infrastructure.md)).
+- It holds no secret ([ADR 0004](0004-aspire-configuration-and-infrastructure.md)).
 - A routine development action on a running app, such as a database reset, is an AppHost command
-  ([AppHost](0002-aspire-configuration-and-infrastructure.md#apphost)), not a script.
+  ([AppHost](0004-aspire-configuration-and-infrastructure.md#apphost)), not a script.
 
 **PowerShell** targets PowerShell 7, never Windows PowerShell 5.1, and stops at the first error, also one
 from a native command:
@@ -63,17 +63,10 @@ aspire deploy --environment $Environment
 ```
 
 **C#** declares its packages with `#:package`, version-less when `Directory.Packages.props` lists them
-([ADR 0016](0016-package-management.md)), and is never added to the solution.
+([ADR 0002](0002-package-management.md)), and is never added to the solution.
 `scripts/Directory.Build.props` imports the root file and turns lock files off.
 
 ### Further reading
 
 - [File-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)
 - [PowerShell preference variables](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_preference_variables)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Split from ADR 0001; PowerShell 7 joins C# for scripts that only run commands. | It was already used in practice, and it is shorter for that job. |
-| 2026-11-19 | C# file-based apps only. | One language for apps and scripts. |

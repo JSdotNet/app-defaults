@@ -1,13 +1,14 @@
 ---
-title: "ADR 0019: Messaging"
+title: "ADR 0008: Messaging"
 date: 2026-12-20
 status: Accepted
 tags: [messaging, domain-events, integration-events, outbox, idempotency, durable-handlers, adr]
 ---
-# ADR 0019: Messaging
+# ADR 0008: Messaging
 
-Domain events are handled in process, inside the transaction of the command that raised them. An outbox
-and integration events are added only where a reaction has to leave that transaction.
+Domain events are handled in process, inside the save of the command that raised them. An outbox and
+integration events are added only where a reaction has to leave that transaction, and a screen learns
+of a change through a change notice after the commit.
 
 ## Why
 
@@ -16,8 +17,11 @@ and integration events are added only where a reaction has to leave that transac
 - A call to another system cannot be rolled back, so it has to wait until the commit. The outbox row makes
   sure it still happens.
 - An outbox costs a table and a dispatcher, so only a module that needs one pays for it.
-- Each app needs another broker or none, so this record fixes the pattern and leaves the product to the
-  app.
+- A screen that shows data another user or device changes goes stale unless something tells it. A notice
+  that names what changed, without its data, lets it read the current state through its own query, so
+  there is no second description of the data to disagree with the first.
+- The pattern outlives the choice of broker, so this record fixes the pattern and a broker, when one is
+  needed, is a decision of its own.
 
 ## Rejected
 
@@ -27,6 +31,8 @@ and integration events are added only where a reaction has to leave that transac
 | Publishing to a broker inside the transaction | The message goes out even when the command rolls back |
 | Reactions after the commit, without an outbox | A crash in between loses them |
 | One broker for every app | Most apps need none |
+| Pushing the changed data to the screen | A second shape of the data beside the query's, and a lost or reordered message shows wrong data |
+| Screens that poll | Load on every open screen, and a change still shows late |
 
 ## Consequences
 
@@ -34,12 +40,13 @@ and integration events are added only where a reaction has to leave that transac
 - A module with a durable handler carries an outbox table and a dispatcher, and its handlers have to be
   idempotent.
 - Events of different aggregates can arrive in another order than their commits.
+- A change notice can be lost, so a screen also reloads when it opens and when its connection returns.
 
 ## How to apply
 
-**Domain events** stay in process by default. An aggregate raises typed `IDomainEvent`s, and the
-events decorator hands them to their handlers before the commit. A reaction commits with the
-command, or neither does.
+**Domain events** stay in process by default. An aggregate raises typed `IDomainEvent`s, and the command
+handler's `SaveChangesAsync` hands them to their handlers before it writes. A reaction is saved with the
+command, or neither is.
 
 **An outbox is optional.** It is for a reaction that cannot run inside the transaction and must not
 be lost, such as a call to another system. Its handler is marked `[Durable]`:
@@ -55,18 +62,19 @@ know:
 - It is a past-tense, minimal, versioned contract, published by a durable handler and never from
   inside the transaction.
 - Every consumer is idempotent.
-- No broker or messaging package is named here. Each app that needs one chooses it in its own ADR.
+- No broker or messaging package is named here. When the app needs one, it is chosen in an ADR of its own.
 
 ```mermaid
 flowchart LR
-    subgraph transaction["One transaction, opened by the unit-of-work decorator"]
-        Handler["Command handler"] -->|"saves and tracks"| Aggregate
-        Aggregate -->|"events"| Decorator["Events decorator"]
-        Decorator --> InProcess["In-process handlers"]
-        Decorator -->|"only for a [Durable] handler"| Row["Outbox row"]
+    subgraph transaction["One save: SaveChangesAsync of the command handler"]
+        Handler["Command handler"] -->|"changes"| Aggregate
+        Aggregate -->|"events"| UnitOfWork["Unit of work"]
+        UnitOfWork --> InProcess["In-process handlers"]
+        UnitOfWork -->|"only for a [Durable] handler"| Row["Outbox row"]
     end
     Row -->|"after the commit"| Dispatcher["Outbox dispatcher"] --> Durable["[Durable] handler"]
     Durable --> Other["Broker, other module, other system"]
+    UnitOfWork -->|"after the commit"| Notice["Change notice"] --> Screen["Screen reloads through its query"]
 ```
 
 ### Outbox
@@ -92,16 +100,13 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
 {
     private const int MaxAttempts = 10;
 
-    public async Task AddAsync(IDomainEvent domainEvent, Type handler, CancellationToken ct)
-    {
-        db.Add(new OutboxMessage
+    public void Add(IDomainEvent domainEvent, Type handler) =>
+        db.Add(new OutboxMessage // written by the command's own save
         {
             Handler = handler.FullName!,
             Payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType()),
             DueAt = time.GetUtcNow(),
         });
-        await db.SaveChangesAsync(ct); // inside the command's transaction
-    }
 
     public async Task<OutboxMessage?> ClaimAsync(Type handler, TimeSpan lease, CancellationToken ct)
     {
@@ -148,13 +153,46 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
 - A row names its handler by type name. A change that renames or moves a durable handler renames its
   rows in the same migration; one that changes the event keeps the stored payloads readable.
 
+### To the frontend
+
+A screen learns that something it shows has changed through a **change notice**: the kind and id of an
+aggregate a command saved, and its new version, never its data. The screen then reads the current state
+through the query it already uses. This is the pattern of Backlog's change signal, lifted from one
+desktop process to every [host pattern](0010-frontend.md#host-patterns). Chapter 08 states the client's side as
+[real-time updates](../08-crosscutting-concepts.md#real-time-updates).
+
+```csharp
+// Company.Product.Core
+public sealed record ChangeNotice(string Kind, Guid Id, long Version); // Kind: "orders.order"
+
+public interface IChangeNotices
+{
+    event Action<IReadOnlyList<ChangeNotice>>? Changed; // on whatever thread committed
+    void Raise(IReadOnlyList<ChangeNotice> notices);
+}
+```
+
+- **Raised after the commit, never inside it.** The unit of work raises one notice per tracked aggregate
+  once its save has committed; inside `InTransactionAsync` it holds them until the outer commit, and
+  drops them on a rollback. A notice raised before the commit could make a screen read the old state.
+- **Delivery is best effort.** A notice is lost when a process stops or a connection drops, which is why
+  a screen also reloads when it opens and when its connection returns. Nothing that must happen hangs on
+  a notice; that is a `[Durable]` handler's job.
+- **One hub per Api host.** `ChangeHub`, a SignalR hub at `/hubs/changes`, forwards every notice to the
+  groups of the users allowed to see that aggregate, by the same policies as its query (ADR 0011). A
+  scaled-out Api uses Azure SignalR Service, modelled in the AppHost, so a notice reaches the clients of
+  every instance.
+
+| Host pattern | Listens to |
+|---|---|
+| Server | The hub, from the Web host on behalf of the circuit, which re-renders |
+| WebAssembly | The hub, from the browser through the Web host |
+| Desktop and phone | The hub; a local-first app hosting its modules in process subscribes to `IChangeNotices` directly |
+| Static site | Nothing |
+
+A component subscribes through one `ChangeFeed` service in `Components`, filters on the kinds it shows,
+and reloads through its query; it never applies a notice to the data it holds.
+
 ### Further reading
 
 - [Transactional outbox pattern](https://learn.microsoft.com/azure/architecture/databases/guide/transactional-outbox-cosmos)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Split from ADR 0005; events are handled inside the transaction, and the outbox is optional. | Most reactions never leave the module. |
-| 2026-11-19 | Integration events through an outbox for every event. | An outbox prevents lost messages. |

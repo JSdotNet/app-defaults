@@ -18,7 +18,7 @@ depends-on: [".devbook/tech/tooling.md#microsoft-testing-platform"]
 The test framework of every project under `tests/`.
 
 - **Used for** — unit and catalog tests of the server, the generator, the integration and the domain packages.
-- **Why** — the defaults' test stack, [ADR 0010](../../defaults/arc42/adr/0010-testing.md).
+- **Why** — the defaults' test stack, [ADR 0014](../../defaults/arc42/adr/0014-testing.md).
 
 ## Microsoft Testing Platform
 
@@ -31,7 +31,7 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 The test runner `global.json` selects for `dotnet test`.
 
 - **Used for** — running the suites locally and in `pr-check.yml`.
-- **Why** — [ADR 0010](../../defaults/arc42/adr/0010-testing.md).
+- **Why** — [ADR 0014](../../defaults/arc42/adr/0014-testing.md).
 
 ## coverlet.MTP
 
@@ -95,4 +95,4 @@ depends-on: [".devbook/tech/shared.md#model-context-protocol"]
 The second agent host, configured by `.github/copilot-instructions.md`, `.github/instructions/` and `.github/github-app.yml`.
 
 - **Used for** — the host every instruction file is wrapped for beside Claude Code.
-- **Why** — the defaults support both hosts, [ADR 0013](../../defaults/arc42/adr/0013-agent-ready-repository.md).
+- **Why** — the defaults support both hosts, [ADR 0018](../../defaults/arc42/adr/0018-agent-ready-repository.md).

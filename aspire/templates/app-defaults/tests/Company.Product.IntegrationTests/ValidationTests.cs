@@ -7,7 +7,7 @@ using Xunit;
 namespace Company.Product.IntegrationTests;
 
 /// <summary>
-/// The handler pipeline refuses a command by its attributes before the handler runs (ADR 0006): the
+/// The handler pipeline refuses a command by its attributes before the handler runs (ADR 0007): the
 /// error is keyed by the member, where the aggregate's own refusal carries its error code.
 /// </summary>
 public sealed class ValidationTests(ApiFactory factory) : IClassFixture<ApiFactory>

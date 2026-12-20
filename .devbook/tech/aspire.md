@@ -18,7 +18,7 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 The Aspire 17 app model the integration extends.
 
 - **Used for** — the shared resource definitions: a health check for every project.
-- **Why** — the defaults make Aspire mandatory, [ADR 0002](../../defaults/arc42/adr/0002-aspire-configuration-and-infrastructure.md).
+- **Why** — the defaults make Aspire mandatory, [ADR 0004](../../defaults/arc42/adr/0004-aspire-configuration-and-infrastructure.md).
 
 ## Aspire Database Integrations
 

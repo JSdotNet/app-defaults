@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Company.Product.IntegrationTests;
 
-/// <summary>The read port against a real database (ADR 0005), and a failure as Problem Details with the status of its error (ADR 0007).</summary>
+/// <summary>The read port against a real database (ADR 0005), and a failure as Problem Details with the status of its error (ADR 0009).</summary>
 public sealed class GetItemByIdTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]

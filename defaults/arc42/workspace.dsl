@@ -2,8 +2,8 @@
  * C4 seed for an application (Structurizr DSL).
  * Copy into the project's .devbook/arc42/ and replace Company.Product with the app's names.
  * Level 1 is written here; levels 2 to 4 are generated into c4/generated/ by the
- * c4-containers, c4-components and c4-code skills and never edited (ADR 0014).
- * The deployment follows ADR 0002.
+ * c4-containers, c4-components and c4-code skills and never edited (ADR 0019).
+ * The deployment follows ADR 0004.
  */
 workspace "Company.Product" "C4 seed from the application defaults." {
 
@@ -11,7 +11,7 @@ workspace "Company.Product" "C4 seed from the application defaults." {
 
     model {
         user = person "User" "Uses the app in a browser."
-        idp = softwareSystem "Identity provider" "External OIDC provider (ADR 0008)." "External"
+        idp = softwareSystem "Identity provider" "External OIDC provider (ADR 0011)." "External"
         payments = softwareSystem "Payment provider" "An external service the app calls; replaced by a harness locally." "External"
         orders = softwareSystem "Company.Product" "The application."
 

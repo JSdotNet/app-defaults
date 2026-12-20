@@ -11,8 +11,8 @@ public interface IHandler<in TRequest, TResult>
     Task<Result<TResult>> Handle(TRequest request, CancellationToken ct);
 }
 
-/// <summary>Handles one command, inside the handler pipeline and without a mediator (ADR 0006).</summary>
+/// <summary>Handles one command, inside the handler pipeline and without a mediator (ADR 0007).</summary>
 public interface ICommandHandler<in TCommand, TResult> : IHandler<TCommand, TResult>;
 
-/// <summary>Handles one query, inside the handler pipeline and without a mediator (ADR 0006).</summary>
+/// <summary>Handles one query, inside the handler pipeline and without a mediator (ADR 0007).</summary>
 public interface IQueryHandler<in TQuery, TResult> : IHandler<TQuery, TResult>;

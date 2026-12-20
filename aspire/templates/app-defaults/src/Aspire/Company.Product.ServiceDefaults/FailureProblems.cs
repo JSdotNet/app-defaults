@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Company.Product.ServiceDefaults;
 
-/// <summary>The one mapping from a <see cref="Failure"/> to Problem Details (ADR 0007).</summary>
+/// <summary>The one mapping from a <see cref="Failure"/> to Problem Details (ADR 0009).</summary>
 public static class FailureProblems
 {
     /// <summary>The type of the first error chooses the status; a 400 keys each message by its error code.</summary>

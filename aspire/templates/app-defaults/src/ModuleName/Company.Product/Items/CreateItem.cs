@@ -17,7 +17,7 @@ public static class CreateItem
 
     public sealed record Response(Guid Id, string Name, DateTimeOffset CreatedAt, int Version);
 
-    internal sealed class Handler(IItemRepository items, TimeProvider time) : ICommandHandler<Command, Response>
+    internal sealed class Handler(IItemRepository items, IModuleNameUnitOfWork unitOfWork, TimeProvider time) : ICommandHandler<Command, Response>
     {
         public async Task<Result<Response>> Handle(Command request, CancellationToken ct) =>
             Item.Create(request.Name, time.GetUtcNow()) switch
@@ -28,8 +28,12 @@ public static class CreateItem
 
         private async Task<Result<Response>> AddAsync(Item item, CancellationToken ct)
         {
-            await items.AddAsync(item, ct);
-            return new Response(item.Id, item.Name, item.CreatedAt, item.Version);
+            items.Add(item);
+            return await unitOfWork.SaveChangesAsync(ct) switch
+            {
+                Ok => new Response(item.Id, item.Name, item.CreatedAt, item.Version),
+                Failure failed => failed,
+            };
         }
     }
 
@@ -49,7 +53,7 @@ public static class CreateItem
 
     private static IResult Created(Response item)
     {
-        // Counted after the commit: the handler runs inside the transaction, which can roll back or run again.
+        // Counted at the edge, once the handler returned Ok: a retried save would count twice.
         ModuleNameTelemetry.ItemsCreated.Add(1);
         return TypedResults.Created($"/modulename/items/{item.Id}", item);
     }

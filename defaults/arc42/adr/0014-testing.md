@@ -1,10 +1,10 @@
 ---
-title: "ADR 0010: Testing"
+title: "ADR 0014: Testing"
 date: 2026-12-20
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
-# ADR 0010: Testing
+# ADR 0014: Testing
 
 Every test proves one written claim at the lowest level that shows it, in one C# test set on xUnit v3.
 Only end-to-end tests start the app through Aspire.
@@ -77,13 +77,13 @@ no claim names is not added. The levels, and how much each knows of the code (it
   never fails a merge.
 
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
-doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
+doubles and Bogus builders for test data. `FakeTimeProvider` stands in for
 time. `NSubstitute.Analyzers.CSharp` is referenced wherever NSubstitute is, so a wrong substitute
 call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0003.
 
 **Component tests** render one Blazor component with bUnit, on the same runner and without a
 browser or a running app. They are unit tests, in `Company.Product.App.Components.UnitTests`, and exist
-only when the app has a UI (ADR 0009). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
+only when the app has a UI (ADR 0010). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
 the E2E suite.
 
 **Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
@@ -103,9 +103,8 @@ separate run; the boundaries it cannot see get tests at their edge values.
 
 **E2E tests are the only tests that run through Aspire**, in one C# suite per app: xUnit v3 on
 `Microsoft.Playwright`. A shared xUnit fixture (`IAsyncLifetime`) builds the AppHost with
-`DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing`. Playwright Test, the
-TypeScript runner, is not used: the frontend is Blazor (ADR 0009), so the E2E tests share the
-runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
+`DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing`. The frontend is Blazor
+(ADR 0010), so the E2E tests share the runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
 install. The suite holds three guarantees:
 
 1. **Own ports per worktree.** The testing builder randomizes ports by default.
@@ -245,13 +244,3 @@ if (builder.ExecutionContext.IsRunMode)
 - [bUnit](https://bunit.dev/)
 - [Code coverage on Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | E2E tests in C# only; bUnit component tests, the NSubstitute analyzers and the Microsoft coverage collector; devbook seeds the evidence recipes. | The frontend is Blazor, so the TypeScript suite had no case left, and a component state needs no browser. |
-| 2026-12-17 | A `[ProofFact]` knockout test per domain rule. | Nothing showed that a test would notice a missing rule. |
-| 2026-12-16 | An E2E suite in C# beside the TypeScript one. | A .NET-only test set needed no Node toolchain. |
-| 2026-12-04 | One claim per test, testing levels, and evidence on `evidence/main`. | Nothing said which level proves which claim. |
-| 2026-11-19 | One test set per app, and Aspire for E2E tests only. | Four testing profiles existed side by side. |

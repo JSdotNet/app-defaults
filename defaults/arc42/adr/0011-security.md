@@ -1,10 +1,10 @@
 ---
-title: "ADR 0008: Security"
-date: 2026-11-25
+title: "ADR 0011: Security"
+date: 2026-12-20
 status: Accepted
 tags: [security, keycloak, authentication, authorization, oidc, oauth, jwt, pkce, zero-trust, policies, rate-limiting, audit, entra-id, adr]
 ---
-# ADR 0008: Security
+# ADR 0011: Security
 
 Users sign in at an external OpenID Connect provider, and every call is authorized again by named
 policies, also between modules.
@@ -28,7 +28,7 @@ policies, also between modules.
 
 ## Consequences
 
-- Every app depends on an identity provider being reachable, locally included; the local
+- The app depends on an identity provider being reachable, locally included; the local
   Keycloak resource removes the network dependency but its realm file must track the real
   provider's clients and claims.
 - Resource-based checks add a lookup and a call to every handler that touches owned data.
@@ -38,7 +38,7 @@ policies, also between modules.
 
 **Authentication: an external OIDC identity provider.**
 
-- Users sign in at an external identity provider over OpenID Connect; apps store no passwords.
+- Users sign in at an external identity provider over OpenID Connect; the app stores no passwords.
   The provider is the app's choice, recorded in its own ADR.
 - APIs validate JWT bearer tokens in full: issuer, audience, lifetime and signing key. Partial
   validation is never configured. `Microsoft.Identity.Web` is used for Entra ID,
@@ -64,17 +64,16 @@ policies, also between modules.
 - A fallback policy requires an authenticated user; an endpoint is anonymous only through an
   explicit `.AllowAnonymous()`.
 - Authorization is expressed as named, claims-based policies registered in one place.
-  `[Authorize(Roles = ...)]` and role strings in feature code are not used.
 - Per-record access (ownership, tenancy) uses resource-based authorization through
-  `IAuthorizationService` in the handler, returning `Forbidden` as a `Result` (ADR 0006).
+  `IAuthorizationService` in the handler, returning `Forbidden` as a `Result` (ADR 0007).
 - No implicit trust: a call between modules carries the caller's `ClaimsPrincipal` and is
   checked again. Background workers run under their own narrowly scoped identity, never an
   elevated ambient one.
 - Every write and every denied attempt writes an audit record with who, what, the outcome and
-  the trace id (ADR 0004).
+  the trace id (ADR 0012).
 
 **Rate limiting.** Every public or anonymous endpoint has an ASP.NET Core rate-limiting
-policy, partitioned per client or user. Exceeding it returns 429 Problem Details (ADR 0007).
+policy, partitioned per client or user. Exceeding it returns 429 Problem Details (ADR 0009).
 
 ### Further reading
 
@@ -83,10 +82,3 @@ policy, partitioned per client or user. Exceeding it returns 429 Problem Details
 - [Resource-based authorization](https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased)
 - [Rate limiting middleware](https://learn.microsoft.com/aspnet/core/performance/rate-limit)
 - [Aspire.Hosting.Keycloak](https://www.nuget.org/packages/Aspire.Hosting.Keycloak)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-11-25 | Keycloak through Aspire for local development. | An app could not run without a tenant. |
-| 2026-11-19 | An external OpenID Connect provider and zero-trust policies. | We keep no passwords, and no call is trusted for where it comes from. |

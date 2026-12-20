@@ -11,7 +11,7 @@ namespace JSdotNet.MCP.Shared.Hosting;
 /// <summary>
 /// Wires the defaults server's primitives onto an MCP server builder: the tools, the prompts,
 /// every document as a <c>defaults://</c> resource, each embedded skill as a prompt and
-/// <c>skill://</c> resources (ADR 0011), and a <c>ttlMs</c> on every list result.
+/// <c>skill://</c> resources (ADR 0016), and a <c>ttlMs</c> on every list result.
 /// </summary>
 public static class DefaultsServer
 {

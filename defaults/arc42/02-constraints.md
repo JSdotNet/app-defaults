@@ -12,10 +12,10 @@ framework) in its own ADRs.
 
 | Constraint | What it fixes | Source |
 |---|---|---|
-| .NET | The newest GA .NET and its C# version (today .NET 11, C# 15), pinned in `global.json`; Central Package Management with lock files; warnings as errors | ADR 0001, 0016 |
-| Aspire | Aspire for every app: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, run with `aspire run`, deployed with `aspire deploy` | ADR 0002 |
+| .NET | The newest GA .NET and its C# version (today .NET 11, C# 15), pinned in `global.json`; Central Package Management with lock files; warnings as errors | ADR 0001, 0002 |
+| Aspire | Aspire for every app: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, run with `aspire run`, deployed with `aspire deploy` | ADR 0004 |
 | EF Core | The only data-access library, only under a module's `Storage/` folder; the provider is the app's choice | ADR 0005 |
-| Azure | The deployment target, on Azure Container Apps: `aspire publish` generates the Bicep, `aspire deploy` applies it, managed identity wherever the target supports it; no second IaC tool and no portal change | ADR 0002 |
+| Azure | The deployment target, on Azure Container Apps: `aspire publish` generates the Bicep, `aspire deploy` applies it, managed identity wherever the target supports it; no second IaC tool and no portal change | ADR 0004 |
 
 ## Consequences for a project
 
