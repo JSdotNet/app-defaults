@@ -83,6 +83,16 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [Building Block: Handler Pipeline](../arc42/building-blocks/handler-pipeline.md).
 
+## JSdotNet.Handlers
+
+- **Rating:** adopted · **Version:** first release pending ([source](../../src/JSdotNet.Handlers/README.md))
+- **Depends on:** [JSdotNet.Validation](#jsdotnetvalidation)
+- **Used for:** the command and query handler interfaces, `AddHandlers` with its tracing, validation and
+  errors decorators, the unit of work and domain event handler contracts, and the outbox dispatcher of a
+  `[Durable]` event handler. `Company.Product.Core` references it for every module.
+- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
+  [Building Block: Handler Pipeline](../arc42/building-blocks/handler-pipeline.md).
+
 ## Microsoft.Extensions.Http.Resilience
 
 - **Rating:** adopted · **Version:** 11.0.0

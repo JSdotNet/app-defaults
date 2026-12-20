@@ -2,12 +2,12 @@
 title: "ADR 0010: Frontend"
 date: 2026-12-20
 status: Accepted
-tags: [frontend, ui, blazor, blazor-server, blazor-webassembly, static-ssr, static-site, maui, blazor-hybrid, razor-class-library, render-modes, design-tokens, css-variables, openapi, component-catalog, aspire, adr]
+tags: [frontend, ui, blazor, blazor-server, blazor-webassembly, static-ssr, static-site, maui, blazor-hybrid, razor-class-library, render-modes, interactive-auto, design-tokens, css-variables, openapi, component-catalog, aspire, adr]
 ---
 # ADR 0010: Frontend
 
 The UI is Blazor: one component library, hosted in the pattern the app's users need — a Blazor Web App
-rendered on the server or in WebAssembly, a static site, or .NET MAUI Blazor Hybrid for desktop and
+rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and
 phone.
 
 ## Why
@@ -30,13 +30,14 @@ phone.
 | Angular, Vue or Svelte | The same second language and toolchain |
 | A native MAUI UI beside the web UI | Every page is written and tested twice |
 | One host pattern for every app | A static site would carry a server, and a phone app would need the network |
-| `InteractiveAuto` by default | Every page runs in two runtimes, with two sets of failures, for a start-up gain few apps need |
 
 ## Consequences
 
 - Components must work in every render mode their hosts use: no JavaScript interop while prerendering,
   and no server-only service injected into a component that may run in WebAssembly.
 - WebAssembly downloads the runtime on the first visit, and its code and configuration are public.
+- An Auto page runs in two runtimes, so it carries the constraints and the failures of both, and its
+  end-to-end test covers the first visit and a return visit.
 - MAUI adds platform SDKs and workloads to the developer machine and CI, and its Aspire
   integration is in preview.
 - iOS and Android runs need a dev tunnel to reach the local API.
@@ -55,14 +56,17 @@ users need and records the pick in its chapter `04`.
 |---|---|---|---|---|---|
 | **Server** | `Company.Product.App.Web` | `InteractiveServer`: components run on the server, the browser holds a circuit | The generated client, over HTTP | The circuit re-renders when a [change notice](0008-messaging.md#to-the-frontend) arrives | An internal or line-of-business app, always online, with a small number of users |
 | **WebAssembly** | `Company.Product.App.Web` with `Company.Product.App.Web.Client` | `InteractiveWebAssembly`: components run in the browser after prerendering | The generated client, through the Web host as a backend for frontend that holds the token | A SignalR client on the change hub | A public app, many users, offline-tolerant pages, no server memory per user |
+| **Auto** | `Company.Product.App.Web` with `Company.Product.App.Web.Client` | `InteractiveAuto`: the first visit runs on a circuit while the runtime downloads, later visits run in WebAssembly | The generated client, through the Web host as a backend for frontend that holds the token, in either runtime | A SignalR client on the change hub | A public app whose first page must respond at once and whose users come back, which pays for two runtimes |
 | **Static site** | `Company.Product.App.Web` | Static server rendering, no interactive render mode; published as static files | Nothing at run time: content is read at build time | None | A marketing, documentation or personal site |
 | **Desktop and phone** | `Company.Product.App.Maui` | A `BlazorWebView` in .NET MAUI Blazor Hybrid, on Windows, macOS, iOS and Android | The generated client; a local-first app hosts its modules in process over a local database | A SignalR client, or the in-process change signal of a local-first app | An app that ships to a store, needs device services or works offline |
 
-- One Web host serves the Server and WebAssembly patterns, set per page with `@rendermode`; the app's
+- One Web host serves the Server, WebAssembly and Auto patterns, set per page with `@rendermode`; the app's
   default is the first pattern it picked, and a page that differs says so.
 - The Static site pattern adds no interactive render mode at all, so nothing in it needs a circuit or a
   WebAssembly runtime. A form posts with enhanced navigation.
-- A WebAssembly page never holds an access token: the Web host forwards its calls with the user's token
+- An Auto page meets the rules of both runtimes: it reaches the modules through the generated client
+  even on the server, so the same call works once it moves to WebAssembly.
+- A WebAssembly or Auto page never holds an access token: the Web host forwards its calls with the user's token
   ([ADR 0011](0011-security.md)).
 
 ### Projects
@@ -72,8 +76,8 @@ The UI lives under `src/App/`, never in a module's Api project:
 | Project | Holds | When |
 |---|---|---|
 | `Company.Product.App.Components` | A Razor Class Library: every page, component and layout, the design tokens stylesheet, the generated API client and the component catalog | Always |
-| `Company.Product.App.Web` | A Blazor Web App that hosts the components in the browser | The Server, WebAssembly or Static site pattern |
-| `Company.Product.App.Web.Client` | The WebAssembly project of the Web host | The WebAssembly pattern |
+| `Company.Product.App.Web` | A Blazor Web App that hosts the components in the browser | The Server, WebAssembly, Auto or Static site pattern |
+| `Company.Product.App.Web.Client` | The WebAssembly project of the Web host | The WebAssembly or Auto pattern |
 | `Company.Product.App.Maui` | A .NET MAUI Blazor Hybrid app that hosts the same components in a `BlazorWebView` | The Desktop and phone pattern |
 
 The hosts stay thin: routing, render modes, authentication wiring and platform services behind

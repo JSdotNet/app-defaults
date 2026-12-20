@@ -55,6 +55,7 @@ jobs:
             tests/JSdotNet.Domain.Generators.UnitTests/JSdotNet.Domain.Generators.UnitTests.csproj \
             tests/JSdotNet.Domain.Testing.UnitTests/JSdotNet.Domain.Testing.UnitTests.csproj \
             tests/JSdotNet.Validation.UnitTests/JSdotNet.Validation.UnitTests.csproj \
+            tests/JSdotNet.Handlers.UnitTests/JSdotNet.Handlers.UnitTests.csproj \
             tests/JSdotNet.Domain.ArchitectureTests/JSdotNet.Domain.ArchitectureTests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
@@ -80,7 +81,7 @@ jobs:
       # Proves they pack; nothing publishes them yet.
       - name: Pack the domain packages
         run: |
-          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers; do
             dotnet pack "src/$id/$id.csproj" --configuration Release --no-build --output ./artifacts-domain
           done
         env:

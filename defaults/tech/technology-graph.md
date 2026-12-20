@@ -63,6 +63,7 @@ graph LR
     domain[JSdotNet.Domain] --> results[JSdotNet.Results]
     jsvalidation[JSdotNet.Validation] --> domain
     jsvalidation --> validation
+    handlers[JSdotNet.Handlers] --> jsvalidation
     resilience[Microsoft.Extensions.Http.Resilience]
     discovery[Microsoft.Extensions.ServiceDiscovery]
     identity[Azure.Identity]
