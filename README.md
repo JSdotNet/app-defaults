@@ -257,7 +257,7 @@ aspire new --template-repository https://github.com/JSdotNet/app-defaults --temp
 ```
 
 The template scaffolds the golden setup: an AppHost with `AddDotnetProject`, ServiceDefaults,
-one module (Api, module, `Data.SqlServer`), the test projects, the ADR 0001 build files,
+one module (its project, `Contracts`, `Api`), the test projects, the ADR 0001 build files,
 `.editorconfig`, `AGENTS.md` with its host wrappers and a `dnx` `.mcp.json`. Then run
 `aspire agent init` for the skills and record the app's own choices as ADRs.
 

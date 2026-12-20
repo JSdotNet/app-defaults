@@ -1,8 +1,6 @@
-using Company.Product.Abstractions.DataTransferObjects;
 using Company.Product.Core;
-using Company.Product.Features.CreateItem;
-using Company.Product.Features.GetItemById;
-using Company.Product.Features.RenameItem;
+using Company.Product.Items;
+using Company.Product.Items.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -10,14 +8,22 @@ namespace Company.Product;
 
 public static class ModuleNameModule
 {
-    /// <summary>Registers every handler of the ModuleName module.</summary>
+    /// <summary>
+    /// Registers the ModuleName module: its handlers inside the pipeline (ADR 0006), its ports and its
+    /// unit of work. The host registers the DbContext itself.
+    /// </summary>
     public static IServiceCollection AddModuleNameModule(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
 
         return services
-            .AddScoped<ICommandHandler<CreateItemCommand, ItemDto>, CreateItemCommandHandler>()
-            .AddScoped<ICommandHandler<RenameItemCommand, ItemDto>, RenameItemCommandHandler>()
-            .AddScoped<IQueryHandler<GetItemByIdQuery, ItemDto>, GetItemByIdQueryHandler>();
+            .AddValidation() // generated per assembly, so the module that holds the commands calls it
+            .AddScoped<IItemRepository, ItemRepository>()
+            .AddScoped<IItemReads, ItemReads>()
+            .AddScoped<ModuleNameUnitOfWork>()
+            .AddHandlers<ModuleNameUnitOfWork>(handlers => handlers
+                .AddScoped<ICommandHandler<CreateItem.Command, CreateItem.Response>, CreateItem.Handler>()
+                .AddScoped<ICommandHandler<RenameItem.Command, RenameItem.Response>, RenameItem.Handler>()
+                .AddScoped<IQueryHandler<GetItemById.Query, GetItemById.Response>, GetItemById.Handler>());
     }
 }
