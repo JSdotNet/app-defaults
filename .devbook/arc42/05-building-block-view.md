@@ -30,6 +30,6 @@ c4: [system]
 - The domain packages reference no other block and no `Backlog.*` project; they are a copy of the
   library in `JSdotNet/Backlog`. `JSdotNet.Domain.ArchitectureTests` checks their project files.
 - `defaults/` prescribes the domain packages, in `building-blocks/results.md` and
-  `building-blocks/handler-pipeline.md`, chapter `08`, ADR 0006 and ADR 0010, so a change to their
-  public API changes those documents with it. The golden-setup
+  `building-blocks/handler-pipeline.md`, chapter `08`, ADR 0005, ADR 0006, ADR 0010 and ADR 0015, so a
+  change to their public API changes those documents with it. The golden-setup
   template references `JSdotNet.Results` and `JSdotNet.Domain` at the version published on NuGet.org.

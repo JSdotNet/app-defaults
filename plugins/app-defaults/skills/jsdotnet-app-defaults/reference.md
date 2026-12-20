@@ -43,9 +43,9 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Platform, build, packages | `get_guide("0001-platform-and-build")` |
 | Aspire, configuration, secrets, IaC | `get_guide("0002-aspire-configuration-and-infrastructure")` |
 | Logging, tracing, resilience | `get_guide("0004-observability-and-resilience")` |
-| EF Core, migrations, messaging | `get_guide("0005-persistence-and-messaging")` |
+| EF Core, migrations, transactions, read ports, the optional outbox | `get_guide("0005-persistence-and-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
-| Decorators, validating a command, unit of work | `get_guide("handler-pipeline")` |
+| Decorators, validating a command, unit of work, domain event handlers | `get_guide("handler-pipeline")` |
 | The `Result` cases, errors to a status | `get_guide("results")` |
 | Aggregates, named rules, value objects | `get_guide("08-crosscutting-concepts")` |
 | HTTP endpoints, Problem Details | `get_guide("0007-http-api")` |
@@ -60,7 +60,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 ## Common tags
 
 - Architecture: `modular-monolith`, `feature-slices`, `cqrs`, `handler-pipeline`, `ddd`, `domain-model`, `building-blocks`
-- API and data: `minimal-api`, `openapi`, `problem-details`, `validation`, `ef-core`, `migrations`, `outbox`
+- API and data: `minimal-api`, `openapi`, `problem-details`, `validation`, `ef-core`, `migrations`, `unit-of-work`, `outbox`
 - Platform: `aspire`, `apphost`, `service-defaults`, `configuration`, `secrets`, `deployment`
 - Quality: `testing`, `playwright`, `opentelemetry`, `logging`, `resilience`, `security`, `zero-trust`
 - Agents: `mcp`, `skills`, `agents-md`, `instructions`

@@ -37,8 +37,11 @@ Domain-driven design (DDD) is applied where it protects correctness, and left ou
   (ADR 0006). Invariants and state rules live in the domain.
 - **Value objects only when they earn it**: several fields that belong together, or a rule
   that spans them. A single `Guid`, name or number stays a primitive.
-- **Consistency stops at the module.** One transaction changes one module; a workflow across
-  modules is eventual, through integration events from the outbox (ADR 0005).
+- **Queries skip the model.** A query handler projects columns into its own response through a read
+  port and loads no aggregate (ADR 0005).
+- **Consistency stops at the module.** One command is one transaction in one module, and the reactions
+  to its domain events commit with it. A workflow across modules is eventual, through integration
+  events a `[Durable]` handler publishes (ADR 0005).
 
 The rules, patterns and examples are in [domain model](08-crosscutting-concepts.md#domain-model).
 

@@ -31,8 +31,10 @@ outer to inner:
 1. **Tracing**: an `Activity` and a log scope per call, with the rule id on a failure.
 2. **Validation**: the attributes on the command or query.
 3. **Errors**: an unexpected exception becomes a `Failure`.
-4. **Unit of work**: one transaction per command.
-5. **Events**: the domain events the command raised, handled inside that transaction.
+4. **Unit of work**: one connection and one transaction per command.
+5. **Events**: the domain events the command raised, handled inside that transaction. A handler marked
+   `[Durable]` gets an outbox row there instead and runs after the commit
+   ([ADR 0005](0005-persistence-and-messaging.md)).
 
 A query skips the last two. Every caller gets the whole pipeline, whether it is an endpoint, a
 screen, an MCP tool or a background job, because all of them inject the same interface. The wiring is
@@ -94,4 +96,5 @@ Existing class-based `Result` types are migrated to the union in this rollout.
 - [Building Block: Handler Pipeline](../building-blocks/handler-pipeline.md)
 - [Building Block: Results](../building-blocks/results.md)
 - ADR 0003: Solution Structure
+- ADR 0005: Persistence and Messaging
 - ADR 0007: HTTP API

@@ -10,7 +10,7 @@ tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immut
 
 The [domain model](../08-crosscutting-concepts.md#domain-model) section of chapter 08 makes aggregates rich
 and mutable: private setters, a `List<T>` behind `IReadOnlyList<T>`, and a `DomainEvents`
-list the repository empties when it saves. That shape scales badly. A wide aggregate grows dozens
+list that saving empties. That shape scales badly. A wide aggregate grows dozens
 of `void` mutators, each a chance to leave the object half-changed when a rule fails midway, to
 stamp a time from an ambient clock, or to forget an event. There is no before state to diff,
 undo or audit, and a shared instance is unsafe across threads.
@@ -68,8 +68,9 @@ carries the new instance. Only the use case moves from one state to the next.
    `now` from `TimeProvider`, as ADR 0006 already requires, and an id it created. Domain code
    never reads `DateTime.UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid()` or `Random.Shared`.
 7. **Domain events travel with the new state.** A behaviour adds its events to an immutable
-   `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns; the repository
-   drains them into the outbox when it saves (ADR 0005), and a loaded instance has none. There
+   `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns. The repository hands
+   the saved state to the unit of work, the events decorator takes its events and has them handled
+   inside the command's transaction (ADR 0005), and a loaded instance has none. There
    is no mutable event list. The strict alternative returns events
    apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
    `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
@@ -84,7 +85,8 @@ carries the new instance. Only the use case moves from one state to the next.
 version, and equality by `Id`, with analyzers `JSDOM002` and `JSDOM004`–`JSDOM008` holding a
 subtype to rules 1, 2, 4 and 5. An app on the package derives from it and returns the `Result` of
 [`JSdotNet.Results`](../building-blocks/results.md); the example below predates both and is
-written out by hand, with a `Result<T>` whose cases are its own.
+written out by hand, with a `Result<T>` whose cases are its own. The unit of work tracks an
+`IVersionedAggregateRoot`, which the package's base implements.
 
 ### Example
 
@@ -200,7 +202,8 @@ public interface IOrderRepository
 {
     Task<Order?> GetByIdAsync(Guid id, CancellationToken ct);
 
-    // Writes next and drains next.PendingEvents to the outbox in one transaction.
+    // Writes next inside the command's transaction and hands it to the unit of work, which
+    // the events decorator takes next.PendingEvents from.
     // false: the stored version is no longer expectedVersion; the handler returns Conflict.
     Task<bool> SaveAsync(Order next, uint expectedVersion, CancellationToken ct);
 }
@@ -213,7 +216,7 @@ public interface IOrderRepository
 | The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
 | Module `Domain/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
 | The use case's `Handler` (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
-| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
+| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the unit of work, the read ports | Saves a new instance, not one EF Core tracks; the unit of work takes the events of the last version saved, whose `PendingEvents` holds the earlier ones too |
 | Endpoints, frontend | Unchanged | Still commands, queries and responses only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
@@ -227,6 +230,9 @@ changed, so the repository decides per aggregate:
   constructor and owned or complex types directly; the repository detaches the loaded
   instance, calls `Update(next)` and sets the `Version` property's original value to
   `expectedVersion`. `PendingEvents` is ignored in the mapping.
+
+Either way the repository writes on the command's unit of work and calls `Track(next)` after the save.
+Queries rehydrate nothing: they project through a read port, as with a mutable model.
 
 **A discarded result is a silent bug**: `order.Submit(now);` compiles and changes nothing. The
 exhaustive `switch` (CS8509 as an error, ADR 0001) catches an unhandled outcome but not a
