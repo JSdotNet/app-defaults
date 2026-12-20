@@ -1,8 +1,8 @@
 ---
 title: "Shared Technologies"
-date: 2026-12-15
+date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, dotnet, csharp, openapi, oidc, opentelemetry]
+tags: [tech, ratings, dotnet, csharp, openapi, oidc, opentelemetry, structurizr, c4]
 ---
 # Shared Technologies
 
@@ -44,3 +44,10 @@ The platform and the contracts every layer uses. Ratings and layers:
 - **Used for:** traces, metrics and logs from every service, wired by ServiceDefaults and read
   in the Aspire dashboard locally.
 - **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
+
+## Structurizr DSL
+
+- **Rating:** adopted
+- **Used for:** the C4 model, one workspace in `.devbook/arc42/workspace.dsl` that includes the
+  generated levels.
+- **Why:** [ADR 0014](../arc42/adr/0014-generated-c4-model.md).

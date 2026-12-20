@@ -65,7 +65,9 @@ EF Core 11 provider is GA; an app that chooses another database changes the prov
 own ADR (ADR 0005).
 
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
-  `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`.
+  `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`. When published it adds
+  Application Insights and passes its connection string to the Api; ServiceDefaults turns the
+  Azure Monitor exporter on only when that string is set (ADR 0004).
 - **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` (ADR 0001).
 - **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0003).
   `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the

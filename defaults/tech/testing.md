@@ -2,7 +2,7 @@
 title: "Testing Technologies"
 date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, testing, xunit, nsubstitute, bogus, faketimeprovider, testcontainers, netarchtest, playwright, microsoft-playwright, aspire-hosting-testing, moq]
+tags: [tech, ratings, testing, xunit, nsubstitute, nsubstitute-analyzers, bogus, bunit, code-coverage, faketimeprovider, testcontainers, netarchtest, playwright, microsoft-playwright, aspire-hosting-testing, moq]
 ---
 # Testing Technologies
 
@@ -23,6 +23,14 @@ integration and E2E tests. Ratings and layers: [technology-graph.md](technology-
 - **Used for:** test doubles in unit tests.
 - **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
 
+## NSubstitute.Analyzers.CSharp
+
+- **Rating:** adopted · **Version:** 1.0.17
+- **Depends on:** [NSubstitute](#nsubstitute)
+- **Used for:** failing the build on a wrong NSubstitute call, such as substituting a member that is
+  not virtual.
+- **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
+
 ## Moq
 
 - **Rating:** hold
@@ -34,6 +42,21 @@ integration and E2E tests. Ratings and layers: [technology-graph.md](technology-
 - **Rating:** adopted · **Version:** 35.6.5
 - **Depends on:** [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform)
 - **Used for:** test-data builders.
+- **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
+
+## bUnit
+
+- **Rating:** adopted (`bunit`)
+- **Depends on:** [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform),
+  [Blazor](web.md#blazor)
+- **Used for:** component tests: one Blazor component rendered in memory, without a browser.
+- **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
+
+## Microsoft.Testing.Extensions.CodeCoverage
+
+- **Rating:** adopted
+- **Depends on:** [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform)
+- **Used for:** collecting line coverage, reported as a trend and never a gate.
 - **Why:** [ADR 0010](../arc42/adr/0010-testing.md).
 
 ## FakeTimeProvider

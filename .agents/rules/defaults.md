@@ -39,8 +39,8 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
   every app writes keeps its code shell and rules in the ADR that decides it, or in a chapter
   `08` section when it cuts across modules; `05` maps each part to that home.
 - **Technology ratings** — devbook's `tech/` shape without `meta` blocks: one
-  `## <Technology>` chapter per technology with its rating (`adopted` or `hold`), version,
-  depends-on links and the ADR behind it. An ADR changes first; `tech/` records the outcome,
+  `## <Technology>` chapter per technology with its rating (`adopted`, `reviewing` or `hold`),
+  version, depends-on links and the ADR or building block behind it. An ADR changes first; `tech/` records the outcome,
   and `technology-graph.md`'s graph changes in the same edit.
 - **Recommendations** — prescriptive, stable, narrowly scoped guidance; link the originating
   ADR where one exists.

@@ -2,7 +2,7 @@
 title: "ADR 0004: Observability and Resilience"
 date: 2026-12-20
 status: Accepted
-tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks]
+tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks, azure-monitor, application-insights]
 ---
 # ADR 0004: Observability and Resilience
 
@@ -19,8 +19,9 @@ messages allocate on every call and lose their structure.
 
 - OpenTelemetry logs, traces and metrics are configured once in ServiceDefaults; services do
   not wire exporters themselves.
-- The Aspire dashboard is the local backend; deployed environments get their exporter through
-  the AppHost (ADR 0002).
+- The Aspire dashboard is the local backend; Azure Monitor (Application Insights) is the deployed
+  one. The AppHost models it and passes its connection string (ADR 0002); ServiceDefaults adds
+  the exporter only when that string is set.
 - Log messages are `[LoggerMessage]` source-generated methods, never string interpolation.
 
 **Resilience.**
@@ -47,7 +48,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 
 | Concern | Default |
 |---|---|
-| Telemetry | OpenTelemetry logs, traces and metrics; OTLP exporter set by the AppHost; the Aspire dashboard locally |
+| Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
 | Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `Company.Product.Handlers` |
 | Health | `/health` (ready) and `/alive` (live) endpoints |

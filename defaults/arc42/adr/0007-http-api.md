@@ -2,7 +2,7 @@
 title: "ADR 0007: HTTP API"
 date: 2026-12-20
 status: Accepted
-tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, adr, api, endpoints]
+tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, kiota, adr, api, endpoints]
 ---
 # ADR 0007: HTTP API
 
@@ -42,7 +42,9 @@ An unexpected exception in a handler comes back as a `Failure` with `ErrorType.U
 exception handler. Both become a 500 Problem Details without internals.
 
 **Clients.** Every client, frontend and service-to-service, is generated from the OpenAPI
-document; no hand-written HTTP client duplicates a contract.
+document; no hand-written HTTP client duplicates a contract. The generator is the app's choice for
+now. [Kiota](https://learn.microsoft.com/openapi/kiota/overview) is under review as the default: it
+generates a C# client from an OpenAPI 3.2 document and can run as a build step.
 
 ### Api
 

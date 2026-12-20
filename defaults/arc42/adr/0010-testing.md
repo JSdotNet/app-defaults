@@ -2,7 +2,7 @@
 title: "ADR 0010: Testing"
 date: 2026-12-20
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
 # ADR 0010: Testing
 
@@ -29,6 +29,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 |---|---|---|---|
 | Static proof | white | The compiler, analyzers and architecture tests | Structure, boundaries, impossible states |
 | Unit | white | A type's public methods | Invariants, rules over values |
+| Component | grey | One Blazor component rendered in memory by bUnit | What it shows per state, the events it raises, where a form shows an error |
 | App seam | grey | A use case through its handler, without the pipeline, its ports faked | Requirements and their scenarios |
 | Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, the [handler pipeline](../building-blocks/handler-pipeline.md), query counts |
 | E2E | black | The UI, against the whole app started by Aspire | The few journeys the app lives by, and the wiring |
@@ -41,7 +42,8 @@ no claim names is not added. The levels, and how much each knows of the code (it
 - **Red first.** A new test is run and seen to fail before the change that makes it pass, and
   that failing run is kept as evidence.
 - **Coverage is reported, never a gate.** Line coverage may be shown as a trend; no build
-  fails on it.
+  fails on it. `Microsoft.Testing.Extensions.CodeCoverage` collects it, the collector made for
+  Microsoft Testing Platform.
 - **Counts may gate, timings never.** A deterministic count (SQL statements per request,
   allocations, payload size) is asserted in the pull request build. Wall-clock time is
   measured nightly against a baseline and in production against an SLO; it opens an issue,
@@ -49,7 +51,13 @@ no claim names is not added. The levels, and how much each knows of the code (it
 
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
 doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
-time. Architecture tests enforce the module and folder boundaries of ADR 0003.
+time. `NSubstitute.Analyzers.CSharp` is referenced wherever NSubstitute is, so a wrong substitute
+call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0003.
+
+**Component tests** render one Blazor component with bUnit, on the same runner and without a
+browser or a running app. They are unit tests, in `Company.Product.App.Components.UnitTests`, and exist
+only when the app has a UI (ADR 0009). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
+the E2E suite.
 
 **Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
 [`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN
@@ -161,6 +169,7 @@ if (builder.ExecutionContext.IsRunMode)
 - E2E runs from parallel worktrees do not collide, and a server-side error fails the run even
   when the page looks fine.
 - E2E tests are written in C# on the same runner as every other test.
+- A component's states are proved without a browser, so they add no E2E tests.
 - A domain rule no test depends on fails the build, in the same run as every other unit test.
 - Requirements are proved fast at the app seam, so journeys stay few and a red run names the
   rule that broke.
@@ -187,6 +196,8 @@ if (builder.ExecutionContext.IsRunMode)
 - [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
 - [Introducing Azure App Testing](https://techcommunity.microsoft.com/blog/appsonazureblog/introducing-azure-app-testing-scalable-end-to-end-app-validation/4440496)
 - [Playwright for .NET](https://playwright.dev/dotnet/)
+- [bUnit](https://bunit.dev/)
+- [Code coverage on Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure

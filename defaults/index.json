@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T16:35:00Z",
+  "generated": "2026-12-20T17:41:04Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -27,7 +27,7 @@
     {
       "id": "0002-aspire-configuration-and-infrastructure",
       "title": "ADR 0002: Aspire, Configuration and Infrastructure",
-      "description": "Makes Aspire 17 mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity for configuration and secrets, and makes Aspire the only infrastructure code. It carries the AppHost shell: its project, Program.cs and container map.",
+      "description": "Makes Aspire 17 mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity through Azure.Identity for configuration and secrets, makes Aspire the only infrastructure code and Azure Container Apps the host. It carries the AppHost shell: its project, Program.cs and container map.",
       "category": "adrs",
       "relativePath": "arc42/adr/0002-aspire-configuration-and-infrastructure.md",
       "tags": [
@@ -40,6 +40,8 @@
         "data-protection",
         "infrastructure-as-code",
         "bicep",
+        "azure-identity",
+        "azure-container-apps",
         "deployment",
         "adr",
         "orchestration",
@@ -75,7 +77,7 @@
     {
       "id": "0004-observability-and-resilience",
       "title": "ADR 0004: Observability and Resilience",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
       "relativePath": "arc42/adr/0004-observability-and-resilience.md",
       "tags": [
@@ -89,7 +91,9 @@
         "http",
         "adr",
         "aspire",
-        "health-checks"
+        "health-checks",
+        "azure-monitor",
+        "application-insights"
       ]
     },
     {
@@ -143,7 +147,7 @@
     {
       "id": "0007-http-api",
       "title": "ADR 0007: HTTP API",
-      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, Problem Details for every error and clients generated from OpenAPI, with Kiota under review as the generator. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0007-http-api.md",
       "tags": [
@@ -155,6 +159,7 @@
         "http",
         "errors",
         "client-generation",
+        "kiota",
         "adr",
         "api",
         "endpoints"
@@ -207,7 +212,7 @@
     {
       "id": "0010-testing",
       "title": "ADR 0010: Testing",
-      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, a [ProofFact] knockout test per domain rule instead of mutation testing, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, in C# on xUnit v3 with Microsoft.Playwright and Aspire.Hosting.Testing, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and its analyzers, Bogus, bUnit component tests and the Microsoft code coverage collector, a [ProofFact] knockout test per domain rule instead of mutation testing, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, in C# on xUnit v3 with Microsoft.Playwright and Aspire.Hosting.Testing, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-testing.md",
       "tags": [
@@ -215,7 +220,11 @@
         "xunit",
         "microsoft-testing-platform",
         "nsubstitute",
+        "nsubstitute-analyzers",
         "bogus",
+        "bunit",
+        "component-tests",
+        "code-coverage",
         "integration-tests",
         "webapplicationfactory",
         "testcontainers",
@@ -597,7 +606,7 @@
     {
       "id": "technology-graph",
       "title": "Technology Graph",
-      "description": "Lists the default technology ratings (adopted or hold) by layer, derived from the ADRs and the template's Directory.Packages.props, with the depends-on graph and how to extend it.",
+      "description": "Lists the default technology ratings (adopted, reviewing or hold) by layer, derived from the ADRs, the building blocks and the template's Directory.Packages.props, with the depends-on graph and how to extend it.",
       "category": "tech",
       "relativePath": "tech/technology-graph.md",
       "tags": [
@@ -605,6 +614,7 @@
         "technology-graph",
         "ratings",
         "adopted",
+        "reviewing",
         "hold",
         "packages",
         "tech-radar"
@@ -613,7 +623,7 @@
     {
       "id": "shared",
       "title": "Shared Technologies",
-      "description": "Rates the technologies every layer uses: .NET 11, C# 15, OpenAPI 3.2, OpenID Connect and OAuth 2.1, and OpenTelemetry, all adopted.",
+      "description": "Rates the technologies every layer uses: .NET 11, C# 15, OpenAPI 3.2, OpenID Connect and OAuth 2.1, OpenTelemetry and Structurizr DSL, all adopted.",
       "category": "tech",
       "relativePath": "tech/shared.md",
       "tags": [
@@ -623,13 +633,15 @@
         "csharp",
         "openapi",
         "oidc",
-        "opentelemetry"
+        "opentelemetry",
+        "structurizr",
+        "c4"
       ]
     },
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, the standard resilience handler, service discovery, Azure.Identity, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [
@@ -642,6 +654,10 @@
         "resilience",
         "authentication",
         "mcp",
+        "scalar",
+        "service-discovery",
+        "azure-identity",
+        "kiota",
         "agent-framework",
         "microsoft-extensions-ai",
         "microsoft-extensions-validation",
@@ -684,7 +700,7 @@
     {
       "id": "testing",
       "title": "Testing Technologies",
-      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest, Aspire testing (Aspire.Hosting.Testing) and Playwright for .NET adopted; Moq on hold.",
+      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute and its analyzers, Bogus, bUnit, Microsoft.Testing.Extensions.CodeCoverage, FakeTimeProvider, Testcontainers, NetArchTest, Aspire testing (Aspire.Hosting.Testing) and Playwright for .NET adopted; Moq on hold.",
       "category": "tech",
       "relativePath": "tech/testing.md",
       "tags": [
@@ -693,7 +709,10 @@
         "testing",
         "xunit",
         "nsubstitute",
+        "nsubstitute-analyzers",
         "bogus",
+        "bunit",
+        "code-coverage",
         "faketimeprovider",
         "testcontainers",
         "netarchtest",
@@ -706,7 +725,7 @@
     {
       "id": "tooling",
       "title": "Tooling Technologies",
-      "description": "Rates orchestration and build tooling: Aspire 17 and the jsdotnet-c4 C4 generator adopted; Aspire.AppHost.Sdk and AddProject on hold.",
+      "description": "Rates orchestration, hosting, monitoring, CI/CD and build tooling: Aspire 17, Azure Container Apps, Azure Monitor, GitHub Actions, Dependabot, CodeQL and the jsdotnet-c4 C4 generator adopted; Aspire.AppHost.Sdk and AddProject on hold.",
       "category": "tech",
       "relativePath": "tech/tooling.md",
       "tags": [
@@ -715,7 +734,13 @@
         "tooling",
         "aspire",
         "c4",
-        "jsdotnet-c4"
+        "jsdotnet-c4",
+        "azure-container-apps",
+        "azure-monitor",
+        "application-insights",
+        "github-actions",
+        "dependabot",
+        "codeql"
       ]
     },
     {

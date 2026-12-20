@@ -1,8 +1,8 @@
 ---
 title: "ADR 0002: Aspire, Configuration and Infrastructure"
-date: 2026-12-16
+date: 2026-12-20
 status: Accepted
-tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, deployment, adr, orchestration, c4, aspire-map]
+tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, azure-container-apps, deployment, adr, orchestration, c4, aspire-map]
 ---
 # ADR 0002: Aspire, Configuration and Infrastructure
 
@@ -43,7 +43,8 @@ builder.Build().Run();
   never reads raw `IConfiguration` keys.
 - Aspire parameters are the source of settings and secrets; secrets are set per environment
   with `aspire secret set --environment`. Nothing secret is committed.
-- Managed identity wherever the target supports it, instead of a key or connection secret.
+- Managed identity wherever the target supports it, instead of a key or connection secret. Code
+  that needs a credential takes it from `Azure.Identity`, never from a key in configuration.
 - Tokens the app must keep are protected with Data Protection; API tokens are stored only as
   hashes.
 
@@ -51,6 +52,9 @@ builder.Build().Run();
 and `aspire deploy` applies it with per-environment parameters. There is no second IaC tool
 and no portal change; a resource Aspire cannot model yet is added through the AppHost's
 customization hooks. Alert rules are modelled in the AppHost and deploy with it.
+
+**Hosting.** Deployed apps run on Azure Container Apps, modelled in the AppHost with
+`Aspire.Hosting.Azure.AppContainers`. An app that needs another host records that in its own ADR.
 
 ### AppHost
 
@@ -164,6 +168,7 @@ only hand-written input of the generated container level (ADR 0014). Resources s
 - Every app, however small, carries an AppHost.
 - Existing AppHosts migrate `AddProject` calls by hand; `aspire update` does not rewrite them.
 - Infrastructure limited to what Aspire models or its hooks allow.
+- The hosting default ties a deployed app to Azure.
 
 ## References
 
