@@ -28,9 +28,9 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Category | Holds |
 |---|---|
-| `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them |
+| `adrs` | ADRs `0001`–`0019` and `09-architecture-decisions`, which indexes them |
 | `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
-| `structures` | `05-building-block-view`, which maps each part to its ADR or chapter, and the `pipeline`, `results` and `handler-pipeline` building blocks |
+| `structures` | `05-building-block-view`, which lists the building blocks and maps each part an app writes to its ADR or chapter, and the blocks `results`, `domain-rules`, `validation`, `handler-pipeline`, `c4-generator` and `pipeline` |
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
 | `tech` | `technology-graph`, `shared`, `backend`, `desktop-and-phone`, `web`, `testing`, `tooling` |
@@ -39,15 +39,20 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Question | Call |
 |---|---|
-| Solution, module or test layout | `get_guide("05-building-block-view")`, then the ADR or chapter it maps the part to |
-| Platform, build, packages | `get_guide("0001-platform-and-build")` |
+| Solution, module or test layout | `get_guide("0003-solution-structure")` |
+| Which packages and parts an app takes or writes | `get_guide("05-building-block-view")`, then the page it maps the part to |
+| Platform, build policy | `get_guide("0001-platform-and-build")` |
+| Packages, lock files, `Directory.Build.props` | `get_guide("0016-package-management")` |
+| Scripts | `get_guide("0017-scripts")` |
 | Aspire, configuration, secrets, IaC | `get_guide("0002-aspire-configuration-and-infrastructure")` |
-| Logging, tracing, resilience | `get_guide("0004-observability-and-resilience")` |
-| EF Core, migrations, transactions, read ports, the optional outbox | `get_guide("0005-persistence-and-messaging")` |
+| Logging, tracing, alerts | `get_guide("0004-observability")` |
+| Retries, timeouts, circuit breakers | `get_guide("0018-resilience")` |
+| EF Core, migrations, transactions, read ports | `get_guide("0005-persistence")` |
+| Domain and integration events, the optional outbox | `get_guide("0019-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
 | Decorators, validating a command, unit of work, domain event handlers | `get_guide("handler-pipeline")` |
 | The `Result` cases, errors to a status | `get_guide("results")` |
-| Aggregates, named rules, value objects | `get_guide("08-crosscutting-concepts")` |
+| Aggregates, named rules, value objects | `get_guide("0015-domain-layer")`, `get_guide("domain-rules")`, then the domain model in `08-crosscutting-concepts` |
 | HTTP endpoints, Problem Details | `get_guide("0007-http-api")` |
 | Authentication, authorization, audit | `get_guide("0008-security")` |
 | Frontend | `get_guide("0009-frontend")` |

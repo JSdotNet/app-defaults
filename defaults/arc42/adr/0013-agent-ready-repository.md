@@ -1,20 +1,36 @@
 ---
 title: "ADR 0013: Agent-Ready Repository"
-date: 2026-12-15
+date: 2026-11-19
 status: Accepted
 tags: [agents, agents-md, instructions, rules, skills, aspire-cli, mcp, dnx, claude-code, copilot, adr]
 ---
 # ADR 0013: Agent-Ready Repository
 
-## Context
+One `AGENTS.md` holds the rules for every coding agent, each host gets a thin wrapper, and agents read
+these defaults through the `jsdotnet-app-defaults` server.
 
-Coding agents read different instruction files per host, so rules copied into each drift
-apart. Aspire 17's `aspire agent init` installs Aspire skills through the host's own plugin
-system, and agents with a shell read live state faster through the Aspire CLI than through
-the dashboard MCP server. Agents that answer from memory instead of from these defaults give
-answers nobody agreed on.
+## Why
 
-## Decision
+- Every host reads a different instruction file, so rules copied into each drift apart.
+- An agent with a shell reads live state faster through the Aspire CLI than through the dashboard MCP
+  server.
+- An agent that answers from memory instead of from these defaults gives answers nobody agreed on.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| A full instruction file per host | The copies drift apart |
+| The Aspire dashboard MCP server for every agent | Slower than the CLI; kept for a host without a shell |
+| Skill files copied into the repository | They go stale; the host updates an installed plugin |
+
+## Consequences
+
+- Each new host needs its own wrapper and rule wrappers.
+- Old local skill files can override the installed ones and must be removed.
+- `dnx` needs the .NET 10 SDK or later on every machine that runs an agent.
+
+## How to apply
 
 - **One `AGENTS.md`** at the repository root holds the standing rules. Each host gets a thin
   wrapper that imports it (`CLAUDE.md`, `.github/copilot-instructions.md`); no rule is copied
@@ -39,24 +55,15 @@ answers nobody agreed on.
 }
 ```
 
-## Consequences
-
-### Positive
-
-- One set of rules for every host, reviewed in one file.
-- Agents see the running app's real state and the agreed defaults instead of guessing.
-- Skill updates arrive through the host's plugin system, not hand-copied files.
-
-### Negative
-
-- Each new host needs its own wrapper and rule wrappers.
-- Old local skill files can override the installed ones and must be removed.
-- `dnx` needs the .NET 10 SDK or later on every machine that runs an agent.
-
-## References
+### Further reading
 
 - [AGENTS.md](https://agents.md/)
 - [Aspire agent skills](https://aspire.dev/get-started/ai-coding-agents/)
 - [dotnet/skills](https://github.com/dotnet/skills)
 - [defaults/ai/config/.mcp.json.md](../../ai/config/.mcp.json.md)
-- ADR 0002: Aspire, Configuration and Infrastructure
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-11-19 | One `AGENTS.md`, wrapped per host, with path-scoped rules. | Rules were copied per host. |

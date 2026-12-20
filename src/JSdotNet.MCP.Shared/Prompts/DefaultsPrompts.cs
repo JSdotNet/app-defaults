@@ -51,9 +51,11 @@ public static class DefaultsPrompts
             {(string.IsNullOrWhiteSpace(context) ? string.Empty : $"Context: {context}\n")}
             1. Call `list_guides_by_type` with `adrs`; the new ADR takes the next free number.
             2. Call `search_guides` for the topic and read each related document with `get_guide`.
-               When an existing ADR already covers the decision, propose rewriting it instead.
-            3. Write `defaults/arc42/adr/NNNN-<kebab-title>.md` with Status (Proposed), Context,
-               Decision, Consequences and the doc ids it relates to, and add its entry to
-               `defaults/index.json`.
+               When an existing ADR already covers the concern, add a `## Proposed` section to it
+               instead, stating the candidate choice against the standing one.
+            3. Write `defaults/arc42/adr/NNNN-<kebab-concern>.md` with status Proposed: the choice in
+               one or two sentences under the title, then the sections Why, Rejected, Consequences,
+               How to apply and History (a `| Date | Change | Why |` table, newest first). Add its
+               row to `09-architecture-decisions.md` and its entry to `defaults/index.json`.
             """;
 }

@@ -48,11 +48,11 @@ One Container Apps environment per application environment (for example `test` a
 |---|---|
 | [`{Module}.Api`](adr/0007-http-api.md#api) | A container app with its own managed identity |
 | App (the UI) | A container app |
-| `MigrationRunner` ([data provider](adr/0005-persistence-and-messaging.md#data-provider)) | A job that runs before the APIs start, then exits; an API never migrates on startup ([ADR 0005](adr/0005-persistence-and-messaging.md)) |
+| `MigrationRunner` ([data provider](adr/0005-persistence.md#data-provider)) | A job that runs before the APIs start, then exits; an API never migrates on startup ([ADR 0005](adr/0005-persistence.md)) |
 | [Test harness](adr/0010-testing.md#test-harness) | Not deployed |
 
 - Each container app authenticates to its dependencies with its own managed identity.
-- Health probes come from [ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults)' health
+- Health probes come from [ServiceDefaults](adr/0004-observability.md#servicedefaults)' health
   endpoints; a revision that fails them never takes traffic.
 
 ## Per-environment configuration

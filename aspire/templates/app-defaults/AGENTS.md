@@ -15,7 +15,7 @@ A decision this app makes differently is recorded in its own ADR.
 | Path | Holds |
 |---|---|
 | `src/Aspire/Company.Product.AppHost` | The Aspire model of every resource (ADR 0002) |
-| `src/Aspire/Company.Product.ServiceDefaults` | Telemetry, health, discovery and resilience (ADR 0004), and the Problem Details mapping of a `Failure` (ADR 0007) |
+| `src/Aspire/Company.Product.ServiceDefaults` | Telemetry, health, discovery (ADR 0004), resilience (ADR 0018), and the Problem Details mapping of a `Failure` (ADR 0007) |
 | `src/Core/Company.Product.Core` | The handler interfaces and the pipeline around every handler: tracing, validation, errors, unit of work and events (ADR 0006); it brings `JSdotNet.Results` (`Result<T>`), `JSdotNet.Domain` (the domain markers, ADR 0014) and `JSdotNet.Validation` to every module |
 | `src/ModuleName/Company.Product` | The ModuleName module (ADR 0003). `Items/` is its one area: a file per use case, the ports, `Domain/` and `Storage/` (EF Core on SQL Server, ADR 0005) |
 | `src/ModuleName/Company.Product.Contracts` | What other code may use of the module: `I…Spec` interfaces, and the commands and queries others send |

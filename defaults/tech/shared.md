@@ -43,7 +43,7 @@ The platform and the contracts every layer uses. Ratings and layers:
 - **Depends on:** [.NET](#net)
 - **Used for:** traces, metrics and logs from every service, wired by ServiceDefaults and read
   in the Aspire dashboard locally.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
 
 ## Structurizr DSL
 

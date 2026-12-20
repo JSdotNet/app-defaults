@@ -38,9 +38,9 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Rating:** adopted · **Version:** 11.0.0
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** all data access, only under a module's `Storage/` folder, or the
-  [data project](../arc42/adr/0005-persistence-and-messaging.md#when-storage-is-a-project-of-its-own)
+  [data project](../arc42/adr/0005-persistence.md#when-storage-is-a-project-of-its-own)
   that replaces it. The provider package is the app's choice.
-- **Why:** [ADR 0005](../arc42/adr/0005-persistence-and-messaging.md).
+- **Why:** [ADR 0005](../arc42/adr/0005-persistence.md).
 
 ## Microsoft.Extensions.Validation
 
@@ -89,7 +89,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** the standard resilience handler on every HTTP client, from ServiceDefaults.
   Polly v8 pipelines only for non-HTTP adapters.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
+- **Why:** [ADR 0018](../arc42/adr/0018-resilience.md).
 
 ## Microsoft.Extensions.ServiceDiscovery
 
@@ -97,7 +97,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** resolving a service by its AppHost resource name on every HTTP client, from
   ServiceDefaults.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
 
 ## Azure.Identity
 

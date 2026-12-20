@@ -2,7 +2,7 @@
 title: "Tooling Technologies"
 date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4, azure-container-apps, azure-monitor, application-insights, github-actions, dependabot, codeql]
+tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4, powershell, scripts, azure-container-apps, azure-monitor, application-insights, github-actions, dependabot, codeql]
 ---
 # Tooling Technologies
 
@@ -26,6 +26,12 @@ layers: [technology-graph.md](technology-graph.md).
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
 - **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
 
+## PowerShell
+
+- **Rating:** adopted · **Version:** 7
+- **Used for:** scripts in `scripts/` that only run commands; a script with logic is a C# file-based app.
+- **Why:** [ADR 0017](../arc42/adr/0017-scripts.md).
+
 ## Azure Container Apps
 
 - **Rating:** adopted (`Aspire.Hosting.Azure.AppContainers`)
@@ -42,7 +48,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Depends on:** [Aspire](#aspire), [OpenTelemetry](shared.md#opentelemetry)
 - **Used for:** the telemetry backend and alert rules of deployed environments; the Aspire dashboard
   stays the local one.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability-and-resilience.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
 
 ## GitHub Actions
 

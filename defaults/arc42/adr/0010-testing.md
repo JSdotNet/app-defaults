@@ -6,17 +6,44 @@ tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-anal
 ---
 # ADR 0010: Testing
 
-## Context
+Every test proves one written claim at the lowest level that shows it, in one C# test set on xUnit v3.
+Only end-to-end tests start the app through Aspire.
 
-The guidance offered four testing profiles, Moq and NSubstitute side by side, and integration
-tests that started the whole AppHost. Starting every resource for a test of one module is slow
-and flaky, while mocking a database hides the bugs integration tests exist to find. End-to-end
-tests that hard-code a port collide when two worktrees run at once, and an E2E suite in
-TypeScript adds a second language and toolchain to an app written in C#. Nothing said which
-level proves which claim, so requirements drifted towards slow end-to-end tests, coverage stood in
-for proof, and the evidence a reviewer needed vanished with the worktree.
+## Why
 
-## Decision
+- Starting every resource for a test of one module is slow and flaky. Mocking a database hides the bugs
+  an integration test exists to find.
+- Requirements are proved fast at the app seam, so journeys stay few and a red run names the rule that
+  broke.
+- An E2E test that hard-codes a port collides when two worktrees run at once.
+- A reviewer reads test names, evidence and the trace of claims to proofs, not test bodies, and the
+  evidence outlives the worktree.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| Moq | NSubstitute fills the same role, and one library is enough |
+| Integration tests that start the whole AppHost | Slow and flaky for a test of one module |
+| Mocked databases in integration tests | They hide mapping, query and migration bugs |
+| Playwright Test in TypeScript | A second language and toolchain beside a Blazor app |
+| Coverage as a gate | It counts lines that ran, not claims that are proved |
+| Mutation testing | A knockout per rule answers the question that matters, without a second tool or a slow run |
+
+## Consequences
+
+- Knockout switches a whole rule off, so a wrong boundary passes it unless an edge-value test
+  exists, and code outside the named rules has no such proof.
+- Integration tests need a container runtime on every developer machine and CI agent.
+- Every external service needs a `Fake*` adapter and a harness project.
+- E2E tests are slower and need a browser install.
+- The testing builder cannot replace a resource's injected services.
+- Devbook's `scenario-derive` assumes Playwright Test, so an app writes its journey classes by hand.
+- Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
+  needs push rights to `evidence/main`.
+- A wall-clock regression is caught nightly or in production, after the merge that caused it.
+
+## How to apply
 
 **One test set per app**, all under the root `tests/` folder (ADR 0003): unit, architecture
 and integration tests always, and E2E tests when the app has a UI.
@@ -209,36 +236,7 @@ if (builder.ExecutionContext.IsRunMode)
 - A harness answers from scripted cases (success, decline, timeout) a test or person selects,
   so failure paths are reproducible.
 
-## Consequences
-
-### Positive
-
-- Unit and integration tests stay fast and run without Aspire or a UI.
-- Integration tests find real database and serialization bugs, not mock behaviour.
-- E2E runs from parallel worktrees do not collide, and a server-side error fails the run even
-  when the page looks fine.
-- E2E tests are written in C# on the same runner as every other test.
-- A component's states are proved without a browser, so they add no E2E tests.
-- A domain rule no test depends on fails the build, in the same run as every other unit test.
-- Requirements are proved fast at the app seam, so journeys stay few and a red run names the
-  rule that broke.
-- A reviewer reads test names, evidence and the trace of claims to proofs, not test bodies,
-  and evidence outlives the worktree without weighing down the code history.
-
-### Negative
-
-- Knockout switches a whole rule off, so a wrong boundary passes it unless an edge-value test
-  exists, and code outside the named rules has no such proof.
-- Integration tests need a container runtime on every developer machine and CI agent.
-- Every external service needs a `Fake*` adapter and a harness project.
-- E2E tests are slower and need a browser install.
-- The testing builder cannot replace a resource's injected services.
-- Devbook's `scenario-derive` assumes Playwright Test, so an app writes its journey classes by hand.
-- Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
-  needs push rights to `evidence/main`.
-- A wall-clock regression is caught nightly or in production, after the merge that caused it.
-
-## References
+### Further reading
 
 - [xUnit v3 with Microsoft Testing Platform](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform)
 - [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
@@ -247,6 +245,13 @@ if (builder.ExecutionContext.IsRunMode)
 - [bUnit](https://bunit.dev/)
 - [Code coverage on Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
-- ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0003: Solution Structure
-- ADR 0009: Frontend
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | E2E tests in C# only; bUnit component tests, the NSubstitute analyzers and the Microsoft coverage collector; devbook seeds the evidence recipes. | The frontend is Blazor, so the TypeScript suite had no case left, and a component state needs no browser. |
+| 2026-12-17 | A `[ProofFact]` knockout test per domain rule. | Nothing showed that a test would notice a missing rule. |
+| 2026-12-16 | An E2E suite in C# beside the TypeScript one. | A .NET-only test set needed no Node toolchain. |
+| 2026-12-04 | One claim per test, testing levels, and evidence on `evidence/main`. | Nothing said which level proves which claim. |
+| 2026-11-19 | One test set per app, and Aspire for E2E tests only. | Four testing profiles existed side by side. |

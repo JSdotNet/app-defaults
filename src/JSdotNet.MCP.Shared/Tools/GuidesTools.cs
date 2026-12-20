@@ -36,7 +36,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
     }
 
-    [McpServerTool(Name = "list_guides_by_type"), Description("Retrieves all documents belonging to a specific category. Valid categories are: 'adrs' (Architecture Decision Records with status, context, and consequences), 'designs' (exploratory design documents and diagrams), 'structures' (canonical project scaffolds and templates), 'ai' (instruction-file setup and skill authoring), 'config' (configuration file guidelines, e.g. github-app.yml), and 'tech' (technology ratings). Use this when you know the type of guidance you need rather than searching by keyword.")]
+    [McpServerTool(Name = "list_guides_by_type"), Description("Retrieves all documents belonging to a specific category. Valid categories are: 'adrs' (Architecture Decision Records with the standing choice, its reasons, rejected alternatives, consequences and history), 'designs' (exploratory design documents and diagrams), 'structures' (canonical project scaffolds and templates), 'ai' (instruction-file setup and skill authoring), 'config' (configuration file guidelines, e.g. github-app.yml), and 'tech' (technology ratings). Use this when you know the type of guidance you need rather than searching by keyword.")]
     public async Task<string> ListGuidesByTypeAsync([Description("Category to filter by")] string category, CancellationToken ct)
     {
         string[] ids = [];

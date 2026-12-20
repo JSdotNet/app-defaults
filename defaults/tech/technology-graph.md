@@ -80,6 +80,7 @@ graph LR
   subgraph tooling[tooling.md]
     aspire[Aspire 17]
     c4[JSdotNet.Generators.C4] --> aspire
+    powershell[PowerShell 7]
     aca[Azure Container Apps] --> aspire
     monitor[Azure Monitor] --> aspire
     actions[GitHub Actions]

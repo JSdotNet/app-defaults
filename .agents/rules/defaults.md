@@ -19,24 +19,28 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 |---|---|---|
 | `defaults/arc42/adr/`, `09-architecture-decisions.md` | ADRs, and the chapter indexing them | `adrs` |
 | `defaults/arc42/02-constraints.md`, `04-solution-strategy.md`, `07-deployment-view.md`, `08-crosscutting-concepts.md` | arc42 chapters on givens, approach, deployment and crosscutting concepts | `designs` |
-| `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The one solution structure, and a page per building block | `structures` |
+| `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The building blocks an app takes whole, and a page per block | `structures` |
 | `defaults/ai/` | Instruction-file setup and skill authoring | `ai` |
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
 
-- **ADRs** — `NNNN-title.md`, numbered sequentially; title `ADR NNNN: Concise Title`;
-  `status` is Proposed, Accepted, Deprecated, or Superseded by NNNN; sections Context,
-  Decision, Consequences (Positive/Negative), References, and a row in
-  `09-architecture-decisions.md`. Rewrite an ADR in place when its
-  decision changes; git keeps the old text. When two ADRs overlap, merge them into one.
-  Write the decision in present tense and justify it rather than restating the context.
+- **ADRs** — what earns a record, one record per concern, its number, its sections and their order are
+  "Decision records" in [devbook-arc42.md](devbook-arc42.md). A default record differs in four ways:
+  - Front matter replaces the `meta` block. `date` is the newest `## History` row's, and the title
+    reads `ADR NNNN: Concern`, because agents search and cite by it.
+  - `status` is Accepted, or Proposed for a concern whose first choice is not decided yet. A proposed
+    change to an Accepted record is its `## Proposed` section, right before `## History`. A trial may
+    stay there after its pull request merges, until it is decided.
+  - `## How to apply` follows `## Consequences`: the rules, code shells and links an app needs to follow
+    the choice. Reasons stay in `## Why`.
+  - `09-architecture-decisions.md` is the index of the set, one row per record, in reading order.
 - **arc42 chapters** — named `NN-chapter-name.md` after the arc42 chapter they fill; one
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not
   indexed.
-- **Building blocks** — only a part pulled in whole rather than written per module (today the
-  CI/CD pipeline, the results package and the handler pipeline), per devbook's "Building block or bounded context". A part
+- **Building blocks** — only a part pulled in whole rather than written per module (the JSdotNet
+  packages, the handler pipeline, the C4 generator and the CI/CD pipeline), per devbook's "Building block or bounded context". A part
   every app writes keeps its code shell and rules in the ADR that decides it, or in a chapter
-  `08` section when it cuts across modules; `05` maps each part to that home.
+  `08` section when it cuts across modules; `05` lists the blocks and maps each part to its home.
 - **Technology ratings** — devbook's `tech/` shape without `meta` blocks: one
   `## <Technology>` chapter per technology with its rating (`adopted`, `reviewing` or `hold`),
   version, depends-on links and the ADR or building block behind it. An ADR changes first; `tech/` records the outcome,
@@ -58,7 +62,7 @@ Update the `generated` timestamp.
 {
   "id": "0001-platform-and-build",
   "title": "ADR 0001: Platform and Build",
-  "description": "Follows the newest GA .NET release, pinned in global.json, with Central Package Management.",
+  "description": "Follows the newest GA .NET release, pinned in global.json, with one build policy.",
   "category": "adrs",
   "relativePath": "arc42/adr/0001-platform-and-build.md",
   "tags": ["dotnet", "adr"]
