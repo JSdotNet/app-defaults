@@ -1,10 +1,10 @@
 ---
-title: "ADR 0018: Resilience"
+title: "ADR 0013: Resilience"
 date: 2026-12-20
-status: Accepted
+status: Draft
 tags: [resilience, polly, http, retries, circuit-breaker, service-defaults, adr]
 ---
-# ADR 0018: Resilience
+# ADR 0013: Resilience
 
 Every outgoing call is made resilient in its adapter: the standard HTTP resilience handler for HTTP, and
 a Polly pipeline for anything else.
@@ -32,7 +32,7 @@ a Polly pipeline for anything else.
 ## How to apply
 
 - HTTP clients use `AddStandardResilienceHandler()` from
-  [ServiceDefaults](0004-observability.md#servicedefaults): timeouts, retries
+  [ServiceDefaults](0012-observability.md#servicedefaults): timeouts, retries
   with jittered backoff and a circuit breaker.
 - Polly v8 resilience pipelines are used only for non-HTTP adapters (a broker, cache or SDK
   client), configured in that adapter.
@@ -43,10 +43,3 @@ a Polly pipeline for anything else.
 ### Further reading
 
 - [Build resilient HTTP apps](https://learn.microsoft.com/dotnet/core/resilience/http-resilience)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | Split from ADR 0004; the choice is unchanged. | Observability and resilience are two concerns. |
-| 2026-11-19 | The standard resilience handler, and Polly only for non-HTTP adapters. | Every service wired its own. |

@@ -1,10 +1,10 @@
 ---
-title: "ADR 0013: Agent-Ready Repository"
-date: 2026-11-19
+title: "ADR 0018: Agent-Ready Repository"
+date: 2026-12-20
 status: Accepted
 tags: [agents, agents-md, instructions, rules, skills, aspire-cli, mcp, dnx, claude-code, copilot, adr]
 ---
-# ADR 0013: Agent-Ready Repository
+# ADR 0018: Agent-Ready Repository
 
 One `AGENTS.md` holds the rules for every coding agent, each host gets a thin wrapper, and agents read
 these defaults through the `jsdotnet-app-defaults` server.
@@ -61,9 +61,3 @@ these defaults through the `jsdotnet-app-defaults` server.
 - [Aspire agent skills](https://aspire.dev/get-started/ai-coding-agents/)
 - [dotnet/skills](https://github.com/dotnet/skills)
 - [defaults/ai/config/.mcp.json.md](../../ai/config/.mcp.json.md)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-11-19 | One `AGENTS.md`, wrapped per host, with path-scoped rules. | Rules were copied per host. |

@@ -6,12 +6,12 @@ tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, sl
 ---
 # ADR 0003: Solution Structure
 
-Every app is a modular monolith with feature slices per module: one file per use case, storage inside
+The app is a modular monolith with feature slices per module: one file per use case, storage inside
 the module, and one public contract project.
 
 ## Why
 
-- Every app reads the same way, so code and people move between them.
+- Every JSdotNet app reads the same way, so code and people move between them.
 - Code that changes together sits together. A change to a use case touches its one file, and at most its
   spec.
 - A response changes for one caller at a time, because no other use case shares it.
@@ -38,7 +38,7 @@ the module, and one public contract project.
 ## How to apply
 
 - A module owns a business capability, its data and its public contract. Modules talk only
-  through those contracts or integration events (ADR 0019), never each other's internals.
+  through those contracts or integration events (ADR 0008), never each other's internals.
 - Inside a module, code is organized by feature slice: one file per use case, holding its
   command or query, response, handler and endpoint. Code that changes together stays together.
 - A small app is the same shape with one module. There is no second, "simple" profile.
@@ -58,26 +58,26 @@ inside `src/`.
 ```text
 Company.Product/
 ├── src/
-│   ├── App/                                    # the UI, when there is one (ADR 0009)
+│   ├── App/                                    # the UI, when there is one (ADR 0010)
 │   │   ├── Company.Product.App.Components/     # Razor Class Library: every page and component
 │   │   ├── Company.Product.App.Web/            # Blazor Web App host
 │   │   └── Company.Product.App.Maui/           # MAUI Blazor Hybrid host, for desktop and phone
 │   ├── Aspire/
-│   │   ├── Company.Product.AppHost/            # ADR 0002
+│   │   ├── Company.Product.AppHost/            # ADR 0004
 │   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
-│   │   └── Company.Product.ServiceDefaults/    # ADR 0004
+│   │   └── Company.Product.ServiceDefaults/    # ADR 0012
 │   ├── Core/
 │   │   └── Company.Product.Core/               # handler interfaces and the handler pipeline
-│   ├── Harness/                                # ADR 0010
+│   ├── Harness/                                # ADR 0014
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
-│   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0019)
+│   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0008)
 │   └── {Module}/                               # one folder per module: ADR 0003
 │       ├── Company.Product.{Module}/           # Domain/, Storage/ and one file per use case
 │       ├── Company.Product.{Module}.Contracts/ # what other code sends, and the specs
-│       └── Company.Product.{Module}.Api/       # ADR 0007
-├── tests/                                      # tests live here only (ADR 0010)
+│       └── Company.Product.{Module}.Api/       # ADR 0009
+├── tests/                                      # tests live here only (ADR 0014)
 │   ├── Company.Product.{Module}.UnitTests/
 │   ├── Company.Product.{Module}.IntegrationTests/
 │   ├── Company.Product.ArchitectureTests/
@@ -127,7 +127,7 @@ flowchart TD
 | Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
 | Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
 | Spec interface | `I{Behaviour}Spec` in `Contracts` | `IAddOrderLineSpec` |
-| Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries | `IOrderRepository`, `IOrderReads` |
+| Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries, `I{Module}UnitOfWork` for the save | `IOrderRepository`, `IOrderReads`, `IOrdersUnitOfWork` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
 | Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
 | Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
@@ -146,7 +146,7 @@ its storage and its public contract.
 | `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository and read ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
 | `Company.Product.{Module}.Contracts` | The commands and queries other code sends, `I…Spec` interfaces and wire records, nothing else | Framework and `Microsoft.Extensions.Validation` only |
 
-The [Api](0007-http-api.md#api) hosts the module. The module is a class library that maps endpoints;
+The [Api](0009-http-api.md#api) hosts the module. The module is a class library that maps endpoints;
 its reference to ServiceDefaults brings the ASP.NET Core shared framework along.
 
 #### Layout
@@ -164,6 +164,7 @@ src/Orders/
 │   ├── SubmitOrder.cs
 │   ├── IOrderReads.cs                # port for queries, implemented in Storage/
 │   ├── IOrderRepository.cs           # port for commands, implemented in Storage/
+│   ├── IOrdersUnitOfWork.cs          # the save a command handler ends with, implemented in Storage/
 │   ├── OrdersTelemetry.cs            # ActivitySource and Meter for the module
 │   └── OrdersModule.cs               # AddOrdersModule()
 └── Company.Product.Orders.Contracts/
@@ -178,9 +179,9 @@ with its own `Domain/`, `Storage/` and use cases (`Company.Product.Work/Tasks/Do
 #### A use case
 
 A use case is one file: a `public static class` named after it, holding its `Command` or `Query`,
-its `Response`, its `Handler` ([ADR 0006](0006-application-layer.md)) and its endpoint mapping
-([ADR 0007](0007-http-api.md#endpoint)). A use case an agent calls maps its MCP tool here too, in a
-nested `Tool` class ([ADR 0011](0011-setting-up-mcp.md)).
+its `Response`, its `Handler` ([ADR 0007](0007-application-layer.md)) and its endpoint mapping
+([ADR 0009](0009-http-api.md#endpoint)). A use case an agent calls maps its MCP tool here too, in a
+nested `Tool` class ([ADR 0016](0016-setting-up-mcp.md)).
 
 ```csharp
 namespace Company.Product.Orders;
@@ -192,7 +193,7 @@ public static class SubmitOrder
 
     public sealed record Response(Guid Id, decimal Total, uint Version);
 
-    internal sealed class Handler(IOrderRepository orders, TimeProvider time)
+    internal sealed class Handler(IOrderRepository orders, IOrdersUnitOfWork unitOfWork, TimeProvider time)
         : ICommandHandler<Command, Response>
     {
         private static readonly Error NotFound = Error.NotFound("orders.order.not-found", "The order does not exist.");
@@ -209,9 +210,12 @@ public static class SubmitOrder
             if (order.Submit(time.GetUtcNow()) is Failure refused)
                 return refused;
 
-            return await orders.SaveAsync(order, ct)
-                ? new Response(order.Id, order.Total, order.Version)
-                : Stale;
+            return await unitOfWork.SaveChangesAsync(ct) switch
+            {
+                Ok => new Response(order.Id, order.Total, order.Version),
+                Failure { Error.Type: ErrorType.Conflict } => Stale,
+                Failure failed => failed,
+            };
         }
     }
 
@@ -281,9 +285,9 @@ injects `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`
 façade or service port sits in front of a handler.
 
 - A call to another module needs both modules registered in that host. Modules with a host each
-  use integration events or the generated client (ADR 0019, 0007).
+  use integration events or the generated client (ADR 0008, 0009).
 - The apps under `src/App/` run in their own process and use the generated client
-  ([ADR 0009](0009-frontend.md)).
+  ([ADR 0010](0010-frontend.md)).
 - Every one of them goes through the same [handler pipeline](../building-blocks/handler-pipeline.md),
   which checks the attributes on the command. No caller validates it first.
 
@@ -310,8 +314,8 @@ public static class OrdersModule
         .AddValidation() // generated per assembly, so the module that holds the commands calls it
         .AddScoped<IOrderRepository, OrderRepository>()
         .AddScoped<IOrderReads, OrderReads>()
-        .AddScoped<OrdersUnitOfWork>()
-        .AddHandlers<OrdersUnitOfWork>(handlers => handlers
+        .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
+        .AddHandlers(handlers => handlers
             .AddScoped<ICommandHandler<AddOrderLine.Command, AddOrderLine.Response>, AddOrderLine.Handler>()
             .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>()
             .AddScoped<IQueryHandler<GetOrderById.Query, GetOrderById.Response>, GetOrderById.Handler>());
@@ -326,7 +330,7 @@ events registers those handlers through `AddEventHandlers` on the same page.
 
 The module's main project describes the module in one line and carries its subdomain class
 (`Core`, `Supporting` or `Generic`). Both become the module's component in the generated C4
-model (ADR 0014).
+model (ADR 0019).
 
 ```xml
 <PropertyGroup>
@@ -339,7 +343,7 @@ model (ADR 0014).
 </ItemGroup>
 ```
 
-The app's own building-block pages give the module and its [Api](0007-http-api.md#api) a component
+The app's own building-block pages give the module and its [Api](0009-http-api.md#api) a component
 each, and a separate [data project](0005-persistence.md#data-provider) one of its own
 where there is one, so each project's description lands on its own component. The module's page
 names its component in `c4` (`orders.api.orders`) and its two folders in `code`
@@ -353,7 +357,8 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
   `[ValidatableType]` and carries the validation attributes.
 - A use-case class holds one handler. Its endpoint and its tool call that handler and no
   other; no mediator.
-- A command handler loads and saves through a repository. A query handler reads through a read port
+- A command handler loads and adds through a repository and saves through its module's unit of work.
+  A query handler reads through a read port
   ([ADR 0005](0005-persistence.md#read-side)).
 - A `Response` never carries a domain or EF Core type, and no use case returns another's.
 - `.Contracts` holds commands, queries and their responses, specs and wire records; no service
@@ -363,9 +368,9 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 - One `Add{Module}Module` registers every handler of the module under its interface, inside
   `AddHandlers`, with its repositories, read ports and unit of work.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
-  named after it (ADR 0004).
+  named after it (ADR 0012).
 - Every production project except `Contracts` has a `<Description>`; the main project has
-  `<C4Tags>` (ADR 0014).
+  `<C4Tags>` (ADR 0019).
 - Create a new module for a distinct capability with its own data and rules, not for a
   technical layer.
 - The architecture tests check each dependency rule by namespace, which follows the folder. Use
@@ -379,17 +384,10 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 - Business logic in an endpoint, handler or repository.
 - One `Contracts` project for the whole solution.
 - A `DataTransferObjects/` folder, a mapper per aggregate, or a façade in front of a handler.
-- A query handler that loads an aggregate, or a repository that opens its own transaction.
+- A query handler that loads an aggregate, or a repository that saves or opens its own transaction.
 - An outbox in a module that has no `[Durable]` handler.
 - A handler registered outside the pipeline, or a caller that validates a command itself.
 
 ### Further reading
 
 - [Solution files (.slnx)](https://learn.microsoft.com/visualstudio/ide/reference/solution-file)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | One file per use case, `Domain/` and `Storage/` folders, and a `Contracts` project. | One change touched four projects. |
-| 2026-11-19 | One modular monolith shape for every app, with tests under `tests/`. | Several accepted layouts left the choice to every reader. |

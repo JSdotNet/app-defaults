@@ -36,7 +36,7 @@ public sealed class DefaultsCatalogTests
     {
         IDocumentCatalog catalog = new FileSystemDocumentCatalog();
         var results = await catalog.SearchAsync("central package management", TestContext.Current.CancellationToken);
-        Assert.Contains(results, r => r.Id == "0016-package-management");
+        Assert.Contains(results, r => r.Id == "0002-package-management");
     }
 
     [Fact]

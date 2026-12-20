@@ -15,21 +15,21 @@ source, so `aspire new` scaffolds an app that already follows them.
 | Concern | Default | ADR |
 |---|---|---|
 | Runtime | The newest GA .NET release, STS included (today .NET 11, C# 15); `global.json` pinned with `latestFeature`; no preview features | [0001](defaults/arc42/adr/0001-platform-and-build.md) |
-| Build and packages | `Directory.Build.props` with `TreatWarningsAsErrors` always on and CS8509 an error; Central Package Management with lock files, transitive pinning and a minimum publish age; scripts in PowerShell 7 or as C# file-based apps | [0001](defaults/arc42/adr/0001-platform-and-build.md), [0016](defaults/arc42/adr/0016-package-management.md), [0017](defaults/arc42/adr/0017-scripts.md) |
-| Orchestration | Aspire, mandatory: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, started with `aspire run`; this repository is the Aspire config source | [0002](defaults/arc42/adr/0002-aspire-configuration-and-infrastructure.md) |
-| Configuration and infrastructure | Aspire parameters and secrets per environment; the AppHost is the infrastructure code, `aspire publish` generates it and `aspire deploy` applies it | [0002](defaults/arc42/adr/0002-aspire-configuration-and-infrastructure.md) |
+| Build and packages | `Directory.Build.props` with `TreatWarningsAsErrors` always on and CS8509 an error; Central Package Management with lock files, transitive pinning and a minimum publish age; scripts in PowerShell 7 or as C# file-based apps | [0001](defaults/arc42/adr/0001-platform-and-build.md), [0002](defaults/arc42/adr/0002-package-management.md), [0015](defaults/arc42/adr/0015-scripts.md) |
+| Orchestration | Aspire, mandatory: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, started with `aspire run`; this repository is the Aspire config source | [0004](defaults/arc42/adr/0004-aspire-configuration-and-infrastructure.md) |
+| Configuration and infrastructure | Aspire parameters and secrets per environment; the AppHost is the infrastructure code, `aspire publish` generates it and `aspire deploy` applies it | [0004](defaults/arc42/adr/0004-aspire-configuration-and-infrastructure.md) |
 | Solution shape | Modular monolith with one file per use case; a small app has one module; storage inside the module, other code through `{Module}.Contracts`; tests under root `tests/` | [0003](defaults/arc42/adr/0003-solution-structure.md) |
-| Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally and Azure Monitor alerts once deployed; `[LoggerMessage]` logging | [0004](defaults/arc42/adr/0004-observability.md), [0018](defaults/arc42/adr/0018-resilience.md) |
-| Persistence and messaging | EF Core only, database chosen per app in its own ADR; a concurrency token on every aggregate; one transaction per command, with its domain events handled inside it; queries project through a read port; an outbox only for a `[Durable]` handler; a broker, if any, chosen per app | [0005](defaults/arc42/adr/0005-persistence.md), [0019](defaults/arc42/adr/0019-messaging.md) |
-| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union, each in one pipeline: tracing, validation, errors, unit of work, events | [0006](defaults/arc42/adr/0006-application-layer.md) |
-| Domain model | `JSdotNet.Results` and `JSdotNet.Domain`: `Result`, `AggregateRoot<TId>`/`Entity<TId>` and the domain markers, named `Guard`/`Effect` rules, each proved by a `[ProofFact]` knockout test | [0015](defaults/arc42/adr/0015-domain-layer.md), [0010](defaults/arc42/adr/0010-testing.md) |
-| HTTP API | Minimal APIs mapped in each use case's file, native OpenAPI and Scalar; validation in the handler pipeline; Problem Details for every error | [0007](defaults/arc42/adr/0007-http-api.md) |
-| Security | External OIDC identity provider, full JWT validation, zero-trust authorization policies | [0008](defaults/arc42/adr/0008-security.md) |
-| Frontend | Its own app under `src/App/`, an Aspire resource, a client generated from OpenAPI, the project's design tokens as CSS variables; Blazor components in one Razor Class Library, hosted by a Blazor Web App and by .NET MAUI Blazor Hybrid for desktop and phone | [0009](defaults/arc42/adr/0009-frontend.md) |
-| Tests | xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus; integration tests on `WebApplicationFactory` with throwaway containers; Playwright E2E in C# through `Aspire.Hosting.Testing` | [0010](defaults/arc42/adr/0010-testing.md) |
-| MCP in an app | C# SDK 2.x, stateless Streamable HTTP in the Api host, its own skill, OAuth 2.1 with agent and user identities checked on every call, audited | [0011](defaults/arc42/adr/0011-setting-up-mcp.md) |
-| Agents in an app | Microsoft Agent Framework on `Microsoft.Extensions.AI`, models from Foundry behind one adapter, tools only from the app's own MCP tools or handlers | [0012](defaults/arc42/adr/0012-agents-in-applications.md) |
-| Agent-ready repository | One `AGENTS.md` wrapped per host, path-scoped rules, Aspire skills CLI first, this server through `dnx` | [0013](defaults/arc42/adr/0013-agent-ready-repository.md) |
+| Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally and Azure Monitor alerts once deployed; `[LoggerMessage]` logging | [0012](defaults/arc42/adr/0012-observability.md), [0013](defaults/arc42/adr/0013-resilience.md) |
+| Persistence and messaging | EF Core, database chosen per app in its own ADR; a concurrency token on every aggregate; a command handler that saves its unit of work in one transaction, with its domain events handled inside it; queries project through a read port; an outbox only for a `[Durable]` handler; a broker, if any, chosen per app; change notices to the screens after the commit | [0005](defaults/arc42/adr/0005-persistence.md), [0008](defaults/arc42/adr/0008-messaging.md) |
+| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union, each in one pipeline: tracing, validation, errors, unit of work, events | [0007](defaults/arc42/adr/0007-application-layer.md) |
+| Domain model | `JSdotNet.Results` and `JSdotNet.Domain`: `Result`, `AggregateRoot<TId>`/`Entity<TId>` and the domain markers, named `Guard`/`Effect` rules, each proved by a `[ProofFact]` knockout test | [0006](defaults/arc42/adr/0006-domain-layer.md), [0014](defaults/arc42/adr/0014-testing.md) |
+| HTTP API | Minimal APIs mapped in each use case's file, native OpenAPI and Scalar; validation in the handler pipeline; Problem Details for every error | [0009](defaults/arc42/adr/0009-http-api.md) |
+| Security | External OIDC identity provider, full JWT validation, zero-trust authorization policies | [0011](defaults/arc42/adr/0011-security.md) |
+| Frontend | Its own app under `src/App/`, an Aspire resource, a client generated from OpenAPI, the project's design tokens as CSS variables; Blazor components in one Razor Class Library, hosted by a Blazor Web App and by .NET MAUI Blazor Hybrid for desktop and phone | [0010](defaults/arc42/adr/0010-frontend.md) |
+| Tests | xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus; integration tests on `WebApplicationFactory` with throwaway containers; Playwright E2E in C# through `Aspire.Hosting.Testing` | [0014](defaults/arc42/adr/0014-testing.md) |
+| MCP in an app | C# SDK 2.x, stateless Streamable HTTP in the Api host, its own skill, OAuth 2.1 with agent and user identities checked on every call, audited | [0016](defaults/arc42/adr/0016-setting-up-mcp.md) |
+| Agents in an app | Microsoft Agent Framework on `Microsoft.Extensions.AI`, models from Foundry behind one adapter, tools only from the app's own MCP tools or handlers | [0017](defaults/arc42/adr/0017-agents-in-applications.md) |
+| Agent-ready repository | One `AGENTS.md` wrapped per host, path-scoped rules, Aspire skills CLI first, this server through `dnx` | [0018](defaults/arc42/adr/0018-agent-ready-repository.md) |
 
 The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constraints.md),
 [solution strategy](defaults/arc42/04-solution-strategy.md),
@@ -257,7 +257,7 @@ aspire new --template-repository https://github.com/JSdotNet/app-defaults --temp
 ```
 
 The template scaffolds the golden setup: an AppHost with `AddDotnetProject`, ServiceDefaults,
-one module (its project, `Contracts`, `Api`), the test projects, the ADR 0001 and 0016 build files,
+one module (its project, `Contracts`, `Api`), the test projects, the ADR 0001 and 0002 build files,
 `.editorconfig`, `AGENTS.md` with its host wrappers and a `dnx` `.mcp.json`. Then run
 `aspire agent init` for the skills and record the app's own choices as ADRs.
 

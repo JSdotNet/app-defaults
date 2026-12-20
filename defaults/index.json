@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T18:45:00Z",
+  "generated": "2026-12-20T22:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -20,26 +20,20 @@
       ]
     },
     {
-      "id": "0002-aspire-configuration-and-infrastructure",
-      "title": "ADR 0002: Aspire, Configuration and Infrastructure",
-      "description": "Makes Aspire mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity through Azure.Identity for configuration and secrets, lets local resource MCP servers write, and makes Aspire the only infrastructure code and Azure Container Apps the host. It carries the AppHost shell: its project and Program.cs.",
+      "id": "0002-package-management",
+      "title": "ADR 0002: Package Management",
+      "description": "Prescribes Central Package Management with transitive pinning, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0002-aspire-configuration-and-infrastructure.md",
+      "relativePath": "arc42/adr/0002-package-management.md",
       "tags": [
-        "aspire",
-        "apphost",
-        "configuration",
-        "options",
-        "secrets",
-        "managed-identity",
-        "data-protection",
-        "infrastructure-as-code",
-        "bicep",
-        "azure-identity",
-        "azure-container-apps",
-        "deployment",
-        "adr",
-        "orchestration"
+        "central-package-management",
+        "nuget",
+        "publish-age",
+        "lock-files",
+        "directory-build-props",
+        "msbuild",
+        "dotnet",
+        "adr"
       ]
     },
     {
@@ -69,29 +63,32 @@
       ]
     },
     {
-      "id": "0004-observability",
-      "title": "ADR 0004: Observability",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, [LoggerMessage] logging, and four Azure Monitor alert rules every deployed app starts with, modelled in the AppHost. It carries what ServiceDefaults wires and its rules.",
+      "id": "0004-aspire-configuration-and-infrastructure",
+      "title": "ADR 0004: Aspire, Configuration and Infrastructure",
+      "description": "Makes Aspire mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity through Azure.Identity for configuration and secrets, lets local resource MCP servers write, and makes Aspire the only infrastructure code and Azure Container Apps the host. It carries the AppHost shell: its project and Program.cs.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0004-observability.md",
+      "relativePath": "arc42/adr/0004-aspire-configuration-and-infrastructure.md",
       "tags": [
-        "observability",
-        "opentelemetry",
-        "logging",
-        "loggermessage",
-        "service-defaults",
-        "azure-monitor",
-        "application-insights",
-        "alerts",
-        "health-checks",
         "aspire",
-        "adr"
+        "apphost",
+        "configuration",
+        "options",
+        "secrets",
+        "managed-identity",
+        "data-protection",
+        "infrastructure-as-code",
+        "bicep",
+        "azure-identity",
+        "azure-container-apps",
+        "deployment",
+        "adr",
+        "orchestration"
       ]
     },
     {
       "id": "0005-persistence",
       "title": "ADR 0005: Persistence",
-      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, one transaction per command that repositories enlist in, and queries that project through a read port. It carries the storage shell: layout, mapping, repository and read port.",
+      "description": "Prescribes EF Core under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, repositories that load and add while the command handler saves its unit of work in one transaction, and queries that project through a read port. It carries the storage shell: layout, mapping, repository and read port.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005-persistence.md",
       "tags": [
@@ -109,11 +106,48 @@
       ]
     },
     {
-      "id": "0006-application-layer",
-      "title": "ADR 0006: Application Layer",
-      "description": "Prescribes hand-rolled CQRS handlers without MediatR, each wrapped in one pipeline of tracing, validation, errors, unit of work and events, commands validated with Microsoft.Extensions.Validation and [Rule<T>], JSdotNet.Results' C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
+      "id": "0006-domain-layer",
+      "title": "ADR 0006: Domain Layer",
+      "description": "Prescribes a rich domain model on the base types of JSdotNet.Domain, whose behaviours check named rules and return a Result, and how far domain-driven design goes.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0006-application-layer.md",
+      "relativePath": "arc42/adr/0006-domain-layer.md",
+      "tags": [
+        "ddd",
+        "domain-model",
+        "aggregates",
+        "rules",
+        "jsdotnet-domain",
+        "domain-events",
+        "value-objects",
+        "adr"
+      ]
+    },
+    {
+      "id": "0006a-immutable-domain-layer",
+      "title": "ADR 0006a: Immutable Domain Layer",
+      "description": "Proposes, as a trial for new applications, immutable aggregates whose behaviours return the next state with its pending events, with their rules, an example, the fit with the layering and the persistence choices.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0006a-immutable-domain-layer.md",
+      "tags": [
+        "ddd",
+        "domain-model",
+        "aggregates",
+        "immutability",
+        "records",
+        "always-valid",
+        "immutable-collections",
+        "decider",
+        "time-provider",
+        "concurrency",
+        "adr"
+      ]
+    },
+    {
+      "id": "0007-application-layer",
+      "title": "ADR 0007: Application Layer",
+      "description": "Prescribes hand-written CQRS handlers, each wrapped in its kind's pipeline of tracing, validation and errors, a command handler that saves its module's unit of work itself with InTransactionAsync for commands that commit together, commands validated with Microsoft.Extensions.Validation and [Rule<T>], JSdotNet.Results' C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0007-application-layer.md",
       "tags": [
         "cqrs",
         "handlers",
@@ -132,11 +166,27 @@
       ]
     },
     {
-      "id": "0007-http-api",
-      "title": "ADR 0007: HTTP API",
-      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, Problem Details for every error and clients generated from OpenAPI, with Kiota under review as the generator. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "id": "0008-messaging",
+      "title": "ADR 0008: Messaging",
+      "description": "Prescribes domain events handled in process inside the command's save, an outbox only for a [Durable] handler, minimal, versioned integration events only when another module or app has to know, with the broker left to the app, and change notices after the commit that tell a screen to reload through its query, over a SignalR hub or in process. It carries the outbox shell.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0007-http-api.md",
+      "relativePath": "arc42/adr/0008-messaging.md",
+      "tags": [
+        "messaging",
+        "domain-events",
+        "integration-events",
+        "outbox",
+        "idempotency",
+        "durable-handlers",
+        "adr"
+      ]
+    },
+    {
+      "id": "0009-http-api",
+      "title": "ADR 0009: HTTP API",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0009-http-api.md",
       "tags": [
         "minimal-api",
         "openapi",
@@ -153,11 +203,37 @@
       ]
     },
     {
-      "id": "0008-security",
-      "title": "ADR 0008: Security",
+      "id": "0010-frontend",
+      "title": "ADR 0010: Frontend",
+      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server or in WebAssembly, a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0010-frontend.md",
+      "tags": [
+        "frontend",
+        "ui",
+        "blazor",
+        "blazor-server",
+        "blazor-webassembly",
+        "static-ssr",
+        "static-site",
+        "maui",
+        "blazor-hybrid",
+        "razor-class-library",
+        "render-modes",
+        "design-tokens",
+        "css-variables",
+        "openapi",
+        "component-catalog",
+        "aspire",
+        "adr"
+      ]
+    },
+    {
+      "id": "0011-security",
+      "title": "ADR 0011: Security",
       "description": "Prescribes an external OIDC identity provider with full JWT validation and PKCE, Keycloak through the Aspire integration for local development, zero-trust named policies checked per call with resource-based checks and audit, and rate limiting on every public or anonymous endpoint.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0008-security.md",
+      "relativePath": "arc42/adr/0011-security.md",
       "tags": [
         "security",
         "keycloak",
@@ -176,32 +252,47 @@
       ]
     },
     {
-      "id": "0009-frontend",
-      "title": "ADR 0009: Frontend",
-      "description": "Builds every UI in Blazor: one Razor Class Library of components hosted by a Blazor Web App and, for desktop and phone, a .NET MAUI Blazor Hybrid app, each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog; React, Angular, Vue and Svelte on hold.",
+      "id": "0012-observability",
+      "title": "ADR 0012: Observability",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, sampling, daily caps and retention against Application Insights limits, and six Azure Monitor alert rules deployed as Bicep from the AppHost that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0009-frontend.md",
+      "relativePath": "arc42/adr/0012-observability.md",
       "tags": [
-        "frontend",
-        "ui",
-        "blazor",
-        "maui",
-        "blazor-hybrid",
-        "razor-class-library",
-        "design-tokens",
-        "css-variables",
-        "openapi",
-        "component-catalog",
+        "observability",
+        "opentelemetry",
+        "logging",
+        "loggermessage",
+        "service-defaults",
+        "azure-monitor",
+        "application-insights",
+        "alerts",
+        "health-checks",
         "aspire",
         "adr"
       ]
     },
     {
-      "id": "0010-testing",
-      "title": "ADR 0010: Testing",
-      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and its analyzers, Bogus, bUnit component tests and the Microsoft code coverage collector, a [ProofFact] knockout test per domain rule instead of mutation testing, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, in C# on xUnit v3 with Microsoft.Playwright and Aspire.Hosting.Testing, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "id": "0013-resilience",
+      "title": "ADR 0013: Resilience",
+      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, and no retry loops in handlers or domain code.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0010-testing.md",
+      "relativePath": "arc42/adr/0013-resilience.md",
+      "tags": [
+        "resilience",
+        "polly",
+        "http",
+        "retries",
+        "circuit-breaker",
+        "service-defaults",
+        "adr"
+      ]
+    },
+    {
+      "id": "0014-testing",
+      "title": "ADR 0014: Testing",
+      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and its analyzers, Bogus, bUnit component tests and the Microsoft code coverage collector, a [ProofFact] knockout test per domain rule, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, in C# on xUnit v3 with Microsoft.Playwright and Aspire.Hosting.Testing, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0014-testing.md",
       "tags": [
         "testing",
         "xunit",
@@ -237,11 +328,27 @@
       ]
     },
     {
-      "id": "0011-setting-up-mcp",
-      "title": "ADR 0011: Setting Up MCP",
+      "id": "0015-scripts",
+      "title": "ADR 0015: Scripts",
+      "description": "Prescribes repository automation in scripts/: PowerShell 7 for a script that only runs commands, a C# file-based app for one that holds logic, with one verb-noun file per task.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0015-scripts.md",
+      "tags": [
+        "scripts",
+        "file-based-apps",
+        "powershell",
+        "automation",
+        "csharp",
+        "dotnet",
+        "adr"
+      ]
+    },
+    {
+      "id": "0016-setting-up-mcp",
+      "title": "ADR 0016: Setting Up MCP",
       "description": "Prescribes stateless Streamable HTTP MCP servers on the C# SDK 2.x with their own skill, two-way communication, OAuth 2.1 with CIMD and PKCE, agent-plus-user authorization through RFC 8693, annotated tools, rate limits and a per-call audit record.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0011-setting-up-mcp.md",
+      "relativePath": "arc42/adr/0016-setting-up-mcp.md",
       "tags": [
         "mcp",
         "model-context-protocol",
@@ -259,11 +366,11 @@
       ]
     },
     {
-      "id": "0012-agents-in-applications",
-      "title": "ADR 0012: Agents in Applications",
+      "id": "0017-agents-in-applications",
+      "title": "ADR 0017: Agents in Applications",
       "description": "Prescribes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0012-agents-in-applications.md",
+      "relativePath": "arc42/adr/0017-agents-in-applications.md",
       "tags": [
         "agents",
         "ai",
@@ -281,11 +388,11 @@
       ]
     },
     {
-      "id": "0013-agent-ready-repository",
-      "title": "ADR 0013: Agent-Ready Repository",
+      "id": "0018-agent-ready-repository",
+      "title": "ADR 0018: Agent-Ready Repository",
       "description": "Prescribes one AGENTS.md wrapped per host with path-scoped rules, Aspire skills from aspire agent init used CLI first, dotnet/skills, and an .mcp.json that runs the jsdotnet-app-defaults server through dnx.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0013-agent-ready-repository.md",
+      "relativePath": "arc42/adr/0018-agent-ready-repository.md",
       "tags": [
         "agents",
         "agents-md",
@@ -301,11 +408,11 @@
       ]
     },
     {
-      "id": "0014-generated-c4-model",
-      "title": "ADR 0014: Generated C4 Model",
+      "id": "0019-generated-c4-model",
+      "title": "ADR 0019: Generated C4 Model",
       "description": "Keeps the C4 model as a devbook workspace whose container, component and code levels are generated by the c4-containers, c4-components and c4-code skills running the jsdotnet-c4 tool, with only the system context written by a person.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0014-generated-c4-model.md",
+      "relativePath": "arc42/adr/0019-generated-c4-model.md",
       "tags": [
         "c4",
         "structurizr",
@@ -316,94 +423,6 @@
         "domain-model",
         "markers",
         "jsdotnet-c4",
-        "adr"
-      ]
-    },
-    {
-      "id": "0015-domain-layer",
-      "title": "ADR 0015: Domain Layer",
-      "description": "Prescribes a rich domain model on the base types of JSdotNet.Domain, whose behaviours check named rules and return a Result, and how far domain-driven design goes. Proposes, as a trial for new applications, immutable aggregates whose behaviours return the next state with its pending events.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0015-domain-layer.md",
-      "tags": [
-        "ddd",
-        "domain-model",
-        "aggregates",
-        "rules",
-        "jsdotnet-domain",
-        "domain-events",
-        "immutability",
-        "records",
-        "always-valid",
-        "immutable-collections",
-        "decider",
-        "time-provider",
-        "concurrency",
-        "adr"
-      ]
-    },
-    {
-      "id": "0016-package-management",
-      "title": "ADR 0016: Package Management",
-      "description": "Prescribes Central Package Management with transitive pinning, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0016-package-management.md",
-      "tags": [
-        "central-package-management",
-        "nuget",
-        "publish-age",
-        "lock-files",
-        "directory-build-props",
-        "msbuild",
-        "dotnet",
-        "adr"
-      ]
-    },
-    {
-      "id": "0017-scripts",
-      "title": "ADR 0017: Scripts",
-      "description": "Prescribes repository automation in scripts/: PowerShell 7 for a script that only runs commands, a C# file-based app for one that holds logic, with one verb-noun file per task.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0017-scripts.md",
-      "tags": [
-        "scripts",
-        "file-based-apps",
-        "powershell",
-        "automation",
-        "csharp",
-        "dotnet",
-        "adr"
-      ]
-    },
-    {
-      "id": "0018-resilience",
-      "title": "ADR 0018: Resilience",
-      "description": "Prescribes the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, and no retry loops in handlers or domain code.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0018-resilience.md",
-      "tags": [
-        "resilience",
-        "polly",
-        "http",
-        "retries",
-        "circuit-breaker",
-        "service-defaults",
-        "adr"
-      ]
-    },
-    {
-      "id": "0019-messaging",
-      "title": "ADR 0019: Messaging",
-      "description": "Prescribes domain events handled in process inside the command's transaction, an outbox only for a [Durable] handler, and minimal, versioned integration events only when another module or app has to know, with the broker left to the app. It carries the outbox shell.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0019-messaging.md",
-      "tags": [
-        "messaging",
-        "domain-events",
-        "integration-events",
-        "outbox",
-        "idempotency",
-        "durable-handlers",
         "adr"
       ]
     },

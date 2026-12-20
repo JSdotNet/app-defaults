@@ -16,21 +16,21 @@ layers: [technology-graph.md](technology-graph.md).
 - **Used for:** the AppHost (`Microsoft.NET.Sdk` with `Aspire.Hosting.AppHost` and
   `Aspire.Hosting.Dotnet`, projects added with `AddDotnetProject`), local orchestration, the
   dashboard, `aspire publish` and `aspire deploy`, and the agent skills from `aspire agent init`.
-- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md),
-  [ADR 0013](../arc42/adr/0013-agent-ready-repository.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md),
+  [ADR 0018](../arc42/adr/0018-agent-ready-repository.md).
 
 ## Aspire.AppHost.Sdk and AddProject
 
 - **Rating:** hold
 - **Used for:** nothing. Obsolete in Aspire 17; an existing AppHost migrates to
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
-- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
+- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md).
 
 ## PowerShell
 
 - **Rating:** adopted · **Version:** 7
 - **Used for:** scripts in `scripts/` that only run commands; a script with logic is a C# file-based app.
-- **Why:** [ADR 0017](../arc42/adr/0017-scripts.md).
+- **Why:** [ADR 0015](../arc42/adr/0015-scripts.md).
 
 ## Azure Container Apps
 
@@ -38,7 +38,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Depends on:** [Aspire](#aspire)
 - **Used for:** hosting every deployed service, the UI and the migration runner, deployed with
   `aspire deploy`.
-- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md),
+- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md),
   [07 Deployment View](../arc42/07-deployment-view.md).
 
 ## Azure Monitor
@@ -48,7 +48,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Depends on:** [Aspire](#aspire), [OpenTelemetry](shared.md#opentelemetry)
 - **Used for:** the telemetry backend and alert rules of deployed environments; the Aspire dashboard
   stays the local one.
-- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
+- **Why:** [ADR 0012](../arc42/adr/0012-observability.md).
 
 ## GitHub Actions
 
@@ -76,4 +76,4 @@ layers: [technology-graph.md](technology-graph.md).
 - **Depends on:** [Aspire](#aspire), [Structurizr DSL](shared.md#structurizr-dsl)
 - **Used for:** generating the container, component and code levels of the devbook C4 model,
   run by the `c4-containers`, `c4-components` and `c4-code` skills.
-- **Why:** [ADR 0014](../arc42/adr/0014-generated-c4-model.md).
+- **Why:** [ADR 0019](../arc42/adr/0019-generated-c4-model.md).

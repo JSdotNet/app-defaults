@@ -33,7 +33,7 @@ public static class RenameItem
 
     public sealed record Response(Guid Id, string Name, int Version);
 
-    internal sealed class Handler(IItemRepository items) : ICommandHandler<Command, Response>
+    internal sealed class Handler(IItemRepository items, IModuleNameUnitOfWork unitOfWork) : ICommandHandler<Command, Response>
     {
         public async Task<Result<Response>> Handle(Command request, CancellationToken ct)
         {
@@ -47,9 +47,12 @@ public static class RenameItem
                 return refused;
             }
 
-            return await items.SaveAsync(item, ct)
-                ? new Response(item.Id, item.Name, item.Version)
-                : ItemErrors.Stale;
+            return await unitOfWork.SaveChangesAsync(ct) switch
+            {
+                Ok => new Response(item.Id, item.Name, item.Version),
+                Failure { Error.Type: ErrorType.Conflict } => ItemErrors.Stale,
+                Failure failed => failed,
+            };
         }
     }
 

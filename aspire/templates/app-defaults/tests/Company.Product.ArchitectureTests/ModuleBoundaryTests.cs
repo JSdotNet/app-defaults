@@ -13,7 +13,7 @@ namespace Company.Product.ArchitectureTests;
 
 /// <summary>
 /// The dependency rules of a module (ADR 0003, ADR 0005), checked by namespace because it follows the
-/// folder, and the pipeline around its handlers (ADR 0006).
+/// folder, and the pipeline around its handlers (ADR 0007).
 /// </summary>
 public sealed class ModuleBoundaryTests
 {
@@ -89,9 +89,7 @@ public sealed class ModuleBoundaryTests
         Assert.NotEmpty(_handlers);
         Assert.Equal(_handlers.ToHashSet(), pipelines.Select(pipeline => pipeline[^1]).ToHashSet());
         Assert.All(pipelines, pipeline => Assert.Equal(
-            HandlerKind(pipeline[^1]) == typeof(ICommandHandler<,>)
-                ? [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>), typeof(UnitOfWorkDecorator<,,>), typeof(EventsDecorator<,,>)]
-                : [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)],
+            [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)],
             pipeline[..^1].Select(decorator => decorator.GetGenericTypeDefinition())));
     }
 

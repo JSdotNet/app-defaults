@@ -7,7 +7,7 @@ tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, prob
 # Building Block: Results
 
 `JSdotNet.Results`: the outcome of an operation that can fail, as a C# 15 union. Handlers,
-domain behaviour and endpoints all speak it ([ADR 0006](../adr/0006-application-layer.md)).
+domain behaviour and endpoints all speak it ([ADR 0007](../adr/0007-application-layer.md)).
 Part of the [building-block view](../05-building-block-view.md); the source is
 [src/JSdotNet.Results](../../../src/JSdotNet.Results/README.md).
 
@@ -71,7 +71,7 @@ The package carries two analyzers, both errors:
 ## From `ErrorType` to a status
 
 The `ErrorType` of the first error chooses the Problem Details status
-([ADR 0007](../adr/0007-http-api.md)):
+([ADR 0009](../adr/0009-http-api.md)):
 
 | `ErrorType` | Made by | Status |
 |---|---|---|

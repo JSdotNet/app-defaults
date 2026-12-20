@@ -8,7 +8,7 @@ using Xunit;
 namespace Company.Product.IntegrationTests;
 
 /// <summary>
-/// The handler pipeline refuses a command by its attributes before the handler runs (ADR 0006): a
+/// The handler pipeline refuses a command by its attributes before the handler runs (ADR 0007): a
 /// <c>[Rule&lt;T&gt;]</c> attribute refuses with the rule's id as the key, the same code the aggregate returns.
 /// </summary>
 public sealed class ValidationTests(ApiFactory factory) : IClassFixture<ApiFactory>

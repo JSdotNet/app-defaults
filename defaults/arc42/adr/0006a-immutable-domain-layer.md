@@ -1,75 +1,17 @@
 ---
-title: "ADR 0015: Domain Layer"
+title: "ADR 0006a: Immutable Domain Layer"
 date: 2026-12-20
-status: Accepted
-tags: [ddd, domain-model, aggregates, rules, jsdotnet-domain, domain-events, immutability, records, always-valid, immutable-collections, decider, time-provider, concurrency, adr]
+status: Proposed
+tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, decider, time-provider, concurrency, adr]
 ---
-# ADR 0015: Domain Layer
+# ADR 0006a: Immutable Domain Layer
 
-The domain model holds the business rules: rich aggregates on the base types of `JSdotNet.Domain`, whose
-methods check named rules and return a `Result`.
+**A trial for new apps: the domain layer becomes immutable.** Against the standing choice of
+[ADR 0006](0006-domain-layer.md), a behaviour returns a new aggregate instead of changing the one it is
+called on. A new app opts in by naming this record in its own decision record; every other app keeps
+ADR 0006.
 
 ## Why
-
-- Business logic spread over services and handlers lets an invalid state be saved.
-- A named rule has one id in the chapter that states it, the code that enforces it and the test that
-  proves it.
-- The model takes no database, HTTP or clock, so it is tested without doubles.
-
-## Rejected
-
-| Alternative | Why it lost |
-|---|---|
-| An anemic model, with the rules in services | Any caller can set a property and skip the rule |
-| A value object for every primitive | The code drowns in wrappers that guard nothing |
-| Rules as unnamed `if` statements or exceptions | Nothing links the rule to its chapter or its test |
-| Event sourcing everywhere | It forces an event store and projections on modules that need neither |
-| An F# domain project | It splits the language and tooling of a C# app |
-
-## Consequences
-
-- Every rule needs an id and a declaration, also a simple one.
-- The aggregates depend on `JSdotNet.Domain`, so a breaking change in that package reaches every app.
-- An aggregate is mutable, so it has no before state and cannot be shared across threads.
-
-## How to apply
-
-The base types, named rules, analyzers and rule proofs come from the building block
-[Domain Rules](../building-blocks/domain-rules.md). The patterns, with a worked aggregate, are in
-[08 Domain model](../08-crosscutting-concepts.md#domain-model).
-
-Domain-driven design is applied where it protects correctness, and left out where it only adds ceremony:
-
-- **Under-applied**, logic scatters into services and handlers, and an invalid state can be
-  saved. **Over-applied**, every primitive becomes a value object and the code drowns in
-  wrappers. The default sits between: rich entities, few value objects.
-- **The domain model is the source of truth.** Every state change goes through a method on
-  an aggregate root that checks the rule and returns a `Result`. Nothing sets a property from
-  outside.
-- **Handlers orchestrate.** A command handler loads the aggregate, calls one domain method,
-  saves, and builds its response. It holds no business rule; tracing, validation, the transaction and
-  unexpected errors belong to the pipeline around it.
-- **Two validation layers.** The pipeline checks what the command alone can tell, before anything
-  loads: transport shape (required, range, format) and the domain rules put on it with `[Rule<T>]`
-  (ADR 0006). Invariants and state rules live in the domain.
-- **Value objects only when they earn it**: several fields that belong together, or a rule
-  that spans them. A single `Guid`, name or number stays a primitive.
-- **Queries skip the model.** A query handler projects columns into its own response through a read
-  port and loads no aggregate (ADR 0005).
-- **Consistency stops at the module.** One command is one transaction in one module, and the reactions
-  to its domain events commit with it. A workflow across modules is eventual, through integration
-  events a `[Durable]` handler publishes ([ADR 0019](0019-messaging.md)).
-
-### Further reading
-
-- [Always-valid domain model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — Vladimir Khorikov
-
-## Proposed
-
-**A trial for new apps: the domain layer becomes immutable.** Against the standing choice, a behaviour
-returns a new aggregate instead of changing the one it is called on. A new app opts in by naming this
-section in its own decision record. Every other app keeps the standing choice, and its `Order` example
-in chapter 08 is not rewritten.
 
 - A mutable aggregate grows dozens of mutators. Each is a chance to leave the object half-changed or to
   forget an event.
@@ -79,20 +21,51 @@ in chapter 08 is not rewritten.
   objects are records.
 - Retrofitting immutability onto a mature model costs a rewrite; starting with it costs little.
 
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| Immutable responses and commands only, mutable domain | The cheap partial step for an existing app; for a new app it leaves the core problems in the domain |
+| Full decider and event sourcing everywhere | Strongest guarantees, but forces an event store and projections on modules that need neither; offered per module under rule 7 |
+
+## Consequences
+
+**What it brings**
+
+- **Thread safety.** A state can be shared, cached or read in parallel without locks.
+- **Before and after are both in hand**, so diff, undo, audit and "what changed" come free.
+- **No half-applied mutation.** A rule that fails returns before anything new exists.
+- **Pure tests**: inputs in, state and events out, nothing to arrange beyond values.
+- **A path to event sourcing.** Events already travel with each state change; a module can
+  move to a decider without changing its handlers' shape.
+- Time, ids and randomness are explicit, so behaviour is deterministic.
+
+**What it costs**
+
+- **A discarded result is a silent bug** until the analyzer is in place; the analyzer is part
+  of adopting this ADR, not an extra.
+- **Verbosity on wide aggregates.** Each behaviour checks, copies and re-checks; an
+  aggregate with dozens of behaviours shows it. Splitting the aggregate is often the real fix.
+- **Persistence and rehydration need design**: explicit mapping or constructor binding,
+  detaching tracked instances, and setting the original concurrency token by hand.
+- **The `with` discipline** is a convention the compiler only half-enforces: `private init`
+  blocks outside `with`, but inside the type a missed `Checked` call skips the invariants.
+- Allocation per behaviour; negligible for business code, visible in a hot loop.
+
+## How to apply
+
 When accepted, it replaces these parts of [chapter 08](../08-crosscutting-concepts.md#domain-model): the
 `private set` and `IReadOnlyList<T>` rules, the `List<T>` fields behind them, and the mutable
-`AggregateRoot<TId>` base. The "rich entities" approach [below the standing choice](#how-to-apply) and the
-[data provider](0005-persistence.md#data-provider) repository, which saves a tracked instance, change
+`AggregateRoot<TId>` base. The "rich entities" approach of [ADR 0006](0006-domain-layer.md#how-to-apply) and the
+[data provider](0005-persistence.md#data-provider) repository, which stages a tracked instance, change
 with it.
-
-### The immutable aggregate
 
 An aggregate is a value in time: a behaviour takes
 the current state and its inputs and returns the next state, carrying the events it caused.
-It composes with ADR 0006 unchanged: every behaviour returns a `Result<T>`, and its `Ok` case
+It composes with ADR 0007 unchanged: every behaviour returns a `Result<T>`, and its `Ok` case
 carries the new instance. Only the use case moves from one state to the next.
 
-#### Rules
+### Rules
 
 1. **No setters and no mutable fields.** State is fixed at construction. Properties are
    get-only or `private init`; there are no `set` accessors and no non-`readonly` fields.
@@ -118,16 +91,16 @@ carries the new instance. Only the use case moves from one state to the next.
    optimistic-concurrency token (ADR 0005): the version a state was loaded with is the expected
    version when the next state is saved.
 6. **No ambient input.** The clock, new ids and randomness are arguments: the handler passes a
-   `now` from `TimeProvider`, as ADR 0006 already requires, and an id it created. Domain code
+   `now` from `TimeProvider`, as ADR 0007 already requires, and an id it created. Domain code
    never reads `DateTime.UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid()` or `Random.Shared`.
 7. **Domain events travel with the new state.** A behaviour adds its events to an immutable
    `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns. The repository hands
-   the saved state to the unit of work, the events decorator takes its events and has them handled
-   inside the command's transaction (ADR 0019), and a loaded instance has none. There
-   is no mutable event list. The strict alternative returns events
+   the new state to the unit of work, whose save has its events handled inside the command's
+   transaction (ADR 0008), and a loaded instance has none. There
+   is no mutable event list. An event-sourced module returns events
    apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
    `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
-   ever built by folding events. Use it when a module is event-sourced; it is not the default.
+   ever built by folding events.
 8. **Only the use case swaps the reference.** The handler loads the state, calls one pure
    domain behaviour, and saves the new state with the version it loaded as the expected
    version. It never chains behaviours on a discarded result, and nothing below it holds or
@@ -141,7 +114,7 @@ subtype to rules 1, 2, 4 and 5. An app on the package derives from it and return
 written out by hand, with a `Result<T>` whose cases are its own. The unit of work tracks an
 `IVersionedAggregateRoot`, which the package's base implements.
 
-#### Example
+### Example
 
 The aggregate: a private constructor, a factory, behaviours that return the new state with its
 pending events, and equality by `Id`. `AddLine` takes its input as a
@@ -218,8 +191,8 @@ public sealed record Order : IAggregateRoot
 }
 ```
 
-The use case is the only place the reference moves: load, call the pure domain, save with the
-expected version, and pass every other outcome through. Its endpoint is left out here.
+The use case is the only place the reference moves: load, call the pure domain, stage the new state
+with the expected version, save the unit of work, and pass every other outcome through. Its endpoint is left out here.
 
 ```csharp
 namespace Company.Product.Orders;
@@ -230,7 +203,7 @@ public static class SubmitOrder
 
     public sealed record Response(Guid Id, decimal Total);
 
-    internal sealed class Handler(IOrderRepository orders, TimeProvider time)
+    internal sealed class Handler(IOrderRepository orders, IOrdersUnitOfWork unitOfWork, TimeProvider time)
         : ICommandHandler<Command, Response>
     {
         public async Task<Result<Response>> Handle(Command command, CancellationToken ct)
@@ -240,13 +213,19 @@ public static class SubmitOrder
 
             return loaded.Submit(time.GetUtcNow()) switch
             {
-                Ok<Order> ok => await orders.SaveAsync(ok.Value, expectedVersion: loaded.Version, ct)
-                    ? new Ok<Response>(new(ok.Value.Id, ok.Value.Total))
-                    : new Conflict(),
+                Ok<Order> ok => await SaveAsync(ok.Value, expectedVersion: loaded.Version, ct),
                 Invalid invalid => invalid,
                 NotFound notFound => notFound,
                 Conflict conflict => conflict,
             };
+        }
+
+        private async Task<Result<Response>> SaveAsync(Order next, uint expectedVersion, CancellationToken ct)
+        {
+            orders.Replace(next, expectedVersion);
+            return await unitOfWork.SaveChangesAsync(ct) is Ok
+                ? new Ok<Response>(new(next.Id, next.Total))
+                : new Conflict(); // another write moved the version on
         }
     }
 }
@@ -255,21 +234,20 @@ public interface IOrderRepository
 {
     Task<Order?> GetByIdAsync(Guid id, CancellationToken ct);
 
-    // Writes next inside the command's transaction and hands it to the unit of work, which
-    // the events decorator takes next.PendingEvents from.
-    // false: the stored version is no longer expectedVersion; the handler returns Conflict.
-    Task<bool> SaveAsync(Order next, uint expectedVersion, CancellationToken ct);
+    // Stages next in place of the loaded state, with expectedVersion as the original concurrency
+    // token, and hands it to the unit of work, whose save takes next.PendingEvents.
+    void Replace(Order next, uint expectedVersion);
 }
 ```
 
-#### Fit with the layering
+### Fit with the layering
 
 | Layer (ADR 0003) | Holds | Changes from the mutable default |
 |---|---|---|
 | The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
 | Module `Domain/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
-| The use case's `Handler` (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
-| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the unit of work, the read ports | Saves a new instance, not one EF Core tracks; the unit of work takes the events of the last version saved, whose `PendingEvents` holds the earlier ones too |
+| The use case's `Handler` (ADR 0007) | Load, call one behaviour, stage with expected version, save | Holds both states; passes `now` and new ids |
+| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the unit of work, the read ports | Stages a new instance, not one EF Core tracks; the unit of work takes the events of the last version staged, whose `PendingEvents` holds the earlier ones too |
 | Endpoints, frontend | Unchanged | Still commands, queries and responses only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
@@ -284,50 +262,22 @@ changed, so the repository decides per aggregate:
   instance, calls `Update(next)` and sets the `Version` property's original value to
   `expectedVersion`. `PendingEvents` is ignored in the mapping.
 
-Either way the repository writes on the command's unit of work and calls `Track(next)` after the save.
+Either way the repository stages `next` on the unit of work's `DbContext` and calls `Track(next)`; the
+handler's `SaveChangesAsync` writes it.
 Queries rehydrate nothing: they project through a read port, as with a mutable model.
 
 **A discarded result is a silent bug**: `order.Submit(now);` compiles and changes nothing. The
 exhaustive `switch` (CS8509 as an error, ADR 0001) catches an unhandled outcome but not a
-discarded one, so every app on this ADR enables an analyzer as an error: `CA1806` with the
+discarded one, so the app enables an analyzer as an error: `CA1806` with the
 domain behaviours listed in `dotnet_code_quality.CA1806.additional_use_results_methods`, or a
 small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`. JetBrains'
 `[MustUseReturnValue]` adds the IDE hint.
 
-**Tests** stay pure (ADR 0010): call the behaviour, assert on the returned state and its
+**Tests** stay pure (ADR 0014): call the behaviour, assert on the returned state and its
 `PendingEvents`, and assert the original instance is unchanged. No doubles, no fake clock —
 `now` is an argument.
 
-### What it would bring
-
-- **Thread safety.** A state can be shared, cached or read in parallel without locks.
-- **Before and after are both in hand**, so diff, undo, audit and "what changed" come free.
-- **No half-applied mutation.** A rule that fails returns before anything new exists.
-- **Pure tests**: inputs in, state and events out, nothing to arrange beyond values.
-- **A path to event sourcing.** Events already travel with each state change; a module can
-  move to a decider without changing its handlers' shape.
-- Time, ids and randomness are explicit, so behaviour is deterministic.
-
-### What it would cost
-
-- **A discarded result is a silent bug** until the analyzer is in place; the analyzer is part
-  of adopting this ADR, not an extra.
-- **Verbosity on wide aggregates.** Each behaviour checks, copies and re-checks; an
-  aggregate with dozens of behaviours shows it. Splitting the aggregate is often the real fix.
-- **Persistence and rehydration need design**: explicit mapping or constructor binding,
-  detaching tracked instances, and setting the original concurrency token by hand.
-- **The `with` discipline** is a convention the compiler only half-enforces: `private init`
-  blocks outside `with`, but inside the type a missed `Checked` call skips the invariants.
-- Allocation per behaviour; negligible for business code, visible in a hot loop.
-
-### Rejected for the trial
-
-| Alternative | Why not |
-|---|---|
-| Immutable responses and commands only, mutable domain | The cheap partial step for an existing app; for a new app it leaves the core problems in the domain |
-| Full decider and event sourcing everywhere | Strongest guarantees, but forces an event store and projections on modules that need neither; offered per module under rule 7 |
-
-### Further reading on the proposal
+### Further reading
 
 - [Functional Event Sourcing Decider](https://thinkbeforecoding.com/post/2021/12/17/functional-event-sourcing-decider) — Jérémie Chassaing
 - [Domain Modeling Made Functional](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/) — Scott Wlaschin
@@ -336,12 +286,3 @@ small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`.
 - [TimeProvider](https://learn.microsoft.com/dotnet/standard/datetime/timeprovider-overview)
 - [EF Core entity types with constructors](https://learn.microsoft.com/ef/core/modeling/constructors) and [concurrency conflicts](https://learn.microsoft.com/ef/core/saving/concurrency)
 - [CA1806: Do not ignore method results](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1806)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | The record covers the whole domain layer; the immutable layer is its proposed change. | The standing domain choice had no record of its own. |
-| 2026-12-17 | Base types and named rules come from `JSdotNet.Domain`. | Every app carried its own copy. |
-| 2026-12-09 | An immutable domain layer proposed as a trial for new apps. | Wide mutable aggregates can end up half-changed. |
-| 2026-11-19 | Rich aggregates that guard their own invariants. | Rules were spread over services and handlers. |

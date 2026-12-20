@@ -1,10 +1,10 @@
 ---
-title: "ADR 0010: Testing"
+title: "ADR 0014: Testing"
 date: 2026-12-20
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
-# ADR 0010: Testing
+# ADR 0014: Testing
 
 Every test proves one written claim at the lowest level that shows it, in one C# test set on xUnit v3.
 Only end-to-end tests start the app through Aspire.
@@ -28,6 +28,7 @@ Only end-to-end tests start the app through Aspire.
 | Mocked databases in integration tests | They hide mapping, query and migration bugs |
 | Playwright Test in TypeScript | A second language and toolchain beside a Blazor app |
 | Coverage as a gate | It counts lines that ran, not claims that are proved |
+| Azure App Testing (cloud browsers) | The apps run locally under Aspire, so remote browsers need the local endpoints exposed; worth it only when a suite outgrows one CI agent |
 | Mutation testing | A knockout per rule answers the question that matters, without a second tool or a slow run |
 
 ## Consequences
@@ -72,27 +73,25 @@ no claim names is not added. The levels, and how much each knows of the code (it
   fails on it. `Microsoft.Testing.Extensions.CodeCoverage` collects it, the collector made for
   Microsoft Testing Platform.
 - **Counts may gate, timings never.** A deterministic count (SQL statements per request,
-  allocations, payload size) is asserted in the pull request build. Wall-clock time is
+  allocations, payload size) is asserted in the [pull request build](../building-blocks/pipeline.md). Wall-clock time is
   measured nightly against a baseline and in production against an SLO; it opens an issue,
   never fails a merge.
 
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
-doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
+doubles and Bogus builders for test data. `FakeTimeProvider` stands in for
 time. `NSubstitute.Analyzers.CSharp` is referenced wherever NSubstitute is, so a wrong substitute
 call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0003.
 
 **Component tests** render one Blazor component with bUnit, on the same runner and without a
 browser or a running app. They are unit tests, in `Company.Product.App.Components.UnitTests`, and exist
-only when the app has a UI (ADR 0009). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
+only when the app has a UI (ADR 0010). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
 the E2E suite.
 
 **Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
 [`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN
 in the ordinary unit test run ([08 Testing](../08-crosscutting-concepts.md#testing)). The package
 extends xUnit v3, adding a fact its runner runs with the rule on and again with it off; it is not
-a new test library. **Mutation testing is not adopted.** A knockout answers the question that
-matters per rule, whether a test would notice its absence, without a second tool or a slow
-separate run; the boundaries it cannot see get tests at their edge values.
+a new test library. The boundaries a knockout cannot see get tests at their edge values.
 
 **Integration tests** host one module's Api in-process with `WebApplicationFactory`:
 
@@ -103,9 +102,8 @@ separate run; the boundaries it cannot see get tests at their edge values.
 
 **E2E tests are the only tests that run through Aspire**, in one C# suite per app: xUnit v3 on
 `Microsoft.Playwright`. A shared xUnit fixture (`IAsyncLifetime`) builds the AppHost with
-`DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing`. Playwright Test, the
-TypeScript runner, is not used: the frontend is Blazor (ADR 0009), so the E2E tests share the
-runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
+`DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing`. The frontend is Blazor
+(ADR 0010), so the E2E tests share the runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
 install. The suite holds three guarantees:
 
 1. **Own ports per worktree.** The testing builder randomizes ports by default.
@@ -168,11 +166,6 @@ public sealed class AppFixture : IAsyncLifetime
 Register it with `[assembly: AssemblyFixture(typeof(AppFixture))]`. Devbook journeys reuse this
 suite rather than a second one: devbook's xUnit `journey-run` seed takes `RepoRoot` and
 `NewPageAsync` from the fixture.
-
-**Watch, not adopted.** *Azure App Testing* (Playwright Workspaces, the successor of Microsoft
-Playwright Testing) runs browsers in the cloud in parallel. The suite's apps run locally under
-Aspire, so remote browsers need the local endpoints exposed to them; it is worth adopting only
-when a suite outgrows one CI agent, and the app records that choice in its own ADR.
 
 **Evidence is kept on the orphan branch `evidence/main`** and shown through the devbook
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,
@@ -245,13 +238,3 @@ if (builder.ExecutionContext.IsRunMode)
 - [bUnit](https://bunit.dev/)
 - [Code coverage on Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
-
-## History
-
-| Date | Change | Why |
-| --- | --- | --- |
-| 2026-12-20 | E2E tests in C# only; bUnit component tests, the NSubstitute analyzers and the Microsoft coverage collector; devbook seeds the evidence recipes. | The frontend is Blazor, so the TypeScript suite had no case left, and a component state needs no browser. |
-| 2026-12-17 | A `[ProofFact]` knockout test per domain rule. | Nothing showed that a test would notice a missing rule. |
-| 2026-12-16 | An E2E suite in C# beside the TypeScript one. | A .NET-only test set needed no Node toolchain. |
-| 2026-12-04 | One claim per test, testing levels, and evidence on `evidence/main`. | Nothing said which level proves which claim. |
-| 2026-11-19 | One test set per app, and Aspire for E2E tests only. | Four testing profiles existed side by side. |

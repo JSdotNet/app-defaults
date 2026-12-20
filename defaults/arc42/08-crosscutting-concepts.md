@@ -14,7 +14,7 @@ only concepts of its own.
 ## Caching
 
 Decided by [ADR 0005](adr/0005-persistence.md) (the source of truth) and
-[ADR 0004](adr/0004-observability.md) (the metrics).
+[ADR 0012](adr/0012-observability.md) (the metrics).
 
 - Cache only for a named read-performance or cost goal. **Cache-aside** is the pattern.
 - The cache lives in an adapter or a dedicated read service, never in a handler or an entity.
@@ -28,8 +28,8 @@ Decided by [ADR 0005](adr/0005-persistence.md) (the source of truth) and
 
 ## Feature flags
 
-Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (flags are
-validated options) and [ADR 0004](adr/0004-observability.md) (a risky rollout
+Decided by [ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md) (flags are
+validated options) and [ADR 0012](adr/0012-observability.md) (a risky rollout
 is watched).
 
 - A flag hides incomplete or high-risk work that has to merge before it is released; it is not
@@ -41,8 +41,8 @@ is watched).
 
 ## Idempotency
 
-Decided by [ADR 0019](adr/0019-messaging.md) (at-least-once delivery
-to durable handlers and event consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoints).
+Decided by [ADR 0008](adr/0008-messaging.md) (at-least-once delivery
+to durable handlers and event consumers) and [ADR 0009](adr/0009-http-api.md) (the command endpoints).
 
 - A command endpoint with an expensive or externally visible side effect is idempotent:
   payments, registrations and invitations, webhook-triggered commands, and any endpoint a
@@ -56,7 +56,7 @@ to durable handlers and event consumers) and [ADR 0007](adr/0007-http-api.md) (t
 
 ## API versioning
 
-Decided by [ADR 0007](adr/0007-http-api.md).
+Decided by [ADR 0009](adr/0009-http-api.md).
 
 - Evolve the contract additively within one version: new fields are optional, request and
   response types are explicit.
@@ -65,13 +65,13 @@ Decided by [ADR 0007](adr/0007-http-api.md).
   old version stays supported for a documented transition period.
 - The Problem Details shape is the same in every version. A solution uses one versioning
   scheme throughout.
-- Generated clients ([ADR 0007](adr/0007-http-api.md)) are regenerated in the change that
+- Generated clients ([ADR 0009](adr/0009-http-api.md)) are regenerated in the change that
   alters the OpenAPI document.
 
 ## Logging and audit
 
-Decided by [ADR 0004](adr/0004-observability.md) (diagnostic logs) and
-[ADR 0008](adr/0008-security.md) (audit records).
+Decided by [ADR 0012](adr/0012-observability.md) (diagnostic logs) and
+[ADR 0011](adr/0011-security.md) (audit records).
 
 - **Diagnostic logs** are structured `[LoggerMessage]` source-generated methods, never string
   interpolation. They carry the module and feature, the trace id, the failure reason with its
@@ -85,9 +85,9 @@ Decided by [ADR 0004](adr/0004-observability.md) (diagnostic logs) and
 
 ## Background jobs
 
-Decided by [ADR 0019](adr/0019-messaging.md) (the optional outbox),
-[ADR 0004](adr/0004-observability.md) (telemetry), [ADR 0018](adr/0018-resilience.md) (retries) and
-[ADR 0008](adr/0008-security.md) (worker identity).
+Decided by [ADR 0008](adr/0008-messaging.md) (the optional outbox),
+[ADR 0012](adr/0012-observability.md) (telemetry), [ADR 0013](adr/0013-resilience.md) (retries) and
+[ADR 0011](adr/0011-security.md) (worker identity).
 
 - Long-lived work is a `BackgroundService` hosted in the module's Api; scheduling and
   transport stay in that host or its adapter. A job orchestrates and holds no domain rule.
@@ -104,13 +104,13 @@ Decided by [ADR 0019](adr/0019-messaging.md) (the optional outbox),
 
 ## Validation
 
-Decided by [ADR 0006](adr/0006-application-layer.md).
+Decided by [ADR 0007](adr/0007-application-layer.md).
 
 - **In the pipeline**, every `[ValidatableType]` command and query is checked before its handler
   runs, for every caller ([handler pipeline](building-blocks/handler-pipeline.md#validation)). Its
   attributes cover transport shape (required fields, format, simple ranges) and, through
   `[Rule<T>]`, each domain rule that needs only the command. Over HTTP a failure is a 400 Problem
-  Details with an `errors` extension (ADR 0007).
+  Details with an `errors` extension (ADR 0009).
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
   and return `Result` ([domain model](#domain-model)). Validating the command never stands in for
   them, and a rule that needs the current state exists only there.
@@ -157,8 +157,8 @@ public sealed class QuantityIsPositiveOnForm : RuleAdapter<AddLineForm, int>
 
 ## Testing
 
-Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
-[building block](adr/0010-testing.md#test-harness).
+Decided by [ADR 0014](adr/0014-testing.md); the harness services are a
+[building block](adr/0014-testing.md#test-harness).
 
 | Type | Proves | Runs against |
 |---|---|---|
@@ -167,7 +167,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | App seam | A requirement scenario, one test each | A use case through its handler, without the pipeline, in the module's unit test project, ports faked |
 | Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
-| E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by `Microsoft.Playwright` from xUnit (ADR 0010) |
+| E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by `Microsoft.Playwright` from xUnit (ADR 0014) |
 
 - **Layout.** All under the root `tests/`: `Company.Product.{Module}.UnitTests`,
   `Company.Product.App.Components.UnitTests` when there is a UI,
@@ -213,8 +213,8 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 ## Code style and domain code
 
 Decided by [ADR 0001](adr/0001-platform-and-build.md) (one `.editorconfig`, style enforced in
-the build), [ADR 0006](adr/0006-application-layer.md) (handlers) and
-[ADR 0015](adr/0015-domain-layer.md) (the domain). The
+the build), [ADR 0007](adr/0007-application-layer.md) (handlers) and
+[ADR 0006](adr/0006-domain-layer.md) (the domain). The
 aggregate shape is in [domain model](#domain-model).
 
 **All C#** follows the
@@ -251,7 +251,7 @@ handlers follow them where they fit, while commands, responses, configuration an
 
 ## Time
 
-Decided by [ADR 0006](adr/0006-application-layer.md).
+Decided by [ADR 0007](adr/0007-application-layer.md).
 
 - Inject `TimeProvider` wherever code needs the current time; `DateTime.Now` and
   `DateTime.UtcNow` are not used.
@@ -262,7 +262,7 @@ Decided by [ADR 0006](adr/0006-application-layer.md).
 ## Concurrency
 
 Decided by [ADR 0005](adr/0005-persistence.md) (the token) and
-[ADR 0007](adr/0007-http-api.md) (the 409).
+[ADR 0009](adr/0009-http-api.md) (the 409).
 
 - Every aggregate has a concurrency token, configured in the module's `Storage/`.
 - A command is one transaction. A stale write rolls back everything the command and its in-process
@@ -274,25 +274,25 @@ Decided by [ADR 0005](adr/0005-persistence.md) (the token) and
 
 ## Real-time updates
 
-Decided by [ADR 0007](adr/0007-http-api.md) (the client re-reads through the generated API
-client) and [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (the transport is
-an Aspire resource). The same nudge drives push [notifications](#notifications).
+Decided by [ADR 0008](adr/0008-messaging.md#to-the-frontend) (change notices to the screens) and
+[ADR 0010](adr/0010-frontend.md#host-patterns) (which host listens how). The same nudge drives push
+[notifications](#notifications).
 
-- **The server pushes a nudge; the client re-reads.** A nudge names what changed (kind and id)
-  and nothing more. The client fetches the new state through the normal API, so authorization,
-  versioning and concurrency apply exactly as on any other read.
-- **The push never carries the data.** A lost or duplicate nudge costs one extra read, never a
-  wrong screen.
-- The nudge is sent after the change commits, from the outbox ([ADR 0019](adr/0019-messaging.md#outbox)).
-- A client that reconnects re-reads what it shows, because nudges sent while it was away are
-  gone.
-- The transport (SignalR, Web PubSub, server-sent events) is the app's choice, recorded in its
-  own ADR and hosted through the AppHost.
+- **The server pushes a nudge; the client re-reads.** A change notice names what changed (kind, id and
+  version) and nothing more. The client fetches the new state through its normal query, so
+  authorization, versioning and concurrency apply exactly as on any other read.
+- **The push never carries the data.** A lost or duplicate notice costs one extra read, never a wrong
+  screen.
+- The unit of work raises the notice after the change commits; a notice is best effort, so what must
+  happen after a commit is a `[Durable]` handler's job, not a notice's.
+- A client that reconnects re-reads what it shows, because notices sent while it was away are gone.
+- The transport is a SignalR hub in the Api host, with Azure SignalR Service when the Api scales out; a
+  local-first app hosting its modules in process listens to the notices directly.
 
 ## Secrets at rest
 
-Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
-[ADR 0008](adr/0008-security.md).
+Decided by [ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md) and
+[ADR 0011](adr/0011-security.md).
 
 - Managed identity wherever the target supports it, so there is no secret to keep.
 - Locally, Aspire parameters and user secrets are the source; deployed, secrets are set per
@@ -307,11 +307,11 @@ Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
 
 The `Domain/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
 objects that hold the module's state and guard its invariants. The choice and its approach are in
-[ADR 0015](adr/0015-domain-layer.md).
+[ADR 0006](adr/0006-domain-layer.md).
 
 The base types, the analyzers and the rule proofs come from the building block
 [Domain Rules](building-blocks/domain-rules.md). A new app may instead trial the
-[immutable domain layer](adr/0015-domain-layer.md#proposed) ADR 0015 proposes; this section stays the
+[immutable domain layer](adr/0006a-immutable-domain-layer.md) ADR 0006a proposes; this section stays the
 default until that proposal is accepted.
 
 ### Rules and results
@@ -422,7 +422,7 @@ public sealed class OrderLine : Entity<Guid>
   passes in what they need (the time from `TimeProvider`).
 - The model carries no EF Core attributes; mapping lives in [`Storage/`](adr/0005-persistence.md#data-provider).
 - `Version` is the concurrency token (ADR 0005): persistence sets it, behaviour never moves it.
-- Every domain type is named in a `domain/` chapter's `aliases` (ADR 0014).
+- Every domain type is named in a `domain/` chapter's `aliases` (ADR 0019).
 
 ### Value objects
 
@@ -453,7 +453,7 @@ raises with `Raise`. The repository hands each aggregate it saves to the unit of
 their handlers inside the same transaction, so a reaction commits with the command. Only a handler
 marked [`[Durable]`](building-blocks/handler-pipeline.md#durable-event-handlers) runs after the commit,
 from an outbox row; a module without one has no outbox
-([ADR 0019](adr/0019-messaging.md)).
+([ADR 0008](adr/0008-messaging.md)).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
@@ -476,7 +476,7 @@ public static class OrderSpecifications
 ### Tests
 
 Domain behaviour is tested on the entity itself, without doubles, in
-`Company.Product.{Module}.UnitTests/Domain/` (ADR 0010). Every rule has a `[ProofFact]`
+`Company.Product.{Module}.UnitTests/Domain/` (ADR 0014). Every rule has a `[ProofFact]`
 that must be PROVEN ([Testing](#testing)), and a rule with a limit has edge-value tests beside it.
 
 ```csharp
@@ -558,14 +558,14 @@ sequenceDiagram
 
 - A notification is a stored record (recipient, kind, payload reference, status, attempts,
   next attempt), written in the same transaction as the change that caused it.
-- A background worker (a hosted service in the module's [Api](adr/0007-http-api.md#api)) sends due
+- A background worker (a hosted service in the module's [Api](adr/0009-http-api.md#api)) sends due
   notifications and retries with backoff; after the last attempt the record is marked failed
   and logged.
 - Sending is idempotent: the record id is the deduplication key at the channel.
 - A push message carries only a nudge (kind and id), never the data; the client re-reads
-  through the API under its own authorization (ADR 0008).
+  through the API under its own authorization (ADR 0011).
 - Each channel is a port (`INotificationChannel`) with one adapter per provider; the
-  provider is the app's choice, recorded in its own ADR, with a [harness](adr/0010-testing.md#test-harness)
+  provider is the app's choice, recorded in its own ADR, with a [harness](adr/0014-testing.md#test-harness)
   stand-in for local runs.
 - User preferences (which kinds, which channels) live in the module that owns the user.
 
@@ -603,6 +603,6 @@ api.WithReference(blobs);
   database; the blob holds only the bytes.
 - Blob names are generated (a `Guid`), never the uploaded file name.
 - Clients download through the Api, or through a short-lived read-only SAS the Api issues
-  after its authorization check (ADR 0008); containers are never public.
-- The adapter authenticates with managed identity (ADR 0002).
+  after its authorization check (ADR 0011); containers are never public.
+- The adapter authenticates with managed identity (ADR 0004).
 - Upload size and content type are validated at the edge before the stream is read.

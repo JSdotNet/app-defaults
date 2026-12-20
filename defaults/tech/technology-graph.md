@@ -70,6 +70,7 @@ graph LR
     mcp[MCP C# SDK]
     meai[Microsoft.Extensions.AI]
     maf[Microsoft Agent Framework] --> meai
+    signalr[ASP.NET Core SignalR] --> aspnet
   end
   subgraph web[web.md]
     blazor[Blazor]

@@ -7,7 +7,7 @@ tags: [building-blocks, c4, structurizr, jsdotnet-c4, aspire-map, aspire, csproj
 # Building Block: C4 Generator
 
 `JSdotNet.Generators.C4`: the `jsdotnet-c4` tool that writes the container, component and code levels of
-an app's C4 model from its code ([ADR 0014](../adr/0014-generated-c4-model.md)). Part of the
+an app's C4 model from its code ([ADR 0019](../adr/0019-generated-c4-model.md)). Part of the
 [building-block view](../05-building-block-view.md); the source is
 [src/JSdotNet.Generators.C4](../../../src/JSdotNet.Generators.C4/README.md).
 
@@ -51,7 +51,7 @@ generated file.
 ### The container map
 
 `.devbook/arc42/c4/aspire-map.json` maps each resource to the C4 container it is, and is the
-only hand-written input of the generated container level ([ADR 0014](../adr/0014-generated-c4-model.md)). Resources sharing an
+only hand-written input of the generated container level ([ADR 0019](../adr/0019-generated-c4-model.md)). Resources sharing an
 `element` fold into one container; `drop` leaves resources out of the view.
 
 ```json
@@ -75,5 +75,5 @@ only hand-written input of the generated container level ([ADR 0014](../adr/0014
 |---|---|---|
 | Uses it | The app's `.devbook/arc42/workspace.dsl` | `!include` of the generated files |
 | Uses it | CI | `--check` on the components and code levels |
-| It needs | The AppHost ([ADR 0002](../adr/0002-aspire-configuration-and-infrastructure.md#apphost)) | An isolated run, for the container level |
+| It needs | The AppHost ([ADR 0004](../adr/0004-aspire-configuration-and-infrastructure.md#apphost)) | An isolated run, for the container level |
 | It needs | [Domain Rules](domain-rules.md) | The domain markers, for the code level |

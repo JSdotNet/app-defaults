@@ -24,16 +24,22 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
 
-- **ADRs** — what earns a record, one record per concern, its number, its sections and their order are
-  "Decision records" in [devbook-arc42.md](devbook-arc42.md). A default record differs in four ways:
-  - Front matter replaces the `meta` block. `date` is the newest `## History` row's, and the title
-    reads `ADR NNNN: Concern`, because agents search and cite by it.
-  - `status` is Accepted, or Proposed for a concern whose first choice is not decided yet. A proposed
-    change to an Accepted record is its `## Proposed` section, right before `## History`. A trial may
-    stay there after its pull request merges, until it is decided.
+- **ADRs** — what earns a record, one record per concern and its sections are "Decision records" in
+  [devbook-arc42.md](devbook-arc42.md). A default record differs in six ways, because an app copies the
+  set as its own first version:
+  - Front matter replaces the `meta` block, and the title reads `ADR NNNN: Concern`, because agents
+    search and cite by it.
+  - No `## History`: the defaults are the first version. History starts in the app that copies them.
+  - It speaks as the app's own decision: "the app", never "every app".
+  - `status` is Accepted; Draft while its choice is still being worked out; Proposed for a candidate
+    choice. A proposed change to an Accepted record is a record of its own, numbered as that record
+    with a letter (`0006a-…`), with status Proposed. A trial may stay there after its pull request
+    merges, until it is decided.
   - `## How to apply` follows `## Consequences`: the rules, code shells and links an app needs to follow
-    the choice. Reasons stay in `## Why`.
-  - `09-architecture-decisions.md` is the index of the set, one row per record, in reading order.
+    the choice. Reasons stay in `## Why`; an alternative is named only under `## Rejected`.
+  - The numbers follow the reading order of `09-architecture-decisions.md`, the index of the set, in
+    four groups: solution setup, persistence to frontend, cross-cutting concerns, and the rest. A new
+    record takes its place in that order, and the ones after it move up a number in the same change.
 - **arc42 chapters** — named `NN-chapter-name.md` after the arc42 chapter they fill; one
   answer per concern, no variants. `workspace.dsl` beside them is the C4 seed and is not
   indexed.
