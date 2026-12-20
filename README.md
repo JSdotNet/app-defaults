@@ -36,7 +36,7 @@ The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constrain
 [building blocks](defaults/arc42/05-building-block-view.md),
 [deployment](defaults/arc42/07-deployment-view.md) and
 [crosscutting concepts](defaults/arc42/08-crosscutting-concepts.md) — the
-[technology ratings](defaults/tech/technology-graph.md) (adopted or hold) fill in the detail.
+[technology ratings](defaults/tech/technology-graph.md) (adopted, reviewing or hold) fill in the detail.
 The ADR index is in
 [09 Architecture Decisions](defaults/arc42/09-architecture-decisions.md).
 
