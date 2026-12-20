@@ -44,7 +44,7 @@ generates an OpenAPI 3.2 document and Scalar renders it in development.
 [handler pipeline](../building-blocks/handler-pipeline.md#validation), which every caller shares, with
 .NET's own `Microsoft.Extensions.Validation`. The built-in minimal-API validation is turned off with
 `DisableValidation()` on the route group: it would refuse the request first and key the error by
-member, so the rule id would be lost. Business invariants live in the domain model.
+member, so the rule id of a [domain rule on the command](../building-blocks/validation.md) would be lost. Business invariants live in the domain model.
 
 **Success.** A success response carries the use case's own `Response`, or nothing:
 
@@ -74,9 +74,8 @@ An unexpected exception in a handler comes back as a `Failure` with `ErrorType.U
 exception handler. Both become a 500 Problem Details without internals.
 
 **Clients.** Every client, frontend and service-to-service, is generated from the OpenAPI
-document; no hand-written HTTP client duplicates a contract. The generator is the app's choice for
-now. [Kiota](https://learn.microsoft.com/openapi/kiota/overview) is under review as the default: it
-generates a C# client from an OpenAPI 3.2 document and can run as a build step.
+document; no hand-written HTTP client duplicates a contract. The generator is the app's choice; the
+candidate under review for the default is rated in [tech/backend](../../tech/backend.md#kiota).
 
 ### Api
 

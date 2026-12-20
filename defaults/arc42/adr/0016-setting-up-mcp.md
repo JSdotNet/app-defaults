@@ -24,6 +24,7 @@ checked for both the user and the agent.
 | A stateful server that holds a stream open | It ties a client to one instance |
 | A shared key per agent | It does not show who acts, and cannot be limited to one user |
 | Passing the user's token on | A downstream service cannot see that an agent is acting |
+| Roots, Sampling and MCP Logging | The server needs no client files or client model, and its logs go to OpenTelemetry (ADR 0012) |
 | Checks in a gateway only | A local client never passes the gateway |
 
 ## Consequences
@@ -43,8 +44,7 @@ checked for both the user and the agent.
   arguments to the command and calls that one handler ([ADR 0003](0003-solution-structure.md#a-use-case)).
   The [handler pipeline](../building-blocks/handler-pipeline.md) traces and validates the call like any
   other.
-- Tools for actions, resources for read-only data, prompts for workflows. Roots, Sampling and
-  Logging are not used.
+- Tools for actions, resources for read-only data, prompts for workflows.
 - Each server ships its own skill (which tool when, the order of a workflow, what to avoid),
   in the same plugin, and also serves it as a prompt and a resource for clients without the
   plugin. Tool descriptions stay short; the skill carries the workflow.

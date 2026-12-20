@@ -57,7 +57,7 @@ transaction, and a query reads through a port without loading an aggregate.
 - Migrations run through a migration-runner resource in the AppHost that the API waits for;
   the API never migrates on startup.
 - Roll back a deployment only while the schema is unchanged. After a migration has run, fix
-  forward.
+  forward ([Pipeline: rollback](../building-blocks/pipeline.md#rollback)).
 
 **Unit of work.**
 
@@ -101,9 +101,9 @@ whole module and stay in `Storage/` at its root.
 #### When storage is a project of its own
 
 Only when **two hosts with different technology share the module's domain**, such as an
-on-premises service on SQLite and a cloud service on Cosmos DB. One project would then make each host carry the
+on-premises service and a cloud service on different databases. One project would then make each host carry the
 other's provider. Storage moves to `Company.Product.{Module}.Data.{Provider}`, one project per
-technology, named after its database (`Postgres`, `SqlServer`, `Cosmos`):
+technology, named after its database (`SqlServer`, `Postgres`):
 
 - It holds what `Storage/` held, and registers the repositories with `Add{Module}Data()` instead of
   `Add{Module}Module()`.
@@ -111,9 +111,8 @@ technology, named after its database (`Postgres`, `SqlServer`, `Cosmos`):
   storage package.
 - It implements the module's unit of work port, `IOrdersUnitOfWork`, and `Add{Module}Data()` registers
   it.
-- The unit of work and the outbox shown below are for a relational database. Cosmos DB has one
-  transaction per partition, so a Cosmos data project brings its own version of both and records its
-  limits in the app's ADR.
+- The unit of work and the outbox shown below are for a relational database. A database with narrower
+  transactions brings its own version of both and records its limits in the app's ADR.
 - Each host references the module and its own data project, and composes the two in `Program.cs`.
 
 A second database for tests, or a change of provider, is not a reason for a second project.

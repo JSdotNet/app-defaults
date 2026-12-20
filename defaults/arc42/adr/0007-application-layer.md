@@ -30,6 +30,7 @@ A handler only orchestrates; the rules are in the [domain layer](0006-domain-lay
 | Validation at the HTTP edge | An MCP tool or a job calls the handler without it |
 | A unit-of-work decorator that opens the transaction | The handler cannot see where its work ends, and several commands cannot join one transaction |
 | A class-based `Result` | A caller can read `Value` without checking for failure |
+| `DateTime.Now` and `DateTime.UtcNow` | A test cannot set the time |
 | Exceptions for expected outcomes | The signature does not show them, and the compiler checks nothing |
 
 ## Consequences
@@ -74,7 +75,7 @@ modules never share a transaction. A query handler saves nothing.
 
 **Validation.** A command or query is a `[ValidatableType]`, checked by .NET's
 `Microsoft.Extensions.Validation` in the pipeline, never at the HTTP edge. A domain rule that needs
-only the command sits on it as `[Rule<TAdapter>]` of `JSdotNet.Validation`. It then fails with the
+only the command sits on it as `[Rule<TAdapter>]` of [`JSdotNet.Validation`](../building-blocks/validation.md). It then fails with the
 aggregate's own error and rule id before anything loads. A rule that needs the current state stays in
 the aggregate, which also enforces the command-only rules again.
 
@@ -94,8 +95,7 @@ return await handler.Handle(command, ct) switch
 };
 ```
 
-**Time.** `TimeProvider` is injected wherever code needs the current time; `DateTime.Now` and
-`DateTime.UtcNow` are not used. Tests use `FakeTimeProvider`.
+**Time.** `TimeProvider` is injected wherever code needs the current time. Tests use `FakeTimeProvider`.
 
 ### Further reading
 

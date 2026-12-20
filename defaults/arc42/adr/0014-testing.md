@@ -28,6 +28,7 @@ Only end-to-end tests start the app through Aspire.
 | Mocked databases in integration tests | They hide mapping, query and migration bugs |
 | Playwright Test in TypeScript | A second language and toolchain beside a Blazor app |
 | Coverage as a gate | It counts lines that ran, not claims that are proved |
+| Azure App Testing (cloud browsers) | The apps run locally under Aspire, so remote browsers need the local endpoints exposed; worth it only when a suite outgrows one CI agent |
 | Mutation testing | A knockout per rule answers the question that matters, without a second tool or a slow run |
 
 ## Consequences
@@ -72,7 +73,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
   fails on it. `Microsoft.Testing.Extensions.CodeCoverage` collects it, the collector made for
   Microsoft Testing Platform.
 - **Counts may gate, timings never.** A deterministic count (SQL statements per request,
-  allocations, payload size) is asserted in the pull request build. Wall-clock time is
+  allocations, payload size) is asserted in the [pull request build](../building-blocks/pipeline.md). Wall-clock time is
   measured nightly against a baseline and in production against an SLO; it opens an issue,
   never fails a merge.
 
@@ -90,9 +91,7 @@ the E2E suite.
 [`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN
 in the ordinary unit test run ([08 Testing](../08-crosscutting-concepts.md#testing)). The package
 extends xUnit v3, adding a fact its runner runs with the rule on and again with it off; it is not
-a new test library. **Mutation testing is not adopted.** A knockout answers the question that
-matters per rule, whether a test would notice its absence, without a second tool or a slow
-separate run; the boundaries it cannot see get tests at their edge values.
+a new test library. The boundaries a knockout cannot see get tests at their edge values.
 
 **Integration tests** host one module's Api in-process with `WebApplicationFactory`:
 
@@ -167,11 +166,6 @@ public sealed class AppFixture : IAsyncLifetime
 Register it with `[assembly: AssemblyFixture(typeof(AppFixture))]`. Devbook journeys reuse this
 suite rather than a second one: devbook's xUnit `journey-run` seed takes `RepoRoot` and
 `NewPageAsync` from the fixture.
-
-**Watch, not adopted.** *Azure App Testing* (Playwright Workspaces, the successor of Microsoft
-Playwright Testing) runs browsers in the cloud in parallel. The suite's apps run locally under
-Aspire, so remote browsers need the local endpoints exposed to them; it is worth adopting only
-when a suite outgrows one CI agent, and the app records that choice in its own ADR.
 
 **Evidence is kept on the orphan branch `evidence/main`** and shown through the devbook
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,

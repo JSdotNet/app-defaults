@@ -33,8 +33,7 @@ with one policy in which every warning is an error.
 
 **Runtime.** The app follows the newest GA .NET release, STS included: today .NET 11 and
 C# 15. The repository moves within three months of GA. `global.json` pins the SDK with
-`"rollForward": "latestFeature"`. The C# language version is the SDK default; preview
-features (`LangVersion preview`, `EnablePreviewFeatures`) are never used.
+`"rollForward": "latestFeature"`. The C# language version is the SDK default.
 
 **Build policy**, set once in the root `Directory.Build.props`, which every folder inherits
 ([ADR 0002](0002-package-management.md#build-file-inheritance)):
@@ -49,7 +48,8 @@ features (`LangVersion preview`, `EnablePreviewFeatures`) are never used.
 - One root `.editorconfig` holds every style and analyzer severity; no nested ones.
 - `TreatWarningsAsErrors` is always on, in every configuration. A non-exhaustive `switch`
   (CS8509) is listed by name, because it is the one warning another decision depends on: the
-  exhaustive match on `Result<T>` ([ADR 0007](0007-application-layer.md)).
+  exhaustive match on [`Result<T>`](../building-blocks/results.md) ([ADR 0007](0007-application-layer.md)).
+- The [pull request pipeline](../building-blocks/pipeline.md) builds with this same policy.
 - Aspire's analyzers are part of the build like any other; an obsolete Aspire API fails it
   (ADR 0004).
 

@@ -97,10 +97,10 @@ carries the new instance. Only the use case moves from one state to the next.
    `ImmutableArray<IDomainEvent> PendingEvents` on the instance it returns. The repository hands
    the new state to the unit of work, whose save has its events handled inside the command's
    transaction (ADR 0008), and a loaded instance has none. There
-   is no mutable event list. The strict alternative returns events
+   is no mutable event list. An event-sourced module returns events
    apart from state — `Ok<Decision<Order>>(newState, events)`, or the **decider**:
    `Decide(command, state) -> events` and `Evolve(state, event) -> state`, with state only
-   ever built by folding events. Use it when a module is event-sourced; it is not the default.
+   ever built by folding events.
 8. **Only the use case swaps the reference.** The handler loads the state, calls one pure
    domain behaviour, and saves the new state with the version it loaded as the expected
    version. It never chains behaviours on a discarded result, and nothing below it holds or
