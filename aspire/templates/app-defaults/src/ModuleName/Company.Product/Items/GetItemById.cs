@@ -1,4 +1,4 @@
-using Company.Product.Core;
+using JSdotNet.Handlers;
 using Company.Product.Items.Domain;
 using Company.Product.ServiceDefaults;
 using JSdotNet.Results;

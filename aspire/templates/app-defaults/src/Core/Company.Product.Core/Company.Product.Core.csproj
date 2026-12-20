@@ -1,16 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>The handler pipeline every module shares, with the JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation packages.</Description>
+    <Description>Brings the handler pipeline of JSdotNet.Handlers, with JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation, to every module.</Description>
   </PropertyGroup>
-
-  <!-- The decorators are internal; the architecture tests check their order. -->
-  <ItemGroup>
-    <InternalsVisibleTo Include="Company.Product.ArchitectureTests" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="JSdotNet.Domain" />
+    <PackageReference Include="JSdotNet.Handlers" />
     <PackageReference Include="JSdotNet.Results" />
     <PackageReference Include="JSdotNet.Validation" />
   </ItemGroup>

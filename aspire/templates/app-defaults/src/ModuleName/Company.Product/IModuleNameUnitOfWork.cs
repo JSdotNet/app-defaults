@@ -1,4 +1,4 @@
-using Company.Product.Core;
+using JSdotNet.Handlers;
 
 namespace Company.Product;
 

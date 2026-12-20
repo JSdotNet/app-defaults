@@ -56,6 +56,7 @@ public static class Extensions
             .WithTracing(tracing => tracing
                 .AddSource(builder.Environment.ApplicationName)
                 .AddSource(SignalPrefix)
+                .AddSource("JSdotNet.Handlers") // HandlerTelemetry.Name: a span per use case
                 .AddAspNetCoreInstrumentation(options =>
                     options.Filter = context =>
                         !context.Request.Path.StartsWithSegments(HealthEndpointPath)

@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Company.Product.Contracts.Items;
-using Company.Product.Core;
 using Company.Product.Items.Storage;
+using JSdotNet.Handlers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Validation;
@@ -89,8 +89,8 @@ public sealed class ModuleBoundaryTests
         Assert.NotEmpty(_handlers);
         Assert.Equal(_handlers.ToHashSet(), pipelines.Select(pipeline => pipeline[^1]).ToHashSet());
         Assert.All(pipelines, pipeline => Assert.Equal(
-            [typeof(TracingDecorator<,>), typeof(ValidationDecorator<,>), typeof(ErrorsDecorator<,>)],
-            pipeline[..^1].Select(decorator => decorator.GetGenericTypeDefinition())));
+            ["TracingDecorator`2", "ValidationDecorator`2", "ErrorsDecorator`2"], // internal to JSdotNet.Handlers
+            pipeline[..^1].Select(decorator => decorator.GetGenericTypeDefinition().Name)));
     }
 
     /// <summary>The types around a handler from outer to inner, the handler itself last.</summary>

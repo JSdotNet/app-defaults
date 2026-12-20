@@ -1,4 +1,4 @@
-using Company.Product.Core;
+using JSdotNet.Handlers;
 using Company.Product.Items;
 using Company.Product.Items.Storage;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,4 +1,4 @@
-using Company.Product.Core;
+using JSdotNet.Handlers;
 using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +23,7 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
     {
         while (DequeueEvents() is { Count: > 0 } raised) // a reaction may raise more
         {
-            if (await events.DispatchAsync(raised, ct) is Failure refused)
+            if (await events.DispatchAsync(raised, outbox: null, ct) is Failure refused) // no [Durable] handler yet, so no outbox
             {
                 return refused; // nothing was written
             }
