@@ -16,7 +16,9 @@ Nothing here runs as a service. Each deliverable ships to where its consumer fet
 | Aspire config source and template | The repository at `main`, read by the Aspire CLI | the merge itself |
 | Agent plugin | The repository's marketplace, installed by each host | the merge itself |
 
-`pr-check.yml` builds and tests every pull request with locked restore; `auto-merge.yml`
+`pr-check.yml` builds and tests every pull request with locked restore; `template-check.yml`
+scaffolds the template, then builds and tests the copy, when the template changes and daily,
+because a new advisory can break it without a commit; `auto-merge.yml`
 merges a green, non-draft pull request and, after a `GITHUB_TOKEN` merge, dispatches
 `publish-nuget.yml` itself. `GitVersion.yml` versions the packages.
 

@@ -1,0 +1,70 @@
+name: Template Check
+
+# Scaffolds the golden-setup template the way an app does, then builds and tests the copy. The
+# template is not in JSdotNet.AppDefaults.slnx, so pr-check.yml never builds it. The copy lives
+# outside the checkout, where none of this repository's props, nuget.config or global.json reach it.
+#
+# The schedule is here because a new advisory breaks the template without a commit: the NuGet
+# audit is on by default and the template turns its warnings into errors.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'aspire/templates/**'
+      - '.github/workflows/template-check.yml'
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '11.0.x'
+  APP_NAME: 'Contoso.Orders'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scaffold-build-test:
+    name: Scaffold, Build & Test Template
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Scaffold an app from the template
+        run: |
+          dotnet new install ./aspire/templates/app-defaults
+          dotnet new jsdotnet-app -n "$APP_NAME" -o "$RUNNER_TEMP/$APP_NAME"
+
+      - name: Build the app
+        working-directory: ${{ runner.temp }}/${{ env.APP_NAME }}
+        run: dotnet build "$APP_NAME.slnx" --configuration Release
+
+      - name: Run unit tests
+        working-directory: ${{ runner.temp }}/${{ env.APP_NAME }}
+        run: dotnet test "tests/$APP_NAME.UnitTests/$APP_NAME.UnitTests.csproj" --configuration Release --no-build --verbosity normal
+
+      - name: Run architecture tests
+        working-directory: ${{ runner.temp }}/${{ env.APP_NAME }}
+        run: dotnet test "tests/$APP_NAME.ArchitectureTests/$APP_NAME.ArchitectureTests.csproj" --configuration Release --no-build --verbosity normal
+
+      # Starts SQL Server in a container, so this step needs Docker.
+      - name: Run integration tests
+        working-directory: ${{ runner.temp }}/${{ env.APP_NAME }}
+        run: dotnet test "tests/$APP_NAME.IntegrationTests/$APP_NAME.IntegrationTests.csproj" --configuration Release --no-build --verbosity normal
