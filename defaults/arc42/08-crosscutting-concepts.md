@@ -2,7 +2,7 @@
 title: "08 Crosscutting Concepts"
 date: 2026-12-20
 status: Accepted
-tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
+tags: [arc42, crosscutting-concepts, handler-pipeline, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
 # 08 Crosscutting Concepts
 
@@ -75,7 +75,9 @@ Decided by [ADR 0004](adr/0004-observability-and-resilience.md) (diagnostic logs
 
 - **Diagnostic logs** are structured `[LoggerMessage]` source-generated methods, never string
   interpolation. They carry the module and feature, the trace id, the failure reason with its
-  dependency, and the state changes support needs.
+  dependency, and the state changes support needs. The
+  [handler pipeline](building-blocks/handler-pipeline.md#tracing) opens the scope with the module and
+  use case, and logs the rule id of a failure.
 - **Audit records** are not log events. Every write and every denied attempt writes one with
   who (user, and agent when one acts for the user), what, which resource, the outcome, when,
   and the trace id. They are stored and queried apart from diagnostic logs.
@@ -89,6 +91,8 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent
 
 - Long-lived work is a `BackgroundService` hosted in the module's Api; scheduling and
   transport stay in that host or its adapter. A job orchestrates and holds no domain rule.
+- A job changes state by calling a command handler, from one DI scope per item, so it goes through the
+  same [pipeline](building-blocks/handler-pipeline.md#callers) as an endpoint.
 - Work that must survive a restart goes through the outbox or a durable queue, never an
   in-memory list.
 - Every job is idempotent and honours its `CancellationToken` end to end; a loop always has a
@@ -99,18 +103,20 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent
 
 ## Validation
 
-Decided by [ADR 0007](adr/0007-http-api.md).
+Decided by [ADR 0006](adr/0006-application-layer.md).
 
-- **At the edge**, the built-in minimal-API validation (`AddValidation()`) checks transport
-  shape from the attributes on the command: required fields, format, simple ranges. A failure is
-  a 400 Problem Details with an `errors` extension.
+- **In the pipeline**, every `[ValidatableType]` command and query is checked before its handler
+  runs, for every caller ([handler pipeline](building-blocks/handler-pipeline.md#validation)). Its
+  attributes cover transport shape (required fields, format, simple ranges) and, through
+  `[Rule<T>]`, each domain rule that needs only the command. Over HTTP a failure is a 400 Problem
+  Details with an `errors` extension (ADR 0007).
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
-  and return `Result` ([domain model](#domain-model)). Edge validation never
-  stands in for them.
+  and return `Result` ([domain model](#domain-model)). Validating the command never stands in for
+  them, and a rule that needs the current state exists only there.
 
 ### Blazor forms
 
-A form validates through the same `Microsoft.Extensions.Validation` as the Api, so it adds no
+A form validates through the same `Microsoft.Extensions.Validation` as a command, so it adds no
 validation library.
 
 - The form model carries `[ValidatableType]`, and each assembly that holds such models makes
@@ -156,7 +162,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | Type | Proves | Runs against |
 |---|---|---|
 | Unit | One behaviour in isolation | Concrete domain objects; NSubstitute only for ports |
-| App seam | A requirement scenario, one test each | A use case through its handler in the module's unit test project, ports faked |
+| App seam | A requirement scenario, one test each | A use case through its handler, without the pipeline, in the module's unit test project, ports faked |
 | Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
 | E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by Playwright (ADR 0010) |
@@ -187,7 +193,8 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   ASP.NET Core, `Storage/` or a use case; modules reach each other only through `Contracts` or
   integration events; the shared kernel depends on no module. Every assembly under test has an
   `AssemblyReference` marker type. A rule changes in the same pull request as the ADR that
-  changes the policy.
+  changes the policy. Beside them, one test per module resolves every handler inside the
+  [pipeline](building-blocks/handler-pipeline.md#tests).
 - **Integration.** Gray-box: assert on the HTTP response, the persisted state and the emitted
   event, never on private detail. Migrations run for real. Only services outside the app are
   faked.
@@ -450,9 +457,10 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 ### Domain events
 
 A domain event records something the business cares about, as a past-tense record the aggregate
-raises with `Raise`. The [repository](adr/0005-persistence-and-messaging.md#data-provider) takes them with
-`DequeueEvents()` and writes the events that cross the module to the outbox in the same
-transaction (ADR 0005).
+raises with `Raise`. The repository hands each aggregate it saves to the unit of work, and the
+[handler pipeline](building-blocks/handler-pipeline.md#unit-of-work-and-events) passes its events to
+their handlers inside the same transaction. An event that crosses the module goes to the outbox in
+that transaction too ([ADR 0005](adr/0005-persistence-and-messaging.md)).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)

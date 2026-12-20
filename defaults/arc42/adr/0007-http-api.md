@@ -9,8 +9,8 @@ tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, 
 ## Context
 
 Controllers, endpoint lambdas, FluentValidation and ad-hoc error bodies each solved part of
-the HTTP edge in a different way. .NET 11 ships built-in minimal-API validation with async
-DataAnnotations support and OpenAPI 3.2 generation, which covers what the third-party pieces
+the HTTP edge in a different way. .NET 11 ships
+`Microsoft.Extensions.Validation` with async DataAnnotations support and OpenAPI 3.2 generation, which covers what the third-party pieces
 were there for.
 
 ## Decision
@@ -19,9 +19,11 @@ were there for.
 maps its route and calls one handler (ADR 0006). Controllers are not used. Native OpenAPI
 generates an OpenAPI 3.2 document and Scalar renders it in development.
 
-**Validation.** Transport validation runs at the edge with the built-in minimal-API validation
-(`AddValidation()`, including async DataAnnotations validation), from the attributes on the
-command or query. Business invariants live in the domain model.
+**Validation.** The edge only binds. The attributes on the command or query are checked in the
+[handler pipeline](../building-blocks/handler-pipeline.md#validation), which every caller shares, with
+.NET's own `Microsoft.Extensions.Validation`. The built-in minimal-API validation is turned off with
+`DisableValidation()` on the route group: it would refuse the request first and key the error by
+member, so the rule id would be lost. Business invariants live in the domain model.
 
 **Errors.** Every non-success response is RFC 9457 Problem Details with `type`, `title`,
 `status`, `detail` and `traceId`. Expected outcomes map from `Result<T>` in one exhaustive
@@ -35,8 +37,9 @@ failure chooses the status:
 | Not found | 404 |
 | Conflict, including a stale concurrency version (ADR 0005) | 409 |
 
-Unexpected exceptions are handled once by the exception handler and become a 500 Problem
-Details without internals.
+An unexpected exception in a handler comes back as a `Failure` with `ErrorType.Unexpected`
+([handler pipeline](../building-blocks/handler-pipeline.md#errors)); one outside a handler reaches the
+exception handler. Both become a 500 Problem Details without internals.
 
 **Clients.** Every client, frontend and service-to-service, is generated from the OpenAPI
 document; no hand-written HTTP client duplicates a contract.
@@ -51,7 +54,7 @@ each in its use case's file.
 
 ```text
 Company.Product.Orders.Api/
-├── OrdersRoutes.cs           # MapOrdersRoutes(): the /orders group, its tags, auth, rate limits
+├── OrdersRoutes.cs           # MapOrdersRoutes(): the /orders group: tags, auth, rate limits, DisableValidation()
 ├── Program.cs
 └── appsettings.json
 ```
@@ -79,12 +82,12 @@ private static async Task<IResult> Endpoint(
 ```
 
 - The endpoint binds the `Command` itself as the request body, so there is no request type to map
-  and the attributes on `Command` are what the edge validates. The ids travel in the command.
+  and the attributes on `Command` are what the pipeline validates. The ids travel in the command.
 - A `Query` binds with `[AsParameters]` from the route and the query string:
   `MapGet("/{orderId:guid}", Endpoint)`.
-- `AddValidation()` is source-generated per assembly and covers only the endpoints mapped in that
-  assembly. `Add{Module}Module` makes the call; one in the Api alone skips every module endpoint
-  in silence.
+- `AddValidation()` is source-generated per assembly and covers only the commands and queries of that
+  assembly. `Add{Module}Module` makes the call; one in the Api alone skips every command of the
+  module in silence.
 
 #### Program.cs
 
@@ -115,7 +118,7 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
 - Endpoints stay thin: bind, call the handler, map the result. No business logic.
 - Every non-success response is Problem Details; the `Result<T>` switch is exhaustive
   (ADR 0006).
-- Authorization, rate limiting and tags are set on the route group; the fallback policy
+- Authorization, rate limiting, tags and `DisableValidation()` are set on the route group; the fallback policy
   requires an authenticated user (ADR 0008).
 - `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
   nothing more. A module with a separate
@@ -136,6 +139,7 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
 
 - Rules that need services or cross-field logic must fit async DataAnnotations or move into
   the handler or domain.
+- A route group without `DisableValidation()` still works, but its 400 loses the rule id.
 - Client generators must support OpenAPI 3.2.
 - Every host needs the schema id rule, and every module its own `AddValidation()` call; leaving
   one out compiles.
@@ -145,5 +149,6 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
 - [Minimal APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/overview)
 - [OpenAPI in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview)
 - [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)
+- [Building Block: Handler Pipeline](../building-blocks/handler-pipeline.md)
 - ADR 0003: Solution Structure
 - ADR 0006: Application Layer

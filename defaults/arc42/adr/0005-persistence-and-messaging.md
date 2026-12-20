@@ -56,7 +56,8 @@ Company.Product.Orders/
     │   └── OutboxMessage.cs
     ├── OrderConfiguration.cs     # IEntityTypeConfiguration<Order>
     ├── OrderRepository.cs        # implements IOrderRepository
-    └── OrdersDbContext.cs
+    ├── OrdersDbContext.cs
+    └── OrdersUnitOfWork.cs       # the transaction the handler pipeline runs a command in
 ```
 
 In a module with several areas, each aggregate's configuration and repository live in

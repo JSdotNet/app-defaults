@@ -30,7 +30,7 @@ Company.Product/
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # ADR 0004
 │   ├── Core/
-│   │   └── Company.Product.Core/               # ICommandHandler, IQueryHandler
+│   │   └── Company.Product.Core/               # handler interfaces and the handler pipeline
 │   ├── Harness/                                # ADR 0010
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
@@ -58,13 +58,14 @@ Company.Product/
 | Module | One business capability: its domain, use cases, storage and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
 | Domain model | Aggregates, entities and value objects that guard the invariants | [08 Domain model](08-crosscutting-concepts.md#domain-model) |
 | Results | The `Result` union every layer returns, its errors and their HTTP status | [building-blocks/results.md](building-blocks/results.md) |
+| Handler pipeline | The decorators around every handler: tracing, validation, errors, unit of work, events | [building-blocks/handler-pipeline.md](building-blocks/handler-pipeline.md) |
 | Api | The module's host: its route group, policies, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
 | Storage | EF Core persistence, migrations and the outbox of one module, in its `Storage/` folder | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
 | AppHost and ServiceDefaults | The Aspire model of every resource, locally and in Azure; telemetry, health checks, service discovery and resilience for every service | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost), [ADR 0004 ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults) |
 | Test harness | `Fake*` adapters and harness services that stand in for external systems | [ADR 0010 Test harness](adr/0010-testing.md#test-harness) |
 | Notifications | Stored notifications sent and retried by a background worker | [08 Notifications](08-crosscutting-concepts.md#notifications) |
 | File storage | An `IFileStorage` port with a Blob Storage adapter | [08 File storage](08-crosscutting-concepts.md#file-storage) |
-| Pipeline | The GitHub Actions workflows and Dependabot that take a change to every environment | [building-blocks/pipeline.md](building-blocks/pipeline.md) |
+| CI/CD pipeline | The GitHub Actions workflows and Dependabot that take a change to every environment | [building-blocks/pipeline.md](building-blocks/pipeline.md) |
 
 ## Dependency rules
 
@@ -118,3 +119,4 @@ flowchart TD
 - Business logic in an endpoint, handler or repository.
 - One `Contracts` project for the whole solution.
 - A `DataTransferObjects/` folder, a mapper per aggregate, or a façade in front of a handler.
+- A handler registered outside the pipeline, or a caller that validates a command itself.

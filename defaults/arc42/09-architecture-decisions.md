@@ -17,7 +17,7 @@ frontend framework — as its own ADRs.
 | [0003](adr/0003-solution-structure.md) | Solution Structure | A modular monolith with one file per use case, a `Contracts` project per module, storage inside the module, root `tests/` |
 | [0004](adr/0004-observability-and-resilience.md) | Observability and Resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults, `[LoggerMessage]` logging |
 | [0005](adr/0005-persistence-and-messaging.md) | Persistence and Messaging | EF Core only, a concurrency token per aggregate, integration events through a transactional outbox |
-| [0006](adr/0006-application-layer.md) | Application Layer | Hand-rolled CQRS handlers returning a `Result<T>` union |
+| [0006](adr/0006-application-layer.md) | Application Layer | Hand-rolled CQRS handlers returning a `Result<T>` union, each in one pipeline: tracing, validation, errors, unit of work, events |
 | [0007](adr/0007-http-api.md) | HTTP API | Minimal APIs mapped in the use case's file, native OpenAPI and Scalar, Problem Details for every error |
 | [0008](adr/0008-security.md) | Security | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0009](adr/0009-frontend.md) | Frontend | Its own app under `src/App/`, a generated OpenAPI client, Blazor components in one Razor Class Library |
