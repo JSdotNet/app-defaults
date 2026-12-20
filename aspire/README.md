@@ -72,6 +72,20 @@ records the choice in its own ADR (ADR 0005).
   them with its first change, after which CI restores with `--locked-mode`. Shipping them would
   make every pin change here a lock-file regeneration nothing in this repository checks.
 
+## How the template is checked
+
+The template is not in `JSdotNet.AppDefaults.slnx`, so `pr-check.yml` never builds it.
+[template-check.yml](../.github/workflows/template-check.yml) does: it installs the template from
+the checkout, scaffolds `Contoso.Orders` outside it, builds that app with the NuGet audit on and
+warnings as errors, and runs its unit, architecture and SQL Server integration tests. It runs:
+
+- on a pull request to `main` that changes `aspire/templates/` or the workflow itself;
+- every day at 05:17 UTC, because a new advisory breaks the template without a commit;
+- by hand, from the Actions tab.
+
+The workflow does not start the AppHost; after changing the AppHost or its packages, start a
+scaffolded app by hand with Docker running.
+
 ## Trust and pinning
 
 Owned by the JSdotNet maintainers; changes land through reviewed pull requests to `main`
