@@ -13,6 +13,15 @@ the devbook chapter that states it, so the chapter, the code and the proof can b
 the sources are [src/JSdotNet.Domain](../../../src/JSdotNet.Domain/README.md) and
 [src/JSdotNet.Domain.Testing](../../../src/JSdotNet.Domain.Testing/README.md).
 
+## Which project takes it
+
+| Package | Referenced by | Never in |
+|---|---|---|
+| `JSdotNet.Domain` | `Company.Product.Core`; every module's project gets it through Core | A `Contracts` project, which references only the framework ([ADR 0003](../adr/0003-solution-structure.md)) |
+| `JSdotNet.Domain.Testing` | `Company.Product.{Module}.UnitTests`, beside `xunit.v3` | Any project in `src/` |
+
+`JSdotNet.Domain` works without the testing package; the testing package does nothing without it.
+
 ## Interfaces
 
 ### Base types
@@ -51,9 +60,9 @@ A rule id is `<context>.<aggregate>.<rule>` in kebab case. The code is in
 
 ## Integration
 
-- The module's project references `JSdotNet.Domain`, which brings [`JSdotNet.Results`](results.md) along.
-  The analyzers need no reference of their own.
-- Its unit test project references `JSdotNet.Domain.Testing` beside `xunit.v3`, on the same xUnit version.
+- `JSdotNet.Domain` brings [`JSdotNet.Results`](results.md) and the analyzers along; neither needs a
+  reference of its own.
+- The unit test project keeps `xunit.v3` on the version `JSdotNet.Domain.Testing` was built against.
 - The rules of an aggregate sit together in `Domain/`, as `static readonly` fields of `<Aggregate>Rules`.
 - How the proofs are written is [08 Testing](../08-crosscutting-concepts.md#testing). The
   [proof recipe](../../ai/procedures/proof-proven-domain-rules.md) turns their verdicts into evidence.
