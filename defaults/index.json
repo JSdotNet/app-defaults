@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T22:00:00Z",
+  "generated": "2026-12-21T12:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -125,7 +125,7 @@
     {
       "id": "0006a-immutable-domain-layer",
       "title": "ADR 0006a: Immutable Domain Layer",
-      "description": "Proposes, as a trial for new applications, immutable aggregates whose behaviours return the next state with its pending events, with their rules, an example, the fit with the layering and the persistence choices.",
+      "description": "Proposes, as a trial for new applications, immutable aggregates whose behaviours return the next state with its pending events, with their rules, an example written with JSdotNet.Results and the named rules of chapter 08, the fit with the layering and the persistence choices.",
       "category": "adrs",
       "relativePath": "arc42/adr/0006a-immutable-domain-layer.md",
       "tags": [
@@ -184,7 +184,7 @@
     {
       "id": "0009-http-api",
       "title": "ADR 0009: HTTP API",
-      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error, 403 for an Error.Forbidden failure and 401 left to the authentication middleware, and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0009-http-api.md",
       "tags": [
@@ -232,7 +232,7 @@
     {
       "id": "0011-security",
       "title": "ADR 0011: Security",
-      "description": "Prescribes an external OIDC identity provider with full JWT validation and PKCE, Keycloak through the Aspire integration for local development, zero-trust named policies checked per call with resource-based checks and audit, and rate limiting on every public or anonymous endpoint.",
+      "description": "Prescribes an external OIDC identity provider with full JWT validation and PKCE, Keycloak through the Aspire integration for local development, zero-trust named policies checked per call with resource-based checks that return an Error.Forbidden failure and audit, and rate limiting on every public or anonymous endpoint.",
       "category": "adrs",
       "relativePath": "arc42/adr/0011-security.md",
       "tags": [
@@ -523,7 +523,7 @@
     {
       "id": "results",
       "title": "Building Block: Results",
-      "description": "Describes the JSdotNet.Results union and its cases, Failure with one or more errors included, the failures the handler pipeline returns, reading it with an exhaustive switch expression and no discard arm, the JSRES001 and JSRES002 analyzers, and how ErrorType chooses the Problem Details status.",
+      "description": "Describes the JSdotNet.Results union and its cases, Failure with one or more errors included, the failures the handler pipeline returns, reading it with an exhaustive switch expression and no discard arm, the JSRES001 and JSRES002 analyzers, and how ErrorType, Forbidden included, chooses the Problem Details status.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/results.md",
       "tags": [

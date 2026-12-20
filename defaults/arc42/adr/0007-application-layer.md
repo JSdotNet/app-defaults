@@ -1,6 +1,6 @@
 ---
 title: "ADR 0007: Application Layer"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [cqrs, handlers, handler-pipeline, decorators, validation, unit-of-work, result-pattern, jsdotnet-results, jsdotnet-validation, unions, csharp-15, time-provider, application, adr]
 ---
@@ -35,7 +35,9 @@ A handler only orchestrates; the rules are in the [domain layer](0006-domain-lay
 
 ## Consequences
 
-- A new `ErrorType` breaks no caller at compile time; the one mapping to a status must learn it.
+- A new `ErrorType` stops a caller that switches over `ErrorType` without a `_` arm from building
+  (CS8509 as an error), and the one mapping to a status must learn it; a caller with the `_` arm
+  builds and sends the new kind there.
 - A little registration and endpoint plumbing per handler.
 - The decorators are applied at run time: a handler registered outside the pipeline compiles, so a
   test checks every registration.

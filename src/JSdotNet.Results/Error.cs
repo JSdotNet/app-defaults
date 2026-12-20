@@ -24,6 +24,9 @@ public readonly record struct Error(string Code, string Message, ErrorType Type 
     /// <summary>Something went wrong that the caller cannot correct.</summary>
     public static Error Unexpected(string code, string message) => new(code, message, ErrorType.Unexpected);
 
+    /// <summary>The caller is known but may not do this to this thing.</summary>
+    public static Error Forbidden(string code, string message) => new(code, message, ErrorType.Forbidden);
+
     /// <summary>The code and message, as <c>code: message</c>, or the message alone when there is no code.</summary>
     public override string ToString() => string.IsNullOrEmpty(Code) ? Message : $"{Code}: {Message}";
 }
@@ -44,5 +47,12 @@ public enum ErrorType
     Conflict,
 
     /// <summary>Something went wrong that the caller cannot correct.</summary>
-    Unexpected
+    Unexpected,
+
+    /// <summary>
+    /// The caller is known but may not do this to this thing, such as a failed resource-based
+    /// authorization check. An unauthenticated caller is never a result: the authentication
+    /// middleware answers it.
+    /// </summary>
+    Forbidden
 }

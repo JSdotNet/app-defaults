@@ -14,6 +14,7 @@ public class ErrorTests
     [InlineData(ErrorType.NotFound)]
     [InlineData(ErrorType.Conflict)]
     [InlineData(ErrorType.Unexpected)]
+    [InlineData(ErrorType.Forbidden)]
     public void Should_CarryTheFactorysKind_When_CreatedThroughIt(ErrorType kind)
     {
         var error = kind switch
@@ -22,11 +23,21 @@ public class ErrorTests
             ErrorType.NotFound => Error.NotFound("thing.code", "Message."),
             ErrorType.Conflict => Error.Conflict("thing.code", "Message."),
             ErrorType.Unexpected => Error.Unexpected("thing.code", "Message."),
+            ErrorType.Forbidden => Error.Forbidden("thing.code", "Message."),
             ErrorType.Failure => new Error("thing.code", "Message."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 
         Assert.Equal(new Error("thing.code", "Message.", kind), error);
+    }
+
+    [Fact]
+    public void Should_KeepTheNumericValues_When_AKindIsAdded()
+    {
+        Assert.Equal(
+            [0, 1, 2, 3, 4, 5],
+            new[] { ErrorType.Failure, ErrorType.Validation, ErrorType.NotFound, ErrorType.Conflict, ErrorType.Unexpected, ErrorType.Forbidden }
+                .Select(kind => (int)kind));
     }
 
     [Fact]

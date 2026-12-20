@@ -1,6 +1,6 @@
 ---
 title: "ADR 0006a: Immutable Domain Layer"
-date: 2026-12-20
+date: 2026-12-21
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, decider, time-provider, concurrency, adr]
 ---
@@ -110,8 +110,10 @@ carries the new instance. Only the use case moves from one state to the next.
 `ImmutableAggregateRoot<TSelf, TId>`: `Version`, `PendingEvents`, a `Raise` that returns the next
 version, and equality by `Id`, with analyzers `JSDOM002` and `JSDOM004`–`JSDOM008` holding a
 subtype to rules 1, 2, 4 and 5. An app on the package derives from it and returns the `Result` of
-[`JSdotNet.Results`](../building-blocks/results.md); the example below predates both and is
-written out by hand, with a `Result<T>` whose cases are its own. The unit of work tracks an
+[`JSdotNet.Results`](../building-blocks/results.md). The example below writes the root out by hand,
+without the base, and returns that `Result`: `Ok<T>` or a `Failure` carrying an `Error` with a
+`<context>.<aggregate>.<rule>` code. A behaviour's refusals come from the named rules of
+[chapter 08](../08-crosscutting-concepts.md#rules-and-results). The unit of work tracks an
 `IVersionedAggregateRoot`, which the package's base implements.
 
 ### Example
@@ -144,8 +146,8 @@ public sealed record Order : IAggregateRoot
 
     public static Result<Order> Create(Guid id, Guid customerId, Address shippingAddress) =>
         id == Guid.Empty || customerId == Guid.Empty
-            ? new Invalid("id", "An order and its customer need ids.")
-            : new Ok<Order>(new(id, customerId, shippingAddress, OrderStatus.Draft, [], version: 0));
+            ? Error.Validation("orders.order.has-ids", "An order and its customer need ids.")
+            : new Order(id, customerId, shippingAddress, OrderStatus.Draft, [], version: 0);
 
     // Storage rehydrates through the same constructor, so stored state is checked too.
     public static Order Restore(Guid id, Guid customerId, Address shippingAddress,
@@ -155,25 +157,29 @@ public sealed record Order : IAggregateRoot
     // Returns the new root, not the line; the caller reads the line from it.
     public Result<Order> AddLine(IAddOrderLineSpec spec)
     {
-        if (Status != OrderStatus.Draft) return new Invalid("status", "A submitted order cannot change.");
-        if (spec.Quantity <= 0) return new Invalid("quantity", "Quantity must be positive.");
+        if (OrderRules.OnlyADraftChanges.Enforce(Status) is Failure notADraft)
+            return notADraft;
+        if (OrderRules.QuantityIsPositive.Enforce(spec.Quantity) is Failure notPositive)
+            return notPositive;
 
-        return new Ok<Order>(Checked(this with
+        return Checked(this with
         {
             Lines = Lines.Add(new OrderLine(spec.ProductId, spec.Quantity, spec.UnitPrice)),
-        }));
+        });
     }
 
     public Result<Order> Submit(DateTimeOffset now)
     {
-        if (Status != OrderStatus.Draft) return new Invalid("status", "The order is already submitted.");
-        if (Lines.IsEmpty) return new Invalid("lines", "An empty order cannot be submitted.");
+        if (OrderRules.OnlyADraftChanges.Enforce(Status) is Failure notADraft)
+            return notADraft;
+        if (OrderRules.SubmittedWithLines.Enforce(Lines.Length) is Failure empty)
+            return empty;
 
-        return new Ok<Order>(Checked(this with
+        return Checked(this with
         {
             Status = OrderStatus.Submitted,
             PendingEvents = PendingEvents.Add(new OrderSubmitted(Id, CustomerId, Total, now)),
-        }));
+        });
     }
 
     // Identity, not value: every version of this order is the same order.
@@ -208,24 +214,28 @@ public static class SubmitOrder
     {
         public async Task<Result<Response>> Handle(Command command, CancellationToken ct)
         {
-            if (await orders.GetByIdAsync(command.OrderId, ct) is not { } loaded) return new NotFound();
-            if (loaded.Version != command.Version) return new Conflict(); // the client read a stale order
+            if (await orders.GetByIdAsync(command.OrderId, ct) is not { } loaded)
+                return Error.NotFound("orders.order.not-found", "The order does not exist.");
+            if (loaded.Version != command.Version) // the client read a stale order
+                return Error.Conflict("orders.order.stale", "The order changed since it was read.");
 
             return loaded.Submit(time.GetUtcNow()) switch
             {
-                Ok<Order> ok => await SaveAsync(ok.Value, expectedVersion: loaded.Version, ct),
-                Invalid invalid => invalid,
-                NotFound notFound => notFound,
-                Conflict conflict => conflict,
+                Ok<Order>(var next) => await SaveAsync(next, expectedVersion: loaded.Version, ct),
+                Failure refused => refused,
             };
         }
 
         private async Task<Result<Response>> SaveAsync(Order next, uint expectedVersion, CancellationToken ct)
         {
             orders.Replace(next, expectedVersion);
-            return await unitOfWork.SaveChangesAsync(ct) is Ok
-                ? new Ok<Response>(new(next.Id, next.Total))
-                : new Conflict(); // another write moved the version on
+            return await unitOfWork.SaveChangesAsync(ct) switch
+            {
+                Ok => new Response(next.Id, next.Total),
+                Failure { Error.Type: ErrorType.Conflict } => // another write moved the version on
+                    Error.Conflict("orders.order.stale", "The order changed since it was read."),
+                Failure failed => failed,
+            };
         }
     }
 }

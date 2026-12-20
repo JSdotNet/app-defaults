@@ -1,6 +1,6 @@
 ---
 title: "ADR 0009: HTTP API"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, kiota, adr, api, endpoints]
 ---
@@ -65,7 +65,8 @@ failure chooses the status:
 | Outcome | Status |
 |---|---|
 | Validation failure | 400, with an `errors` extension |
-| Unauthorized / forbidden | 401 / 403 |
+| Unauthenticated, answered by the authentication middleware, never a result | 401 |
+| Forbidden: `Error.Forbidden`, after a failed resource-based authorization check (ADR 0011) | 403 |
 | Not found | 404 |
 | Conflict, including a stale concurrency version (ADR 0005) | 409 |
 
