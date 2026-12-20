@@ -6,17 +6,40 @@ tags: [cqrs, handlers, handler-pipeline, decorators, validation, unit-of-work, r
 ---
 # ADR 0006: Application Layer
 
-## Context
+Each use case is a hand-written command or query handler that returns a `Result<T>`, and every handler
+runs in the same pipeline of decorators.
 
-Endpoint code that mixes HTTP, orchestration and domain logic is hard to test and reuse.
-Mediator libraries add indirection and a dependency for what is a method call. Without one, though,
-each handler traces, validates, catches and saves in its own way, and whatever sits at the HTTP edge
-is missing when an MCP tool or a job calls the same handler. Class-based `Result` types let
-callers read `Value` without checking for failure. C# 15 unions let the
-compiler prove that every outcome is handled. Code that reads the clock directly cannot be
-tested deterministically.
+## Why
 
-## Decision
+- Endpoint code that mixes HTTP, orchestration and domain logic is hard to test and reuse.
+- Tracing, validation, error handling and the transaction are written once. They hold for every caller,
+  also for an MCP tool or a job that never passes the HTTP edge.
+- The compiler proves that every outcome is handled, because `Result<T>` is a union.
+- Code that reads the clock directly cannot be tested deterministically.
+
+A handler only orchestrates; the rules are in the [domain layer](0015-domain-layer.md).
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| MediatR or another mediator | A dependency and an indirection for what is a method call |
+| FluentValidation | `Microsoft.Extensions.Validation` does it without a package |
+| Validation at the HTTP edge | An MCP tool or a job calls the handler without it |
+| A class-based `Result` | A caller can read `Value` without checking for failure |
+| Exceptions for expected outcomes | The signature does not show them, and the compiler checks nothing |
+
+## Consequences
+
+- A new `ErrorType` breaks no caller at compile time; the one mapping to a status must learn it.
+- A little registration and endpoint plumbing per handler, which a mediator would hide.
+- The decorators are applied at run time: a handler registered outside the pipeline compiles, so a
+  test checks every registration.
+- A command without `[ValidatableType]` is skipped without a word.
+- Every app carries its own copy of the pipeline code.
+- Migrating existing `Result` types touches every handler and endpoint that uses them.
+
+## How to apply
 
 **Handlers.** Each use case is a command or query record handled by a hand-rolled handler
 class, in one file with its response and endpoint
@@ -34,7 +57,7 @@ outer to inner:
 4. **Unit of work**: one connection and one transaction per command.
 5. **Events**: the domain events the command raised, handled inside that transaction. A handler marked
    `[Durable]` gets an outbox row there instead and runs after the commit
-   ([ADR 0005](0005-persistence-and-messaging.md)).
+   ([ADR 0019](0019-messaging.md)).
 
 A query skips the last two. Every caller gets the whole pipeline, whether it is an endpoint, a
 screen, an MCP tool or a background job, because all of them inject the same interface. The wiring is
@@ -63,38 +86,20 @@ return await handler.Handle(command, ct) switch
 };
 ```
 
-Existing class-based `Result` types are migrated to the union in this rollout.
+An existing class-based `Result` is migrated to the union.
 
 **Time.** `TimeProvider` is injected wherever code needs the current time; `DateTime.Now` and
 `DateTime.UtcNow` are not used. Tests use `FakeTimeProvider`.
 
-## Consequences
-
-### Positive
-
-- Handlers test without HTTP or a mediator, and the call chain is plain to follow.
-- Tracing, validation, error handling and the transaction are written once and hold for every caller.
-- A refused rule has one id and one message, whether the pipeline or the aggregate caught it.
-- A caller that leaves out the failure arm does not compile, and every layer shares one error
-  shape.
-- Time-dependent behaviour is deterministic in tests.
-
-### Negative
-
-- A new `ErrorType` breaks no caller at compile time; the one mapping to a status must learn it.
-- A little registration and endpoint plumbing per handler, which a mediator would hide.
-- The decorators are applied at run time: a handler registered outside the pipeline compiles, so a
-  test checks every registration.
-- A command without `[ValidatableType]` is skipped without a word.
-- Every app carries its own copy of the pipeline code.
-- Migrating existing `Result` types touches every handler and endpoint that uses them.
-
-## References
+### Further reading
 
 - [C# unions](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union)
 - [TimeProvider](https://learn.microsoft.com/dotnet/standard/datetime/timeprovider-overview)
-- [Building Block: Handler Pipeline](../building-blocks/handler-pipeline.md)
-- [Building Block: Results](../building-blocks/results.md)
-- ADR 0003: Solution Structure
-- ADR 0005: Persistence and Messaging
-- ADR 0007: HTTP API
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | Every handler runs in one pipeline, which also validates. | Each handler traced and saved in its own way. |
+| 2026-12-17 | `Result<T>` comes from the `JSdotNet.Results` package. | Every app carried its own copy. |
+| 2026-11-19 | Hand-written handlers that return a `Result<T>` union. | No mediator needed, and the compiler checks every outcome. |

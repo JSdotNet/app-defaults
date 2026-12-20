@@ -354,7 +354,7 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, TimeProvider time) : 
 {
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
 
-    public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0005
+    public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0019
 
     public Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
         db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
@@ -389,7 +389,7 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, TimeProvider time) : 
   after it returns. A scope runs one command at a time, because its repositories share one `DbContext`.
 - The execution strategy may run a command again after a transient database fault. A handler and an
   in-process event handler therefore make no remote call and write no file
-  ([ADR 0005](../adr/0005-persistence-and-messaging.md#inside-the-transaction)).
+  ([ADR 0005](../adr/0005-persistence.md#inside-the-transaction)).
 - A commit whose confirmation was lost also runs again. An update then meets its own concurrency
   token; a command that only creates needs an
   [idempotency key](../08-crosscutting-concepts.md#idempotency).
@@ -566,7 +566,7 @@ internal static partial void GaveUp(ILogger logger, string handler, long message
 - The dispatcher polls. A retry and a restart need that anyway, and a second of delay is no harm to work
   that is already asynchronous.
 - The order, the retries and giving up are the outbox's, in
-  [ADR 0005](../adr/0005-persistence-and-messaging.md#outbox).
+  [ADR 0019](../adr/0019-messaging.md#outbox).
 
 ## Callers
 

@@ -6,15 +6,34 @@ tags: [mcp, model-context-protocol, streamable-http, oauth, cimd, pkce, token-ex
 ---
 # ADR 0011: Setting Up MCP
 
-## Context
+An app exposes itself to agents through a stateless MCP server in its Api host, where every call is
+checked for both the user and the agent.
 
-Applications expose their data and actions to agents through MCP servers. The 2026-07-28 MCP
-specification and the C# SDK 2.x make the core stateless, move server-initiated elicitation
-to multi-round-trip results, and deprecate Roots, Sampling, Logging and Dynamic Client
-Registration. An MCP tool is an API endpoint that an agent calls on behalf of a user, so it
-needs at least the protection of ADR 0008, plus a way to tell which agent is calling.
+## Why
 
-## Decision
+- An MCP tool is an API endpoint that an agent calls for a user. It needs at least the protection of
+  [ADR 0008](0008-security.md), plus a way to tell which agent is calling.
+- A stateless server scales and deploys like the rest of the Api host.
+- The MCP specification deprecates Roots, Sampling, Logging and Dynamic Client Registration.
+- A client without our plugin still gets the server's workflow guidance.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| A stateful server that holds a stream open | It ties a client to one instance |
+| A shared key per agent | It does not show who acts, and cannot be limited to one user |
+| Passing the user's token on | A downstream service cannot see that an agent is acting |
+| Checks in a gateway only | A local client never passes the gateway |
+
+## Consequences
+
+- Token exchange and the agent's own identity need identity-provider setup per app.
+- Confirmations and Tasks make tool handlers more complex than a single request and response.
+- Some pieces (MCP Apps, the Aspire Entra ID and API Management integrations) are newer than
+  the rest of the stack.
+
+## How to apply
 
 **Shape.**
 
@@ -55,25 +74,15 @@ waits.
 - Every call writes an audit record: user, agent, tool, outcome and a hash of the arguments,
   correlated with its trace (ADR 0004).
 
-## Consequences
-
-### Positive
-
-- An agent can do exactly what its user may do, never more, and every call shows who did it.
-- Stateless servers scale and deploy like the rest of the Api host.
-- Clients without the plugin still get the server's workflow guidance.
-
-### Negative
-
-- Token exchange and the agent's own identity need identity-provider setup per app.
-- Confirmations and Tasks make tool handlers more complex than a single request and response.
-- Some pieces (MCP Apps, the Aspire Entra ID and API Management integrations) are newer than
-  the rest of the stack.
-
-## References
+### Further reading
 
 - [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
 - [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)
 - [RFC 8693 OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)
-- ADR 0004: Observability and Resilience
-- ADR 0008: Security
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | A tool sits in the file of its use case, and the handler pipeline validates its input. | Every caller goes through the same handler. |
+| 2026-11-19 | Stateless Streamable HTTP servers with OAuth 2.1 and two identities. | Agents need an identity of their own. |

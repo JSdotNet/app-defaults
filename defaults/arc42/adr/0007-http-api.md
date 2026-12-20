@@ -6,14 +6,35 @@ tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, 
 ---
 # ADR 0007: HTTP API
 
-## Context
+The HTTP edge is Minimal APIs that call one handler each, describe themselves in OpenAPI, and answer every
+error as Problem Details.
 
-Controllers, endpoint lambdas, FluentValidation and ad-hoc error bodies each solved part of
-the HTTP edge in a different way. .NET 11 ships
-`Microsoft.Extensions.Validation` with async DataAnnotations support and OpenAPI 3.2 generation, which covers what the third-party pieces
-were there for.
+## Why
 
-## Decision
+- One endpoint style and one error shape make every app the same to call.
+- .NET generates OpenAPI and validates input itself, so fewer third-party packages sit on the request
+  path.
+- A client generated from the contract breaks at build time, not at run time, when the contract changes.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| Controllers | A second endpoint style, with more ceremony per endpoint |
+| The built-in minimal-API validation | It refuses the request before the pipeline does, and loses the rule id |
+| Error bodies of our own | RFC 9457 already defines one that clients understand |
+| Hand-written HTTP clients | They repeat the contract and drift from it |
+
+## Consequences
+
+- Rules that need services or cross-field logic must fit async DataAnnotations or move into
+  the handler or domain.
+- A route group without `DisableValidation()` still works, but its 400 loses the rule id.
+- Client generators must support OpenAPI 3.2.
+- Every host needs the schema id rule, and every module its own `AddValidation()` call; leaving
+  one out compiles.
+
+## How to apply
 
 **Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0003): each
 maps its route and calls one handler (ADR 0006). Controllers are not used. Native OpenAPI
@@ -122,33 +143,20 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
   requires an authenticated user (ADR 0008).
 - `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
   nothing more. A module with a separate
-  [data project](0005-persistence-and-messaging.md#when-storage-is-a-project-of-its-own) adds that,
+  [data project](0005-persistence.md#when-storage-is-a-project-of-its-own) adds that,
   and a host whose module sends another module's commands adds that module.
 - Background services of the module run here, as hosted services.
 - Integration tests host this project in-process with `WebApplicationFactory` (ADR 0010).
 
-## Consequences
-
-### Positive
-
-- One endpoint style, one validation path and one error shape across every app.
-- Clients break at build time, not at run time, when a contract changes.
-- Fewer third-party packages on the request path.
-
-### Negative
-
-- Rules that need services or cross-field logic must fit async DataAnnotations or move into
-  the handler or domain.
-- A route group without `DisableValidation()` still works, but its 400 loses the rule id.
-- Client generators must support OpenAPI 3.2.
-- Every host needs the schema id rule, and every module its own `AddValidation()` call; leaving
-  one out compiles.
-
-## References
+### Further reading
 
 - [Minimal APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/overview)
 - [OpenAPI in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview)
 - [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)
-- [Building Block: Handler Pipeline](../building-blocks/handler-pipeline.md)
-- ADR 0003: Solution Structure
-- ADR 0006: Application Layer
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | Validation moved from the edge to the handler pipeline; an endpoint sits in the file of its use case. | Every caller needs the same checks. |
+| 2026-11-19 | Minimal APIs, native OpenAPI and Problem Details. | Controllers, endpoint lambdas and ad-hoc errors existed side by side. |

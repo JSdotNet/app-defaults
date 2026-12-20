@@ -70,7 +70,7 @@ updates:
 
 Dependabot's NuGet updater rewrites `Directory.Packages.props` and the lock files of the
 projects that reference the bumped package directly, but not the `CentralTransitive` pins that
-transitive pinning ([ADR 0001](../adr/0001-platform-and-build.md)) writes into every other
+transitive pinning ([ADR 0016](../adr/0016-package-management.md)) writes into every other
 `packages.lock.json`. Locked restore then fails with NU1004 and the pull request arrives red.
 The `dependabot-lockfiles.yml` workflow below fixes every Dependabot NuGet pull request:
 
@@ -138,6 +138,6 @@ jobs:
 - **Roll back only while the schema is unchanged**: redeploy the previous images with
   `aspire deploy`, or shift traffic back to the previous Container Apps revision.
 - **After a migration has run, fix forward** with a new change; a migration is never reversed
-  in production ([ADR 0005](../adr/0005-persistence-and-messaging.md)).
+  in production ([ADR 0005](../adr/0005-persistence.md)).
 - A risky feature ships behind a flag ([08 Feature flags](../08-crosscutting-concepts.md#feature-flags)),
   so turning it off is the first rollback.

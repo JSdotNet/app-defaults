@@ -1,33 +1,28 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T16:35:00Z",
+  "generated": "2026-12-20T18:30:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
       "title": "ADR 0001: Platform and Build",
-      "description": "Follows the newest GA .NET release (today .NET 11 and C# 15) pinned in global.json, with Central Package Management, lock files, a 72-hour NuGet minimum publish age, warnings as errors, a single .editorconfig, locked CI restore, regenerated lock files on Dependabot NuGet updates and C# file-based scripts.",
+      "description": "Follows the newest GA .NET release, STS included (today .NET 11 and C# 15), pinned in global.json, and one build policy: warnings as errors in every configuration and a single .editorconfig.",
       "category": "adrs",
       "relativePath": "arc42/adr/0001-platform-and-build.md",
       "tags": [
         "dotnet",
         "csharp",
         "global-json",
-        "central-package-management",
-        "nuget",
-        "publish-age",
         "build",
         "analyzers",
         "editorconfig",
-        "scripts",
-        "file-based-apps",
-        "lock-files",
+        "warnings-as-errors",
         "adr"
       ]
     },
     {
       "id": "0002-aspire-configuration-and-infrastructure",
       "title": "ADR 0002: Aspire, Configuration and Infrastructure",
-      "description": "Makes Aspire 17 mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity for configuration and secrets, and makes Aspire the only infrastructure code. It carries the AppHost shell: its project, Program.cs and container map.",
+      "description": "Makes Aspire mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity for configuration and secrets, lets local resource MCP servers write, and makes Aspire the only infrastructure code. It carries the AppHost shell: its project and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0002-aspire-configuration-and-infrastructure.md",
       "tags": [
@@ -42,15 +37,13 @@
         "bicep",
         "deployment",
         "adr",
-        "orchestration",
-        "c4",
-        "aspire-map"
+        "orchestration"
       ]
     },
     {
       "id": "0003-solution-structure",
       "title": "ADR 0003: Solution Structure",
-      "description": "Prescribes one solution shape: a modular monolith with one file per use case, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces and wire records, .slnx only and root tests/ only. It carries the module shell: its projects, layout, a use case, spec interfaces and project properties.",
+      "description": "Prescribes one solution shape: a modular monolith with one file per use case, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces and wire records, .slnx and root tests/. It carries the src/ and tests/ tree, the dependency rules, the naming conventions and the module shell.",
       "category": "adrs",
       "relativePath": "arc42/adr/0003-solution-structure.md",
       "tags": [
@@ -69,35 +62,35 @@
         "spec-interface",
         "storage",
         "c4",
-        "csproj"
+        "csproj",
+        "naming"
       ]
     },
     {
-      "id": "0004-observability-and-resilience",
-      "title": "ADR 0004: Observability and Resilience",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, the standard HTTP resilience handler and Polly v8 only for non-HTTP adapters. It carries what ServiceDefaults wires and its rules.",
+      "id": "0004-observability",
+      "title": "ADR 0004: Observability",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally, [LoggerMessage] logging, and four Azure Monitor alert rules every deployed app starts with, modelled in the AppHost. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0004-observability-and-resilience.md",
+      "relativePath": "arc42/adr/0004-observability.md",
       "tags": [
         "observability",
         "opentelemetry",
         "logging",
         "loggermessage",
         "service-defaults",
-        "resilience",
-        "polly",
-        "http",
-        "adr",
+        "azure-monitor",
+        "alerts",
+        "health-checks",
         "aspire",
-        "health-checks"
+        "adr"
       ]
     },
     {
-      "id": "0005-persistence-and-messaging",
-      "title": "ADR 0005: Persistence and Messaging",
-      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, one transaction per command that repositories enlist in and domain events are handled inside, an outbox and integration events only for a [Durable] handler, and queries that project through a read port. It carries the storage shell: layout, mapping, repository, read port and outbox.",
+      "id": "0005-persistence",
+      "title": "ADR 0005: Persistence",
+      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, one transaction per command that repositories enlist in, and queries that project through a read port. It carries the storage shell: layout, mapping, repository and read port.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0005-persistence-and-messaging.md",
+      "relativePath": "arc42/adr/0005-persistence.md",
       "tags": [
         "persistence",
         "ef-core",
@@ -105,16 +98,11 @@
         "concurrency",
         "unit-of-work",
         "transactions",
-        "domain-events",
-        "messaging",
-        "integration-events",
-        "outbox",
-        "idempotency",
         "read-model",
-        "adr",
         "data",
         "repository",
-        "storage"
+        "storage",
+        "adr"
       ]
     },
     {
@@ -307,7 +295,7 @@
     {
       "id": "0014-generated-c4-model",
       "title": "ADR 0014: Generated C4 Model",
-      "description": "Keeps the C4 model as a devbook workspace whose container, component and code levels are generated by the c4-containers, c4-components and c4-code skills running the jsdotnet-c4 tool, from aspire-map.json, each .csproj's Description and C4Tags, the building blocks' c4 and code, and the JSdotNet.Domain markers and the plain records they hold.",
+      "description": "Keeps the C4 model as a devbook workspace whose container, component and code levels are generated by the c4-containers, c4-components and c4-code skills running the jsdotnet-c4 tool, with only the system context written by a person.",
       "category": "adrs",
       "relativePath": "arc42/adr/0014-generated-c4-model.md",
       "tags": [
@@ -324,20 +312,22 @@
       ]
     },
     {
-      "id": "0015-immutable-domain-layer",
-      "title": "ADR 0015: Immutable Domain Layer",
-      "description": "Proposes, as a trial for new applications, an immutable always-valid domain layer composed with the Result<T> union: records with no setters, behaviours returning Result<TAggregate> with the new instance and its pending domain events, immutable collections, equality by id with a moving concurrency version, no ambient clock or ids, and a use case that alone swaps the reference and saves with the expected version.",
+      "id": "0015-domain-layer",
+      "title": "ADR 0015: Domain Layer",
+      "description": "Prescribes a rich domain model on the base types of JSdotNet.Domain, whose behaviours check named rules and return a Result, and how far domain-driven design goes. Proposes, as a trial for new applications, immutable aggregates whose behaviours return the next state with its pending events.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0015-immutable-domain-layer.md",
+      "relativePath": "arc42/adr/0015-domain-layer.md",
       "tags": [
         "ddd",
         "domain-model",
         "aggregates",
+        "rules",
+        "jsdotnet-domain",
+        "domain-events",
         "immutability",
         "records",
         "always-valid",
         "immutable-collections",
-        "domain-events",
         "decider",
         "time-provider",
         "concurrency",
@@ -345,9 +335,74 @@
       ]
     },
     {
+      "id": "0016-package-management",
+      "title": "ADR 0016: Package Management",
+      "description": "Prescribes Central Package Management with transitive pinning, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0016-package-management.md",
+      "tags": [
+        "central-package-management",
+        "nuget",
+        "publish-age",
+        "lock-files",
+        "directory-build-props",
+        "msbuild",
+        "dotnet",
+        "adr"
+      ]
+    },
+    {
+      "id": "0017-scripts",
+      "title": "ADR 0017: Scripts",
+      "description": "Prescribes repository automation in scripts/: PowerShell 7 for a script that only runs commands, a C# file-based app for one that holds logic, with one verb-noun file per task.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0017-scripts.md",
+      "tags": [
+        "scripts",
+        "file-based-apps",
+        "powershell",
+        "automation",
+        "csharp",
+        "dotnet",
+        "adr"
+      ]
+    },
+    {
+      "id": "0018-resilience",
+      "title": "ADR 0018: Resilience",
+      "description": "Prescribes the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, and no retry loops in handlers or domain code.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0018-resilience.md",
+      "tags": [
+        "resilience",
+        "polly",
+        "http",
+        "retries",
+        "circuit-breaker",
+        "service-defaults",
+        "adr"
+      ]
+    },
+    {
+      "id": "0019-messaging",
+      "title": "ADR 0019: Messaging",
+      "description": "Prescribes domain events handled in process inside the command's transaction, an outbox only for a [Durable] handler, and minimal, versioned integration events only when another module or app has to know, with the broker left to the app. It carries the outbox shell.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0019-messaging.md",
+      "tags": [
+        "messaging",
+        "domain-events",
+        "integration-events",
+        "outbox",
+        "idempotency",
+        "durable-handlers",
+        "adr"
+      ]
+    },
+    {
       "id": "09-architecture-decisions",
       "title": "09 Architecture Decisions",
-      "description": "Lists ADRs 0001 to 0015 with each one's standing choice.",
+      "description": "Lists ADRs 0001 to 0019 in reading order with each one's standing choice.",
       "category": "adrs",
       "relativePath": "arc42/09-architecture-decisions.md",
       "tags": [
@@ -376,7 +431,7 @@
     {
       "id": "02-constraints",
       "title": "02 Constraints",
-      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in a module's Storage/ folder and Azure as the target deployed by aspire deploy.",
+      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire, EF Core in a module's Storage/ folder and Azure as the target deployed by aspire deploy.",
       "category": "designs",
       "relativePath": "arc42/02-constraints.md",
       "tags": [
@@ -391,7 +446,7 @@
     {
       "id": "04-solution-strategy",
       "title": "04 Solution Strategy",
-      "description": "Maps each goal to its approach — one modular-monolith shape with one file per use case, Result<T> handlers in one pipeline, pragmatic domain-driven design — and the path for extracting a module.",
+      "description": "Maps each goal to its approach — one modular-monolith shape with one file per use case, Result<T> handlers in one pipeline, rules in rich aggregates — and the paths for moving an anemic model and extracting a module.",
       "category": "designs",
       "relativePath": "arc42/04-solution-strategy.md",
       "tags": [
@@ -407,16 +462,17 @@
     {
       "id": "05-building-block-view",
       "title": "05 Building Block View",
-      "description": "Prescribes the one solution structure: the src/ and tests/ tree with Company.Product placeholders, where each part is decided, the dependency rules and the naming conventions.",
+      "description": "Lists the building blocks an app takes whole — Results, Domain Rules, Validation, Aspire Hosting, Handler Pipeline, C4 Generator and Pipeline — with how they depend on each other, and maps each part an app writes itself to the document that decides it.",
       "category": "structures",
       "relativePath": "arc42/05-building-block-view.md",
       "tags": [
         "arc42",
-        "solution-structure",
-        "modular-monolith",
-        "feature-slices",
-        "naming",
-        "slnx"
+        "building-blocks",
+        "jsdotnet-appdefaults-hosting",
+        "jsdotnet-domain",
+        "jsdotnet-results",
+        "jsdotnet-validation",
+        "modular-monolith"
       ]
     },
     {
@@ -452,6 +508,75 @@
         "problem-details",
         "analyzers",
         "jsdotnet-results"
+      ]
+    },
+    {
+      "id": "domain-rules",
+      "title": "Building Block: Domain Rules",
+      "description": "Describes JSdotNet.Domain and JSdotNet.Domain.Testing: the base types of a domain model, named Guard and Effect rules tied to their devbook chapter, the JSDOM analyzers, and [ProofFact] proofs with a coverage gate.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/domain-rules.md",
+      "tags": [
+        "building-blocks",
+        "domain-rules",
+        "jsdotnet-domain",
+        "aggregates",
+        "rules",
+        "invariants",
+        "analyzers",
+        "proof-fact",
+        "rule-knockout",
+        "rule-coverage",
+        "testing"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Building Block: Validation",
+      "description": "Describes JSdotNet.Validation and its Blazor package: [Rule<T>] puts a domain rule on a command or form, so the caller gets the aggregate's own error before anything loads.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/validation.md",
+      "tags": [
+        "building-blocks",
+        "validation",
+        "jsdotnet-validation",
+        "rules",
+        "blazor-forms",
+        "commands"
+      ]
+    },
+    {
+      "id": "aspire-hosting",
+      "title": "Building Block: Aspire Hosting",
+      "description": "Describes JSdotNet.AppDefaults.Hosting: the Aspire hosting integration with AddDefaultsSqlServer, AddDefaultsPostgres and WithDefaultsHealthCheck, the resource defaults every AppHost shares.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/aspire-hosting.md",
+      "tags": [
+        "building-blocks",
+        "aspire",
+        "apphost",
+        "hosting-integration",
+        "jsdotnet-appdefaults-hosting",
+        "health-checks",
+        "sql-server",
+        "postgresql"
+      ]
+    },
+    {
+      "id": "c4-generator",
+      "title": "Building Block: C4 Generator",
+      "description": "Describes the jsdotnet-c4 tool: its container, component and code levels, what an app writes down for it, and the aspire-map.json container map.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/c4-generator.md",
+      "tags": [
+        "building-blocks",
+        "c4",
+        "structurizr",
+        "jsdotnet-c4",
+        "aspire-map",
+        "aspire",
+        "csproj",
+        "devbook"
       ]
     },
     {
@@ -572,10 +697,7 @@
         "ci-cd",
         "pr-workflow",
         "automation",
-        "config",
-        "testing",
-        "branch-naming",
-        "conventional-commits"
+        "config"
       ]
     },
     {
@@ -706,7 +828,7 @@
     {
       "id": "tooling",
       "title": "Tooling Technologies",
-      "description": "Rates orchestration and build tooling: Aspire 17 and the jsdotnet-c4 C4 generator adopted; Aspire.AppHost.Sdk and AddProject on hold.",
+      "description": "Rates orchestration and build tooling: Aspire, PowerShell 7 for command scripts and the jsdotnet-c4 C4 generator adopted; Aspire.AppHost.Sdk and AddProject on hold.",
       "category": "tech",
       "relativePath": "tech/tooling.md",
       "tags": [
@@ -715,7 +837,9 @@
         "tooling",
         "aspire",
         "c4",
-        "jsdotnet-c4"
+        "jsdotnet-c4",
+        "powershell",
+        "scripts"
       ]
     },
     {

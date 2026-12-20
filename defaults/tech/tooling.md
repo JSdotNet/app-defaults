@@ -1,8 +1,8 @@
 ---
 title: "Tooling Technologies"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4]
+tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4, powershell, scripts]
 ---
 # Tooling Technologies
 
@@ -25,6 +25,12 @@ layers: [technology-graph.md](technology-graph.md).
 - **Used for:** nothing. Obsolete in Aspire 17; an existing AppHost migrates to
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
 - **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
+
+## PowerShell
+
+- **Rating:** adopted · **Version:** 7
+- **Used for:** scripts in `scripts/` that only run commands; a script with logic is a C# file-based app.
+- **Why:** [ADR 0017](../arc42/adr/0017-scripts.md).
 
 ## JSdotNet.Generators.C4
 

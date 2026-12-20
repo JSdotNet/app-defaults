@@ -2,38 +2,137 @@
 title: "ADR 0003: Solution Structure"
 date: 2026-12-20
 status: Accepted
-tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, contracts, use-case, spec-interface, storage, c4, csproj]
+tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, contracts, use-case, spec-interface, storage, c4, csproj, naming]
 ---
 # ADR 0003: Solution Structure
 
-## Context
+Every app is a modular monolith with feature slices per module: one file per use case, storage inside
+the module, and one public contract project.
 
-The guidance offered a simple and a modular solution shape, two slice layouts that were both
-Accepted, `.sln` and `.slnx`, and module-local test projects next to a
-root `tests/` folder. Each choice is a variation every reader has to resolve, and code moved
-between apps does not fit.
+## Why
 
-The first version of this decision then spread one use case over four projects: the command and
-handler in the module, the DTO in an `Abstractions` project, the endpoint in the Api and the
-repository in a data project. One small change touched all four, and every use case of an
-aggregate returned the same wide DTO through a shared mapper.
+- Every app reads the same way, so code and people move between them.
+- Code that changes together sits together. A change to a use case touches its one file, and at most its
+  spec.
+- A response changes for one caller at a time, because no other use case shares it.
+- Module boundaries make the owner of data and contracts explicit, and a module can grow or be extracted
+  without a new layout.
 
-## Decision
+## Rejected
 
-**One shape: a modular monolith with feature slices per module.**
+| Alternative | Why it lost |
+|---|---|
+| A simpler shape for small apps | Two shapes to know, and a re-layout when the app grows |
+| A use case spread over module, contract, Api and data projects | One small change touches four projects, and every use case shares one wide DTO |
+| A data project per module | It is worth its cost only when two hosts use different storage ([ADR 0005](0005-persistence.md#when-storage-is-a-project-of-its-own)) |
+| Test projects beside the module | Tests are then in two places |
+
+## Consequences
+
+- A one-module app carries some structure it does not yet need.
+- Boundaries between modules need review discipline; architecture tests enforce them.
+- The compiler no longer stops `Domain/` from using EF Core or ASP.NET Core, because the module
+  references both; only the architecture tests do.
+- Two use cases that return the same fields each declare them.
+
+## How to apply
 
 - A module owns a business capability, its data and its public contract. Modules talk only
-  through those contracts or integration events (ADR 0005), never each other's internals.
+  through those contracts or integration events (ADR 0019), never each other's internals.
 - Inside a module, code is organized by feature slice: one file per use case, holding its
   command or query, response, handler and endpoint. Code that changes together stays together.
 - A small app is the same shape with one module. There is no second, "simple" profile.
 - A module's storage lives inside the module, in `Storage/`. Folder rules, checked by the
   architecture tests, keep technology out of `Domain/`; a project boundary does that only in the
-  one case [ADR 0005](0005-persistence-and-messaging.md#data-provider) names. The database
+  one case [ADR 0005](0005-persistence.md#data-provider) names. The database
   provider is the app's choice, recorded in its own ADR.
 
-**Solution files.** `.slnx` only. Tests live under the root `tests/` folder only, one test
-project per production project it covers; no test project sits inside `src/`.
+**Solution file and tests.** The solution file is `.slnx`. Tests live under
+the root `tests/` folder only, one test project per production project it covers; no test project sits
+inside `src/`.
+
+### Solution layout
+
+`Company.Product` is the placeholder throughout; `Orders` stands for a module.
+
+```text
+Company.Product/
+├── src/
+│   ├── App/                                    # the UI, when there is one (ADR 0009)
+│   │   ├── Company.Product.App.Components/     # Razor Class Library: every page and component
+│   │   ├── Company.Product.App.Web/            # Blazor Web App host
+│   │   └── Company.Product.App.Maui/           # MAUI Blazor Hybrid host, for desktop and phone
+│   ├── Aspire/
+│   │   ├── Company.Product.AppHost/            # ADR 0002
+│   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
+│   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
+│   │   └── Company.Product.ServiceDefaults/    # ADR 0004
+│   ├── Core/
+│   │   └── Company.Product.Core/               # handler interfaces and the handler pipeline
+│   ├── Harness/                                # ADR 0010
+│   │   └── Company.Product.Harness.{Service}/
+│   ├── Shared/
+│   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0019)
+│   └── {Module}/                               # one folder per module: ADR 0003
+│       ├── Company.Product.{Module}/           # Domain/, Storage/ and one file per use case
+│       ├── Company.Product.{Module}.Contracts/ # what other code sends, and the specs
+│       └── Company.Product.{Module}.Api/       # ADR 0007
+├── tests/                                      # tests live here only (ADR 0010)
+│   ├── Company.Product.{Module}.UnitTests/
+│   ├── Company.Product.{Module}.IntegrationTests/
+│   ├── Company.Product.ArchitectureTests/
+│   └── Company.Product.E2ETests/               # Playwright, when there is a UI
+├── .github/                                    # building-blocks/pipeline.md
+├── Directory.Build.props
+├── Directory.Packages.props
+├── global.json
+└── Company.Product.slnx
+```
+
+### Dependency rules
+
+```mermaid
+flowchart TD
+    AppHost -.orchestrates.-> Api
+    Api --> Module
+    Api --> ServiceDefaults
+    Module --> Contracts
+    Module --> Core
+    Module --> ServiceDefaults
+    Module -->|other module| OtherContracts["Other module's Contracts"]
+    Module --> IntegrationEvents
+```
+
+- A module references another module only through its `Contracts` project or an
+  integration event, never its implementation, storage or tables.
+- `Contracts` references nothing of its own module; it holds the commands and queries other code
+  sends, `I…Spec` interfaces and wire records.
+- Nothing under `Domain/` uses EF Core, ASP.NET Core, `Storage/` or a use case. Only `Storage/`
+  uses EF Core; the Api registers the `DbContext`.
+- A module references ServiceDefaults only for `ToProblem()`
+  ([Results](../building-blocks/results.md#from-errortype-to-a-status)).
+- A separate `Data.{Provider}` project exists only when two hosts with different technology share
+  the module's domain ([ADR 0005](0005-persistence.md#when-storage-is-a-project-of-its-own)).
+- Architecture tests in `Company.Product.ArchitectureTests` enforce every rule above; each
+  production project carries an `AssemblyReference` marker type for them.
+
+### Naming
+
+| Artifact | Pattern | Example |
+|---|---|---|
+| Project | `{Company}.{Product}[.{Module}][.{Part}]` | `Company.Product.Orders.Contracts` |
+| Module folder | The module name alone | `Orders/` |
+| Area folder | The aggregate's plural; left out when the module has one area of its own name | `Work/Tasks/` |
+| Use case | A static class and its file, verb first | `SubmitOrder` in `SubmitOrder.cs` |
+| Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
+| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
+| Spec interface | `I{Behaviour}Spec` in `Contracts` | `IAddOrderLineSpec` |
+| Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries | `IOrderRepository`, `IOrderReads` |
+| Module registration | `Add{Module}Module` | `AddOrdersModule` |
+| Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
+| Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
+
+The solution folders of the `.slnx` mirror `src/` and `tests/`.
 
 ### Module
 
@@ -182,7 +281,7 @@ injects `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`
 façade or service port sits in front of a handler.
 
 - A call to another module needs both modules registered in that host. Modules with a host each
-  use integration events or the generated client (ADR 0005, 0007).
+  use integration events or the generated client (ADR 0019, 0007).
 - The apps under `src/App/` run in their own process and use the generated client
   ([ADR 0009](0009-frontend.md)).
 - Every one of them goes through the same [handler pipeline](../building-blocks/handler-pipeline.md),
@@ -241,7 +340,7 @@ model (ADR 0014).
 ```
 
 The app's own building-block pages give the module and its [Api](0007-http-api.md#api) a component
-each, and a separate [data project](0005-persistence-and-messaging.md#data-provider) one of its own
+each, and a separate [data project](0005-persistence.md#data-provider) one of its own
 where there is one, so each project's description lands on its own component. The module's page
 names its component in `c4` (`orders.api.orders`) and its two folders in `code`
 (`src/Orders/Company.Product.Orders/`, `src/Orders/Company.Product.Orders.Contracts/`).
@@ -255,7 +354,7 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 - A use-case class holds one handler. Its endpoint and its tool call that handler and no
   other; no mediator.
 - A command handler loads and saves through a repository. A query handler reads through a read port
-  ([ADR 0005](0005-persistence-and-messaging.md#read-side)).
+  ([ADR 0005](0005-persistence.md#read-side)).
 - A `Response` never carries a domain or EF Core type, and no use case returns another's.
 - `.Contracts` holds commands, queries and their responses, specs and wire records; no service
   interface and no logic besides its `AddValidation()` call.
@@ -272,28 +371,25 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 - The architecture tests check each dependency rule by namespace, which follows the folder. Use
   cases share the module's root namespace, so the rule against them names their classes.
 
-## Consequences
+### Anti-patterns
 
-### Positive
+- A second, "simple" solution profile, or a module-local test project inside `src/`.
+- Storage shared by several modules, or a module reading another module's tables.
+- EF Core entities, provider types or service interfaces in `Contracts`.
+- Business logic in an endpoint, handler or repository.
+- One `Contracts` project for the whole solution.
+- A `DataTransferObjects/` folder, a mapper per aggregate, or a façade in front of a handler.
+- A query handler that loads an aggregate, or a repository that opens its own transaction.
+- An outbox in a module that has no `[Durable]` handler.
+- A handler registered outside the pipeline, or a caller that validates a command itself.
 
-- Every app reads the same way, and a module can grow or be extracted without a re-layout.
-- A use case reads top to bottom in one file, and a change to it touches that file, its spec at
-  most beside it.
-- A response changes for one caller at a time, because no other use case shares it.
-- Module boundaries make ownership of data and contracts explicit.
-
-### Negative
-
-- A one-module app carries some structure it does not yet need.
-- Boundaries between modules need review discipline; architecture tests enforce them.
-- The compiler no longer stops `Domain/` from using EF Core or ASP.NET Core, because the module
-  references both; only the architecture tests do.
-- Two use cases that return the same fields each declare them.
-
-## References
+### Further reading
 
 - [Solution files (.slnx)](https://learn.microsoft.com/visualstudio/ide/reference/solution-file)
-- ADR 0005: Persistence and Messaging
-- ADR 0006: Application Layer
-- ADR 0007: HTTP API
-- ADR 0015: Immutable Domain Layer
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | One file per use case, `Domain/` and `Storage/` folders, and a `Contracts` project. | One change touched four projects. |
+| 2026-11-19 | One modular monolith shape for every app, with tests under `tests/`. | Several accepted layouts left the choice to every reader. |

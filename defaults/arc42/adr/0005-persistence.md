@@ -1,21 +1,45 @@
 ---
-title: "ADR 0005: Persistence and Messaging"
+title: "ADR 0005: Persistence"
 date: 2026-12-20
 status: Accepted
-tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, domain-events, messaging, integration-events, outbox, idempotency, read-model, adr, data, repository, storage]
+tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, read-model, data, repository, storage, adr]
 ---
-# ADR 0005: Persistence and Messaging
+# ADR 0005: Persistence
 
-## Context
+EF Core is the only data-access library. Each module owns its data, a command is one transaction, and a
+query reads through a port without loading an aggregate.
 
-Modules must own their data and collaborate without shared tables. Mixing data-access
-libraries, running migrations from app startup, and repositories that each commit on their own
-lead to drift, lost updates and changes that land by halves. An outbox for every event prevents
-lost messages, but it makes a module pay for a table and a dispatcher it may never need: most
-reactions stay in the module and can commit with the command. The database and broker an app needs
-depend on the app, so the defaults fix the patterns, not the products.
+## Why
 
-## Decision
+- A module that owns its tables can change them without asking another module.
+- A repository that commits on its own can save half of a change. With one transaction per command,
+  everything is saved or nothing is.
+- Two people can edit the same record. The concurrency token refuses the second save instead of losing
+  the first.
+- A migration run by the app at startup runs once per instance and can fail half-way through a release.
+- Each app needs another database, so this record fixes the pattern and leaves the product to the app.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| Dapper or another SQL library beside EF Core | Two data-access stacks; a hot path uses EF Core raw SQL |
+| A repository that saves and commits by itself | A command that touches two repositories can half succeed |
+| Migrations at Api startup | Every instance tries, and a failure takes the Api down |
+| Queries that load an aggregate and map it | They read columns the response does not hold |
+| A data project per module by default | Worth its cost only when two hosts use different storage |
+
+## Consequences
+
+- The module's project references the database provider, so every host of the module carries it
+  until storage is split out.
+- EF Core-only rules out hand-tuned SQL libraries; a hot path uses EF Core raw SQL instead.
+- Nothing remote fits inside a command, so a use case that calls another system is split around the
+  transaction.
+- A read port repeats what the aggregate computes, such as a total.
+- Fix-forward needs migrations that are safe to run before the code that uses them.
+
+## How to apply
 
 **Persistence.**
 
@@ -46,37 +70,7 @@ depend on the app, so the defaults fix the patterns, not the products.
 - A query opens no transaction. Its handler projects columns straight into its own `Response`
   through a [read port](#read-side) and loads no aggregate.
 
-**Domain events** stay in process by default. An aggregate raises typed `IDomainEvent`s, and the
-events decorator hands them to their handlers before the commit. A reaction commits with the
-command, or neither does.
-
-**An outbox is optional.** It is for a reaction that cannot run inside the transaction and must not
-be lost, such as a call to another system. Its handler is marked `[Durable]`:
-
-- The event goes into an outbox row in the command's transaction, one row per durable handler, and a
-  hosted dispatcher runs the handler after the commit.
-- A module without a durable handler has no outbox table and no dispatcher.
-- Delivery is at-least-once, so a durable handler is idempotent.
-
-**Integration events** are optional too. A module publishes one only when another module or app has to
-know:
-
-- It is a past-tense, minimal, versioned contract, published by a durable handler and never from
-  inside the transaction.
-- Every consumer is idempotent.
-- No broker or messaging package is named here. Each app that needs one chooses it in its own ADR.
-
-```mermaid
-flowchart LR
-    subgraph transaction["One transaction, opened by the unit-of-work decorator"]
-        Handler["Command handler"] -->|"saves and tracks"| Aggregate
-        Aggregate -->|"events"| Decorator["Events decorator"]
-        Decorator --> InProcess["In-process handlers"]
-        Decorator -->|"only for a [Durable] handler"| Row["Outbox row"]
-    end
-    Row -->|"after the commit"| Dispatcher["Outbox dispatcher"] --> Durable["[Durable] handler"]
-    Durable --> Other["Broker, other module, other system"]
-```
+Domain events, the outbox and integration events are in [ADR 0019](0019-messaging.md).
 
 ### Data provider
 
@@ -257,85 +251,6 @@ after the commit, in one of two ways:
 
 Both ways can write twice, so the write is idempotent.
 
-#### Outbox
-
-Only a module with a `[Durable]` handler has this part. The attribute, the registration and the
-dispatcher are in the
-[handler pipeline](../building-blocks/handler-pipeline.md#durable-event-handlers). The module adds the
-table and the outbox over its own `DbContext`:
-
-```csharp
-internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
-{
-    public void Configure(EntityTypeBuilder<OutboxMessage> builder)
-    {
-        builder.ToTable("outbox", "orders");
-        builder.HasKey(m => m.Id); // generated by the database
-        builder.Property(m => m.Handler).HasMaxLength(400);
-        builder.HasIndex(m => new { m.Handler, m.Id });
-    }
-}
-
-internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOutbox
-{
-    private const int MaxAttempts = 10;
-
-    public async Task AddAsync(IDomainEvent domainEvent, Type handler, CancellationToken ct)
-    {
-        db.Add(new OutboxMessage
-        {
-            Handler = handler.FullName!,
-            Payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType()),
-            DueAt = time.GetUtcNow(),
-        });
-        await db.SaveChangesAsync(ct); // inside the command's transaction
-    }
-
-    public async Task<OutboxMessage?> ClaimAsync(Type handler, TimeSpan lease, CancellationToken ct)
-    {
-        var now = time.GetUtcNow();
-        var head = await db.Set<OutboxMessage>().AsNoTracking()
-            .Where(m => m.Handler == handler.FullName && m.DueAt != null)
-            .OrderBy(m => m.Id)
-            .FirstOrDefaultAsync(ct);
-        if (head is null || head.DueAt > now)
-            return null;
-
-        var claimed = await Claimed(head).ExecuteUpdateAsync(row => row
-            .SetProperty(m => m.Attempts, head.Attempts + 1)
-            .SetProperty(m => m.DueAt, now + lease), ct);
-        return claimed == 1 ? head with { Attempts = head.Attempts + 1 } : null; // 0: another host was first
-    }
-
-    public Task CompleteAsync(OutboxMessage message, CancellationToken ct) =>
-        Claimed(message).ExecuteDeleteAsync(ct);
-
-    public async Task<bool> RetryAsync(OutboxMessage message, string error, CancellationToken ct)
-    {
-        var retry = message.Attempts < MaxAttempts;
-        DateTimeOffset? dueAt = retry ? time.GetUtcNow() + TimeSpan.FromSeconds(Math.Pow(2, message.Attempts)) : null;
-        await Claimed(message).ExecuteUpdateAsync(row => row
-            .SetProperty(m => m.DueAt, dueAt)
-            .SetProperty(m => m.LastError, error), ct);
-        return retry;
-    }
-
-    // Every claim moves Attempts, so a host whose lease ran out no longer finds the row.
-    private IQueryable<OutboxMessage> Claimed(OutboxMessage message) =>
-        db.Set<OutboxMessage>().Where(m => m.Id == message.Id && m.Attempts == message.Attempts);
-}
-```
-
-- **Order.** Only a handler's oldest row can be claimed, so a handler gets the events of one aggregate in
-  the order they were raised. Events of different aggregates can arrive in another order than their
-  commits, because two commands can run at the same time. A row that keeps failing holds up the rows behind it, for that handler alone.
-- **Giving up.** After the last attempt the row keeps its payload and error with `DueAt` empty, and the
-  rows behind it go on. A person repairs it, then sets `Attempts` to 0 and `DueAt` to
-  now; it runs after rows that were raised later.
-- **No clean-up job.** A handled row is deleted.
-- A row names its handler by type name. A change that renames or moves a durable handler renames its
-  rows in the same migration; one that changes the event keeps the stored payloads readable.
-
 #### Rules
 
 - One repository per aggregate root; never one for a child entity.
@@ -359,36 +274,13 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
 - A migration that removes or rewrites data is split so the deploy before it stays
   compatible: expand first, contract in a later release.
 
-## Consequences
-
-### Positive
-
-- One data-access stack and one migration path across apps.
-- Lost updates are prevented by design rather than by care.
-- A command and its reactions land together or not at all, without a message in between.
-- A module pays for an outbox only when a handler needs one, and a query only for the columns it
-  returns.
-- Apps pick the database and broker that fit, without leaving the defaults.
-
-### Negative
-
-- The module's project references the database provider, so every host of the module carries it
-  until storage is split out.
-- EF Core-only rules out hand-tuned SQL libraries; a hot path uses EF Core raw SQL instead.
-- An in-process reaction that fails or is slow fails or slows the command.
-- Nothing remote fits inside a command, so a use case that calls another system is split around the
-  transaction.
-- A read port repeats what the aggregate computes, such as a total.
-- A module with a durable handler carries an outbox table and a dispatcher, and its handlers have to be
-  idempotent.
-- Fix-forward needs migrations that are safe to run before the code that uses them.
-
-## References
+### Further reading
 
 - [EF Core concurrency conflicts](https://learn.microsoft.com/ef/core/saving/concurrency)
-- [Transactional outbox pattern](https://learn.microsoft.com/azure/architecture/databases/guide/transactional-outbox-cosmos)
-- ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0003: Solution Structure
-- ADR 0006: Application Layer
-- ADR 0007: HTTP API
-- [Building Block: Handler Pipeline](../building-blocks/handler-pipeline.md)
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-20 | One transaction per command, queries through a read port, storage inside the module; messaging moved to ADR 0019. | Repositories committed on their own, and messaging is a concern of its own. |
+| 2026-11-19 | EF Core only, with a concurrency token and a migration runner. | Mixed data-access libraries and lost updates. |

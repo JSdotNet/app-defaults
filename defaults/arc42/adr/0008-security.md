@@ -1,21 +1,40 @@
 ---
 title: "ADR 0008: Security"
-date: 2026-12-15
+date: 2026-11-25
 status: Accepted
 tags: [security, keycloak, authentication, authorization, oidc, oauth, jwt, pkce, zero-trust, policies, rate-limiting, audit, entra-id, adr]
 ---
 # ADR 0008: Security
 
-## Context
+Users sign in at an external OpenID Connect provider, and every call is authorized again by named
+policies, also between modules.
 
-A credential store of our own means building password hashing, recovery, MFA and breach
-response, all of which an identity provider already does. Role strings scattered over
-endpoints, internal calls trusted because they are in-process, and records anyone can change
-by guessing an id are the usual authorization failures. Anonymous endpoints without limits
-invite abuse. Aspire 17's Entra ID integration (preview) creates app registrations but adds no
-authentication middleware, so it does not replace any of the rules below.
+## Why
 
-## Decision
+- An identity provider already does password hashing, recovery, MFA and breach response.
+- Role strings spread over endpoints, internal calls trusted because they are in process, and records
+  anyone can change by guessing an id are the usual authorization failures.
+- With a fallback policy a forgotten attribute closes an endpoint instead of opening it.
+- An anonymous endpoint without a limit invites abuse.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| A credential store of our own | We would build and guard what a provider already has |
+| `[Authorize(Roles = ...)]` in feature code | The rules end up spread over the endpoints |
+| Trusting calls between modules | One compromised module could act for all others |
+| Access tokens in the browser | A script on the page can read them |
+
+## Consequences
+
+- Every app depends on an identity provider being reachable, locally included; the local
+  Keycloak resource removes the network dependency but its realm file must track the real
+  provider's clients and claims.
+- Resource-based checks add a lookup and a call to every handler that touches owned data.
+- A browser app needs a backend-for-frontend to keep tokens out of script reach.
+
+## How to apply
 
 **Authentication: an external OIDC identity provider.**
 
@@ -29,8 +48,8 @@ authentication middleware, so it does not replace any of the rules below.
   `HttpOnly` cookies.
 - Provider claims map to the app's own claim types in one place, so feature code never reads
   a provider-specific claim.
-- The Aspire 17 Entra ID integration (`Aspire.Hosting.Azure.EntraId`, preview) may set up the
-  app registrations; the API still configures its own token validation and policies.
+- The Aspire Entra ID integration (`Aspire.Hosting.Azure.EntraId`, preview) may set up the
+  app registrations. It adds no authentication middleware, so the API still configures its own token validation and policies.
 - **Local development.** An app whose provider is Keycloak, or that needs no tenant to run
   locally, runs Keycloak as an AppHost resource with the Aspire Keycloak hosting integration
   (`Aspire.Hosting.Keycloak`, preview): a stable port, the admin password as an Aspire
@@ -57,30 +76,17 @@ authentication middleware, so it does not replace any of the rules below.
 **Rate limiting.** Every public or anonymous endpoint has an ASP.NET Core rate-limiting
 policy, partitioned per client or user. Exceeding it returns 429 Problem Details (ADR 0007).
 
-## Consequences
-
-### Positive
-
-- No credential storage, and MFA and account recovery come from the provider.
-- One place to read every access rule; a forgotten attribute fails closed instead of open.
-- Module boundaries are trust boundaries, so a compromised module cannot act for another.
-
-### Negative
-
-- Every app depends on an identity provider being reachable, locally included; the local
-  Keycloak resource removes the network dependency but its realm file must track the real
-  provider's clients and claims.
-- Resource-based checks add a lookup and a call to every handler that touches owned data.
-- A browser app needs a backend-for-frontend to keep tokens out of script reach.
-
-## References
+### Further reading
 
 - [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
 - [Policy-based authorization in ASP.NET Core](https://learn.microsoft.com/aspnet/core/security/authorization/policies)
 - [Resource-based authorization](https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased)
 - [Rate limiting middleware](https://learn.microsoft.com/aspnet/core/performance/rate-limit)
-- [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - [Aspire.Hosting.Keycloak](https://www.nuget.org/packages/Aspire.Hosting.Keycloak)
-- ADR 0004: Observability and Resilience
-- ADR 0006: Application Layer
-- ADR 0007: HTTP API
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-11-25 | Keycloak through Aspire for local development. | An app could not run without a tenant. |
+| 2026-11-19 | An external OpenID Connect provider and zero-trust policies. | We keep no passwords, and no call is trusted for where it comes from. |

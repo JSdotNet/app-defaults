@@ -73,6 +73,7 @@ graph LR
   subgraph tooling[tooling.md]
     aspire[Aspire 17]
     c4[JSdotNet.Generators.C4] --> aspire
+    powershell[PowerShell 7]
   end
   subgraph testing[testing.md]
     xunit[xUnit v3 on MTP]

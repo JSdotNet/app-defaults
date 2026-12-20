@@ -13,8 +13,8 @@ only concepts of its own.
 
 ## Caching
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the source of truth) and
-[ADR 0004](adr/0004-observability-and-resilience.md) (the metrics).
+Decided by [ADR 0005](adr/0005-persistence.md) (the source of truth) and
+[ADR 0004](adr/0004-observability.md) (the metrics).
 
 - Cache only for a named read-performance or cost goal. **Cache-aside** is the pattern.
 - The cache lives in an adapter or a dedicated read service, never in a handler or an entity.
@@ -29,7 +29,7 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the source of trut
 ## Feature flags
 
 Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) (flags are
-validated options) and [ADR 0004](adr/0004-observability-and-resilience.md) (a risky rollout
+validated options) and [ADR 0004](adr/0004-observability.md) (a risky rollout
 is watched).
 
 - A flag hides incomplete or high-risk work that has to merge before it is released; it is not
@@ -41,7 +41,7 @@ is watched).
 
 ## Idempotency
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (at-least-once delivery
+Decided by [ADR 0019](adr/0019-messaging.md) (at-least-once delivery
 to durable handlers and event consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoints).
 
 - A command endpoint with an expensive or externally visible side effect is idempotent:
@@ -70,7 +70,7 @@ Decided by [ADR 0007](adr/0007-http-api.md).
 
 ## Logging and audit
 
-Decided by [ADR 0004](adr/0004-observability-and-resilience.md) (diagnostic logs) and
+Decided by [ADR 0004](adr/0004-observability.md) (diagnostic logs) and
 [ADR 0008](adr/0008-security.md) (audit records).
 
 - **Diagnostic logs** are structured `[LoggerMessage]` source-generated methods, never string
@@ -85,8 +85,8 @@ Decided by [ADR 0004](adr/0004-observability-and-resilience.md) (diagnostic logs
 
 ## Background jobs
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the optional outbox),
-[ADR 0004](adr/0004-observability-and-resilience.md) (telemetry, resilience) and
+Decided by [ADR 0019](adr/0019-messaging.md) (the optional outbox),
+[ADR 0004](adr/0004-observability.md) (telemetry), [ADR 0018](adr/0018-resilience.md) (retries) and
 [ADR 0008](adr/0008-security.md) (worker identity).
 
 - Long-lived work is a `BackgroundService` hosted in the module's Api; scheduling and
@@ -209,7 +209,8 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 ## Code style and domain code
 
 Decided by [ADR 0001](adr/0001-platform-and-build.md) (one `.editorconfig`, style enforced in
-the build) and [ADR 0006](adr/0006-application-layer.md) (handlers and the domain). The
+the build), [ADR 0006](adr/0006-application-layer.md) (handlers) and
+[ADR 0015](adr/0015-domain-layer.md) (the domain). The
 aggregate shape is in [domain model](#domain-model).
 
 **All C#** follows the
@@ -256,7 +257,7 @@ Decided by [ADR 0006](adr/0006-application-layer.md).
 
 ## Concurrency
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the token) and
+Decided by [ADR 0005](adr/0005-persistence.md) (the token) and
 [ADR 0007](adr/0007-http-api.md) (the 409).
 
 - Every aggregate has a concurrency token, configured in the module's `Storage/`.
@@ -278,7 +279,7 @@ an Aspire resource). The same nudge drives push [notifications](#notifications).
   versioning and concurrency apply exactly as on any other read.
 - **The push never carries the data.** A lost or duplicate nudge costs one extra read, never a
   wrong screen.
-- The nudge is sent after the change commits, from the outbox ([ADR 0005](adr/0005-persistence-and-messaging.md)).
+- The nudge is sent after the change commits, from the outbox ([ADR 0019](adr/0019-messaging.md#outbox)).
 - A client that reconnects re-reads what it shows, because nudges sent while it was away are
   gone.
 - The transport (SignalR, Web PubSub, server-sent events) is the app's choice, recorded in its
@@ -301,26 +302,13 @@ Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
 ## Domain model
 
 The `Domain/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
-objects that hold the module's state and guard its invariants. The approach is in
-[04 Solution Strategy](04-solution-strategy.md#pragmatic-domain-driven-design).
+objects that hold the module's state and guard its invariants. The choice and its approach are in
+[ADR 0015](adr/0015-domain-layer.md).
 
-A new app may instead trial the immutable domain layer of
-[ADR 0015](adr/0015-immutable-domain-layer.md) (Proposed); this section stays the default until
-that ADR is Accepted.
-
-### Base types
-
-The building blocks come from [`JSdotNet.Domain`](../../src/JSdotNet.Domain/README.md), which
-brings [`JSdotNet.Results`](building-blocks/results.md) along. A reader and the generated C4 code
-level (ADR 0014) see a type's role in what it derives from.
-
-| Role | Written as |
-|---|---|
-| Aggregate root | `AggregateRoot<TId>`: `Id`, the `Version` concurrency token, `DomainEvents` and `Raise` |
-| Immutable aggregate root (ADR 0015) | A `sealed record` on `ImmutableAggregateRoot<TSelf, TId>`: `Raise` returns the next version |
-| Child entity | `Entity<TId>`: equal by type and id |
-| Value object | A plain `record` or `record struct`, with no base and no marker |
-| Domain event | A `record` implementing `IDomainEvent`, raised with `Raise` |
+The base types, the analyzers and the rule proofs come from the building block
+[Domain Rules](building-blocks/domain-rules.md). A new app may instead trial the
+[immutable domain layer](adr/0015-domain-layer.md#proposed) ADR 0015 proposes; this section stays the
+default until that proposal is accepted.
 
 ### Rules and results
 
@@ -428,13 +416,9 @@ public sealed class OrderLine : Entity<Guid>
 - An aggregate references another aggregate by id, never by navigation property.
 - Aggregate methods never call a repository, clock or other infrastructure; the handler
   passes in what they need (the time from `TimeProvider`).
-- The model carries no EF Core attributes; mapping lives in [`Storage/`](adr/0005-persistence-and-messaging.md#data-provider).
+- The model carries no EF Core attributes; mapping lives in [`Storage/`](adr/0005-persistence.md#data-provider).
 - `Version` is the concurrency token (ADR 0005): persistence sets it, behaviour never moves it.
 - Every domain type is named in a `domain/` chapter's `aliases` (ADR 0014).
-
-The package's `JSDOM` analyzers hold the code to this: `JSDOM001` a malformed or repeated rule
-id, `JSDOM002` a state change that returns `void`, `JSDOM003` a `throw` where a `Result` belongs,
-and `JSDOM004`–`JSDOM008` the shape of an immutable aggregate.
 
 ### Value objects
 
@@ -465,7 +449,7 @@ raises with `Raise`. The repository hands each aggregate it saves to the unit of
 their handlers inside the same transaction, so a reaction commits with the command. Only a handler
 marked [`[Durable]`](building-blocks/handler-pipeline.md#durable-event-handlers) runs after the commit,
 from an outbox row; a module without one has no outbox
-([ADR 0005](adr/0005-persistence-and-messaging.md)).
+([ADR 0019](adr/0019-messaging.md)).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
@@ -610,7 +594,7 @@ api.WithReference(blobs);
 
 - Application code depends only on `IFileStorage`; no SDK type crosses the port.
 - A file cannot join the database transaction, so no handler writes one inside it;
-  [ADR 0005](adr/0005-persistence-and-messaging.md#inside-the-transaction) says when it is written.
+  [ADR 0005](adr/0005-persistence.md#inside-the-transaction) says when it is written.
 - File metadata (owner, name, size, content type, `FileRef`) lives in the module's own
   database; the blob holds only the bytes.
 - Blob names are generated (a `Guid`), never the uploaded file name.

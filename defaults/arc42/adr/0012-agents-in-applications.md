@@ -1,19 +1,35 @@
 ---
 title: "ADR 0012: Agents in Applications"
-date: 2026-12-20
+date: 2026-11-19
 status: Accepted
 tags: [agents, ai, agent-framework, microsoft-extensions-ai, foundry, a2a, human-in-the-loop, evaluation, red-team, opentelemetry, genai, aspire, adr]
 ---
 # ADR 0012: Agents in Applications
 
-## Context
+An agent in an app is built on Microsoft Agent Framework, gets its models from Foundry behind one
+adapter, and acts only through the app's own tools and handlers.
 
-Agent behaviour built straight on a model SDK ties domain code to one provider, reaches data
-around the app's own rules, and is hard to observe or test. Microsoft Agent Framework (1.0)
-builds on `Microsoft.Extensions.AI`, and Aspire 17 ships the Foundry client packages, so an
-agent can be a feature slice like any other.
+## Why
 
-## Decision
+- Agent behaviour built straight on a model SDK ties domain code to one provider.
+- An agent that reaches data around the app's own handlers goes around its rules too.
+- As a feature slice like any other, an agent is tested, observed and secured the same way.
+
+## Rejected
+
+| Alternative | Why it lost |
+|---|---|
+| A model SDK in application code | Another model or provider becomes a rewrite |
+| Tools that read the database directly | They skip validation, authorization and audit |
+| A Foundry hosted agent by default | A second deployment, worth it only for its own scale, lifetime or security boundary |
+
+## Consequences
+
+- Foundry becomes an Azure dependency for any app with agents.
+- Evaluation sets and baselines are extra test data to maintain, and runs cost tokens.
+- Confirmations add a round trip to every side-effecting agent action.
+
+## How to apply
 
 **Framework and models.** Agents use Microsoft Agent Framework on `Microsoft.Extensions.AI`.
 Application code depends on `IChatClient` and `AIAgent`, never on a model SDK. Models come
@@ -43,33 +59,19 @@ spans to the Aspire dashboard (ADR 0004); token usage is a metric per agent.
 scores with a stored baseline; a regression fails the build. A red-team configuration runs
 before release.
 
-**Aspire.** The AppHost declares the Foundry resources (ADR 0002). Services use the Aspire 17
+**Aspire.** The AppHost declares the Foundry resources (ADR 0002). Services use the Aspire
 client packages `Aspire.Azure.AI.Projects` (`AddAzureAIProjectClient`) and
 `Aspire.Azure.AI.Extensions.OpenAI`; the discontinued `Aspire.Azure.AI.OpenAI` and
 `Aspire.Azure.AI.Inference` are not used.
 
-## Consequences
-
-### Positive
-
-- Agents are tested, observed and secured like any feature slice; the domain does not know a
-  model exists.
-- Swapping a model or provider is an adapter change and an evaluation re-run.
-- An agent can never do more than the app's own handlers allow.
-
-### Negative
-
-- Foundry becomes an Azure dependency for any app with agents.
-- Evaluation sets and baselines are extra test data to maintain, and runs cost tokens.
-- Confirmations add a round trip to every side-effecting agent action.
-
-## References
+### Further reading
 
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai)
 - [A2A protocol](https://a2a-protocol.org/)
-- [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
-- ADR 0002: Aspire, Configuration and Infrastructure
-- ADR 0004: Observability and Resilience
-- ADR 0006: Application Layer
-- ADR 0011: Setting Up MCP
+
+## History
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-11-19 | Microsoft Agent Framework with Foundry behind one adapter. | Agents were tied to one model SDK. |

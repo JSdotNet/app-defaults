@@ -33,8 +33,8 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/` | The application defaults the `jsdotnet-app-defaults` MCP server serves, shaped like a devbook `.devbook/` |
 | `defaults/index.json` | The one document metadata index — update it whenever a doc changes |
 | `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
-| `defaults/arc42/adr/` | ADRs 0001–0015 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them |
-| `defaults/arc42/building-blocks/` | One page per part pulled in whole (the CI/CD pipeline, the results package, the handler pipeline); every other part lives in its ADR or chapter `08` |
+| `defaults/arc42/adr/` | ADRs 0001–0019 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them |
+| `defaults/arc42/building-blocks/` | One page per part pulled in whole (the JSdotNet packages, the handler pipeline, the C4 generator, the CI/CD pipeline); every other part lives in its ADR or chapter `08` |
 | `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |
 | `defaults/tech/` | Default technology ratings (adopted or hold) per layer, derived from the ADRs, served as the `tech` category |
 | `aspire/` | Aspire 17 config source: `aspire.config.json`, the golden-setup template and the hosting integration |
@@ -69,7 +69,7 @@ under `.claude/rules/` and `.github/instructions/`:
 
 ## Dependencies
 
-- Manage every package version centrally (ADR 0001, `0001-platform-and-build`).
+- Manage every package version centrally (ADR 0016, `0016-package-management`).
 - Pin versions of critical libraries (logging, DI, resilience) and update them in a dedicated
   `chore:` PR.
 - Prefer the BCL over a third-party package where they are equivalent.

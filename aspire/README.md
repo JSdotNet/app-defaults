@@ -66,7 +66,7 @@ own ADR (ADR 0005).
 
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
   `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`.
-- **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` (ADR 0001).
+- **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` for every package but our own `JSdotNet.*` (ADR 0016).
 - **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0003).
   `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the
   version the client read, the aggregate increments it, and a stale version or a
