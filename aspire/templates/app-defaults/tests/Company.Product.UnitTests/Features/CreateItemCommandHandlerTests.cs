@@ -1,8 +1,8 @@
 using Bogus;
 using Company.Product.Abstractions.DataTransferObjects;
-using Company.Product.Core;
 using Company.Product.DomainModels;
 using Company.Product.Features.CreateItem;
+using JSdotNet.Results;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Xunit;
@@ -36,8 +36,7 @@ public sealed class CreateItemCommandHandlerTests
 
         var result = await handler.Handle(new CreateItemCommand(" "), TestContext.Current.CancellationToken);
 
-        var invalid = Assert.IsType<Invalid>(result.Value);
-        Assert.Contains(nameof(Item.Name), invalid.Errors.Keys);
+        Assert.Equal([ItemErrors.NameInvalid], Assert.IsType<Failure>(result.Value).Errors);
         await _items.DidNotReceiveWithAnyArgs().AddAsync(default!, TestContext.Current.CancellationToken);
     }
 }

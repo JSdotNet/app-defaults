@@ -31,4 +31,4 @@ c4: [system]
   library in `JSdotNet/Backlog`. `JSdotNet.Domain.ArchitectureTests` checks their project files.
 - `defaults/` prescribes the domain packages, in `building-blocks/results.md`, chapter `08` and
   ADR 0010, so a change to their public API changes those documents with it. The golden-setup
-  template keeps its own `Result<T>` and domain markers until the packages are published.
+  template references `JSdotNet.Results` and `JSdotNet.Domain` at the version published on NuGet.org.

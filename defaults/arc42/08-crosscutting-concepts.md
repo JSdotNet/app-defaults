@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-17
+date: 2026-12-19
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -308,10 +308,6 @@ level (ADR 0014) see a type's role in what it derives from.
 | Child entity | `Entity<TId>`: equal by type and id |
 | Value object | A plain `record` or `record struct`, with no base and no marker |
 | Domain event | A `record` implementing `IDomainEvent`, raised with `Raise` |
-
-The packages are not published yet. Until they are, the golden-setup template declares its own
-marker interfaces in `Company.Product.Core/DomainMarkers.cs`; it switches to the `JSdotNet.Domain`
-package once that is published.
 
 ### Rules and results
 

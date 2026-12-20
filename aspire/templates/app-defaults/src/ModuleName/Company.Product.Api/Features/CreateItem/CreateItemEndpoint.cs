@@ -1,6 +1,8 @@
 using Company.Product.Abstractions.DataTransferObjects;
 using Company.Product.Core;
 using Company.Product.Features.CreateItem;
+using Company.Product.ServiceDefaults;
+using JSdotNet.Results;
 
 namespace Company.Product.Api.Features.CreateItem;
 
@@ -19,8 +21,6 @@ internal static class CreateItemEndpoint
         await handler.Handle(new CreateItemCommand(request.Name), cancellationToken) switch
         {
             Ok<ItemDto> ok => TypedResults.Created($"/modulename/items/{ok.Value.Id}", ok.Value),
-            Invalid invalid => TypedResults.ValidationProblem(invalid.Errors),
-            NotFound => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound),
-            Conflict => TypedResults.Problem(statusCode: StatusCodes.Status409Conflict),
+            Failure failure => failure.ToProblem(),
         };
 }
