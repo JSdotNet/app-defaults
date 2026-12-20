@@ -25,7 +25,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("ConnectionStrings:modulename-db", _database.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:modulecontext-db", _database.GetConnectionString());
 
     public override async ValueTask DisposeAsync()
     {

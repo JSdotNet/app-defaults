@@ -35,6 +35,30 @@
         "toLower": true
       },
       "replaces": "modulename"
+    },
+    "ModuleContextKebab": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "ModuleNameValue",
+        "steps": [
+          { "regex": "(?<=[a-z0-9])(?=[A-Z])", "replacement": "-" },
+          { "regex": "(?<=[A-Z])(?=[A-Z][a-z])", "replacement": "-" },
+          { "regex": "_+", "replacement": "-" },
+          { "regex": "-{2,}", "replacement": "-" },
+          { "regex": "^-+|-+$", "replacement": "" }
+        ]
+      }
+    },
+    "ModuleContext": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "ModuleContextKebab",
+        "toLower": true
+      },
+      "replaces": "modulecontext"
     }
   },
   "sources": [

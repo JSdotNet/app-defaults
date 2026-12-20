@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddSqlServerDbContext<ModuleNameDbContext>("modulename-db");
+builder.AddSqlServerDbContext<ModuleNameDbContext>("modulecontext-db");
 builder.Services.AddModuleNameModule();
 builder.Services.AddProblemDetails();
 

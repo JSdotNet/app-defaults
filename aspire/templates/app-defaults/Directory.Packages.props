@@ -18,6 +18,7 @@
 
   <ItemGroup Label="Domain">
     <PackageVersion Include="JSdotNet.Domain" Version="1.0.23" />
+    <PackageVersion Include="JSdotNet.Domain.Testing" Version="1.0.23" />
     <PackageVersion Include="JSdotNet.Results" Version="1.0.23" />
     <PackageVersion Include="JSdotNet.Validation" Version="1.0.23" />
   </ItemGroup>

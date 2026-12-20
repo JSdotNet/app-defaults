@@ -28,31 +28,36 @@ public sealed class Item : IAggregateRoot
     /// </summary>
     public int Version { get; private set; }
 
-    public static Result<Item> Create(string name, DateTimeOffset now) =>
-        IsValidName(name)
-            ? new Item(Guid.CreateVersion7(now), name.Trim(), now)
-            : ItemErrors.NameInvalid;
+    public static Result<Item> Create(string name, DateTimeOffset now)
+    {
+        if (ItemRules.NameIsRequiredAndBounded.Enforce(name) is Failure refused)
+        {
+            return refused;
+        }
+
+        return new Item(Guid.CreateVersion7(now), name.Trim(), now);
+    }
 
     /// <summary>Renames the item when the version in <paramref name="spec"/> is the version it holds.</summary>
     public Result<Item> Rename(IRenameItemSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
 
+        // Not a named rule: a stale version is no invariant of the item, which is valid either way.
+        // It is a race between two writers that persistence settles (ADR 0005), so it stays a
+        // conflict (409); a Guard's validation error would tell the client its input was wrong (400).
         if (spec.Version != Version)
         {
             return ItemErrors.Stale;
         }
 
-        if (!IsValidName(spec.Name))
+        if (ItemRules.NameIsRequiredAndBounded.Enforce(spec.Name) is Failure refused)
         {
-            return ItemErrors.NameInvalid;
+            return refused;
         }
 
         Name = spec.Name.Trim();
         Version++;
         return this;
     }
-
-    private static bool IsValidName(string name) =>
-        !string.IsNullOrWhiteSpace(name) && name.Length <= MaxNameLength;
 }

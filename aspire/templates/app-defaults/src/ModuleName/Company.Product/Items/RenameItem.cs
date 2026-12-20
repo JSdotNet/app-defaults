@@ -1,9 +1,10 @@
-using System.ComponentModel.DataAnnotations;
 using Company.Product.Contracts.Items;
 using Company.Product.Core;
 using Company.Product.Items.Domain;
 using Company.Product.ServiceDefaults;
+using JSdotNet.Domain.Rules;
 using JSdotNet.Results;
+using JSdotNet.Validation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -15,8 +16,20 @@ public static class RenameItem
 {
     /// <summary>Renames an item; <paramref name="Version"/> is the version the client read.</summary>
     [ValidatableType]
-    public sealed record Command(Guid Id, [Required, StringLength(Item.MaxNameLength)] string Name, int Version)
+    public sealed record Command(Guid Id, [Rule<NameIsRequiredAndBounded>] string Name, int Version)
         : IRenameItemSpec;
+
+    /// <summary>Asks <see cref="ItemRules.NameIsRequiredAndBounded"/> before anything loads; the aggregate asks it again.</summary>
+    internal sealed class NameIsRequiredAndBounded : RuleAdapter<Command, string>
+    {
+        protected override Guard<string> Guard => ItemRules.NameIsRequiredAndBounded;
+
+        protected override bool TryMap(Command command, out string name)
+        {
+            name = command.Name;
+            return true;
+        }
+    }
 
     public sealed record Response(Guid Id, string Name, int Version);
 
