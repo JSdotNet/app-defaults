@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-16
+date: 2026-12-20
 status: Accepted
 tags: [arc42, adr, index, numbering]
 ---
@@ -14,11 +14,11 @@ frontend framework — as its own ADRs.
 |---|---|---|
 | [0001](adr/0001-platform-and-build.md) | Platform and Build | The newest GA .NET, `.slnx`, Central Package Management with lock files, warnings as errors, C# file-based scripts |
 | [0002](adr/0002-aspire-configuration-and-infrastructure.md) | Aspire, Configuration and Infrastructure | Aspire 17 for every app; Aspire parameters and secrets; the AppHost is the infrastructure code |
-| [0003](adr/0003-solution-structure.md) | Solution Structure | A modular monolith with feature slices, `Data.{Provider}` projects, root `tests/` |
+| [0003](adr/0003-solution-structure.md) | Solution Structure | A modular monolith with one file per use case, a `Contracts` project per module, storage inside the module, root `tests/` |
 | [0004](adr/0004-observability-and-resilience.md) | Observability and Resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults, `[LoggerMessage]` logging |
 | [0005](adr/0005-persistence-and-messaging.md) | Persistence and Messaging | EF Core only, a concurrency token per aggregate, integration events through a transactional outbox |
 | [0006](adr/0006-application-layer.md) | Application Layer | Hand-rolled CQRS handlers returning a `Result<T>` union |
-| [0007](adr/0007-http-api.md) | HTTP API | Minimal APIs with endpoint classes, native OpenAPI and Scalar, Problem Details for every error |
+| [0007](adr/0007-http-api.md) | HTTP API | Minimal APIs mapped in the use case's file, native OpenAPI and Scalar, Problem Details for every error |
 | [0008](adr/0008-security.md) | Security | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0009](adr/0009-frontend.md) | Frontend | Its own app under `src/App/`, a generated OpenAPI client, Blazor components in one Razor Class Library |
 | [0010](adr/0010-testing.md) | Testing | xUnit v3 on Microsoft Testing Platform, NSubstitute and Bogus, `WebApplicationFactory`, Playwright E2E under `aspire start` or, .NET only, `Aspire.Hosting.Testing` |

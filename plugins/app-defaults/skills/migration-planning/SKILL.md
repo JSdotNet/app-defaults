@@ -18,7 +18,7 @@ and update templates: [reference.md](reference.md).
 4. **Cut it into steps** that each ship as one pull request, keep the build and tests
    passing, and can be stopped after without leaving the code half-moved.
 5. **Order by dependency**: build policy and solution structure first, then one module or
-   feature slice at a time, then cross-cutting concerns.
+   use case at a time, then cross-cutting concerns.
 6. **Give each step its proof**: the tests that must pass before and after, and the check that
    shows the gap closed.
 7. **Track progress** with the update template, and re-run `gap-analysis` at the end.

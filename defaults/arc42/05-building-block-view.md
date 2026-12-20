@@ -1,6 +1,6 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [arc42, solution-structure, modular-monolith, feature-slices, naming, slnx]
 ---
@@ -36,10 +36,9 @@ Company.Product/
 │   ├── Shared/
 │   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0005)
 │   └── {Module}/                               # one folder per module: ADR 0003
-│       ├── Company.Product.{Module}/
-│       ├── Company.Product.{Module}.Abstractions/
-│       ├── Company.Product.{Module}.Api/       # ADR 0007
-│       └── Company.Product.{Module}.Data.{Provider}/  # ADR 0005
+│       ├── Company.Product.{Module}/           # Domain/, Storage/ and one file per use case
+│       ├── Company.Product.{Module}.Contracts/ # what other code sends, and the specs
+│       └── Company.Product.{Module}.Api/       # ADR 0007
 ├── tests/                                      # tests live here only (ADR 0010)
 │   ├── Company.Product.{Module}.UnitTests/
 │   ├── Company.Product.{Module}.IntegrationTests/
@@ -56,11 +55,11 @@ Company.Product/
 
 | Part | Responsibility | Decided in |
 |---|---|---|
-| Module | One business capability: its domain, feature slices, data and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
+| Module | One business capability: its domain, use cases, storage and contract | [ADR 0003 Module](adr/0003-solution-structure.md#module) |
 | Domain model | Aggregates, entities and value objects that guard the invariants | [08 Domain model](08-crosscutting-concepts.md#domain-model) |
 | Results | The `Result` union every layer returns, its errors and their HTTP status | [building-blocks/results.md](building-blocks/results.md) |
-| Api | The module's HTTP edge: endpoint classes, validation, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
-| `Data.{Provider}` | EF Core persistence, migrations and the outbox for one module | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
+| Api | The module's host: its route group, policies, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
+| Storage | EF Core persistence, migrations and the outbox of one module, in its `Storage/` folder | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
 | AppHost and ServiceDefaults | The Aspire model of every resource, locally and in Azure; telemetry, health checks, service discovery and resilience for every service | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost), [ADR 0004 ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults) |
 | Test harness | `Fake*` adapters and harness services that stand in for external systems | [ADR 0010 Test harness](adr/0010-testing.md#test-harness) |
 | Notifications | Stored notifications sent and retried by a background worker | [08 Notifications](08-crosscutting-concepts.md#notifications) |
@@ -74,19 +73,23 @@ flowchart TD
     AppHost -.orchestrates.-> Api
     Api --> Module
     Api --> ServiceDefaults
-    Module --> Abstractions
+    Module --> Contracts
     Module --> Core
-    Data["Data.{Provider}"] --> Module
-    Module -->|other module| OtherAbstractions["Other module's Abstractions"]
+    Module --> ServiceDefaults
+    Module -->|other module| OtherContracts["Other module's Contracts"]
     Module --> IntegrationEvents
 ```
 
-- A module references another module only through its `Abstractions` project or an
-  integration event, never its implementation, data project or tables.
-- `Abstractions` references nothing of its own module; it holds DTO records and service ports.
-- `Data.{Provider}` implements the module's repository ports; the module never references it.
-  The Api composes both in its `Program.cs`.
-- Domain and Api projects never reference EF Core.
+- A module references another module only through its `Contracts` project or an
+  integration event, never its implementation, storage or tables.
+- `Contracts` references nothing of its own module; it holds the commands and queries other code
+  sends, `I…Spec` interfaces and wire records.
+- Nothing under `Domain/` uses EF Core, ASP.NET Core, `Storage/` or a use case. Only `Storage/`
+  uses EF Core; the Api registers the `DbContext`.
+- A module references ServiceDefaults only for `ToProblem()`
+  ([Results](building-blocks/results.md#from-errortype-to-a-status)).
+- A separate `Data.{Provider}` project exists only when two hosts with different technology share
+  the module's domain ([ADR 0005](adr/0005-persistence-and-messaging.md#when-storage-is-a-project-of-its-own)).
 - Architecture tests in `Company.Product.ArchitectureTests` enforce every rule above; each
   production project carries an `AssemblyReference` marker type for them.
 
@@ -94,14 +97,15 @@ flowchart TD
 
 | Artifact | Pattern | Example |
 |---|---|---|
-| Project | `{Company}.{Product}[.{Module}][.{Layer}][.{Provider}]` | `Company.Product.Orders.Data.Postgres` |
+| Project | `{Company}.{Product}[.{Module}][.{Part}]` | `Company.Product.Orders.Contracts` |
 | Module folder | The module name alone | `Orders/` |
-| Feature namespace | `{Module}.Features.{Feature}` | `Company.Product.Orders.Features.SubmitOrder` |
-| Command / query | `{Feature}Command` / `{Feature}Query` | `SubmitOrderCommand` |
-| Handler | `{Feature}CommandHandler` / `{Feature}QueryHandler` | `SubmitOrderCommandHandler` |
-| DTO | `{Entity}Dto`, `{Feature}Request` in `Abstractions.DataTransferObjects` | `OrderDto` |
+| Area folder | The aggregate's plural; left out when the module has one area of its own name | `Work/Tasks/` |
+| Use case | A static class and its file, verb first | `SubmitOrder` in `SubmitOrder.cs` |
+| Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
+| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
+| Spec interface | `I{Behaviour}Spec` in `Contracts` | `IAddOrderLineSpec` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
-| Endpoint class | `{Feature}Endpoint` with `Map{Feature}` | `SubmitOrderEndpoint` |
+| Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
 | Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
 
 `.slnx` is the only solution file; its solution folders mirror `src/` and `tests/`.
@@ -109,7 +113,8 @@ flowchart TD
 ## Anti-patterns
 
 - A second, "simple" solution profile, or a module-local test project inside `src/`.
-- One data project shared by several modules, or a module reading another module's tables.
-- EF Core entities or provider types in `Abstractions`.
-- Business logic in an endpoint, handler or data project.
-- One `Abstractions` project for the whole solution.
+- Storage shared by several modules, or a module reading another module's tables.
+- EF Core entities, provider types or service interfaces in `Contracts`.
+- Business logic in an endpoint, handler or repository.
+- One `Contracts` project for the whole solution.
+- A `DataTransferObjects/` folder, a mapper per aggregate, or a façade in front of a handler.

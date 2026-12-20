@@ -1,6 +1,6 @@
 ---
 title: "ADR 0011: Setting Up MCP"
-date: 2026-12-15
+date: 2026-12-20
 status: Accepted
 tags: [mcp, model-context-protocol, streamable-http, oauth, cimd, pkce, token-exchange, rfc-8693, zero-trust, audit, skills, mcp-apps, adr]
 ---
@@ -20,6 +20,8 @@ needs at least the protection of ADR 0008, plus a way to tell which agent is cal
 
 - C# SDK 2.x (`ModelContextProtocol`), stateless Streamable HTTP, hosted inside the app's Api
   host and run and tested through Aspire like any endpoint.
+- A tool sits in the file of the use case it exposes, as a nested `Tool` class that validates
+  the command and calls that one handler ([ADR 0003](0003-solution-structure.md#a-use-case)).
 - Tools for actions, resources for read-only data, prompts for workflows. Roots, Sampling and
   Logging are not used.
 - Each server ships its own skill (which tool when, the order of a workflow, what to avoid),

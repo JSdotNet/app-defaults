@@ -1,6 +1,6 @@
 ---
 title: "ADR 0006: Application Layer"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [cqrs, handlers, result-pattern, jsdotnet-results, unions, csharp-15, time-provider, application, adr]
 ---
@@ -17,8 +17,11 @@ tested deterministically.
 ## Decision
 
 **Handlers.** Each use case is a command or query record handled by a hand-rolled handler
-class, registered in DI and called directly by its endpoint. No MediatR or other mediator.
-Handlers carry no HTTP types and return DTOs, never domain entities.
+class, in one file with its response and endpoint
+([ADR 0003](0003-solution-structure.md#a-use-case)). The handler is registered in DI under
+`ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`, and every caller injects
+that interface. No MediatR or other mediator, and no façade in front of a handler. Handlers carry
+no HTTP types and return their use case's own `Response`, never a domain entity.
 
 **Expected outcomes** are the C# 15 union [`Result<T>`](../building-blocks/results.md) of
 `JSdotNet.Results`, matched with an exhaustive `switch`; CS8509 is an error (ADR 0001), so an
@@ -30,7 +33,7 @@ public union Result<TValue>(Ok<TValue>, Failure);
 
 return await handler.Handle(command, ct) switch
 {
-    Ok<OrderDto> ok => TypedResults.Ok(ok.Value),
+    Ok<Response> ok => TypedResults.Ok(ok.Value),
     Failure failure => failure.ToProblem(), // ErrorType chooses the status
 };
 ```
@@ -60,4 +63,5 @@ Existing class-based `Result` types are migrated to the union in this rollout.
 - [C# unions](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union)
 - [TimeProvider](https://learn.microsoft.com/dotnet/standard/datetime/timeprovider-overview)
 - [Building Block: Results](../building-blocks/results.md)
+- ADR 0003: Solution Structure
 - ADR 0007: HTTP API

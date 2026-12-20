@@ -1,8 +1,8 @@
 ---
 title: "ADR 0005: Persistence and Messaging"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
-tags: [persistence, ef-core, migrations, concurrency, messaging, integration-events, outbox, idempotency, adr, data, repository]
+tags: [persistence, ef-core, migrations, concurrency, messaging, integration-events, outbox, idempotency, adr, data, repository, storage]
 ---
 # ADR 0005: Persistence and Messaging
 
@@ -17,9 +17,10 @@ needs depend on the app, so the defaults fix the patterns, not the products.
 
 **Persistence.**
 
-- EF Core is the only data-access library. It lives only in `{Module}.Data.{Provider}`
-  projects (ADR 0003); domain and API projects do not reference it, and mapping is configured
-  outside the entities.
+- EF Core is the only data-access library. It is used only under a module's `Storage/` folder
+  (ADR 0003), or in the [data project](#when-storage-is-a-project-of-its-own) that replaces it,
+  never under `Domain/` or in a use case, and mapping is configured outside the entities. The Api
+  only registers the `DbContext`.
 - Each module owns its schema, migrations and repositories, and never touches another
   module's tables.
 - Each app chooses its database and records the choice in its own ADR; Aspire hosts it
@@ -41,23 +42,41 @@ needs depend on the app, so the defaults fix the patterns, not the products.
 
 ### Data provider
 
-`Company.Product.{Module}.Data.{Provider}` is the only place a module touches its database.
-`{Provider}` names the database the app chose in its own ADR: `Postgres`,
-`SqlServer`, `Cosmos`.
+A module's `Storage/` folder is the only place it touches its database. It sits inside the
+module's own project; folder rules, not a project, keep it out of `Domain/`
+([ADR 0003](0003-solution-structure.md#module)).
 
 #### Layout
 
 ```text
-Company.Product.Orders.Data.Postgres/
-├── Configurations/
-│   └── OrderConfiguration.cs     # IEntityTypeConfiguration<Order>
-├── Migrations/
-├── Outbox/
-│   └── OutboxMessage.cs
-├── OrdersDbContext.cs
-├── OrderRepository.cs            # implements IOrderRepository
-└── OrdersDataModule.cs           # AddOrdersData()
+Company.Product.Orders/
+└── Storage/
+    ├── Migrations/
+    ├── Outbox/
+    │   └── OutboxMessage.cs
+    ├── OrderConfiguration.cs     # IEntityTypeConfiguration<Order>
+    ├── OrderRepository.cs        # implements IOrderRepository
+    └── OrdersDbContext.cs
 ```
+
+In a module with several areas, each aggregate's configuration and repository live in
+`<Area>/Storage/`. The `DbContext`, its migrations and the outbox belong to the whole module and
+stay in `Storage/` at its root.
+
+#### When storage is a project of its own
+
+Only when **two hosts with different technology share the module's domain**, such as an
+on-premises service on SQLite and a cloud service on Cosmos DB. One project would then make each host carry the
+other's provider. Storage moves to `Company.Product.{Module}.Data.{Provider}`, one project per
+technology, named after its database (`Postgres`, `SqlServer`, `Cosmos`):
+
+- It holds what `Storage/` held, and registers the repositories with `Add{Module}Data()` instead of
+  `Add{Module}Module()`.
+- It implements the module's repository ports. The module references neither the project nor any
+  storage package.
+- Each host references the module and its own data project, and composes the two in `Program.cs`.
+
+A second database for tests, or a change of provider, is not a reason for a second project.
 
 #### Mapping and repository
 
@@ -110,7 +129,7 @@ internal sealed class OrderRepository(OrdersDbContext db) : IOrderRepository
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
 model can hold as a number, such as SQL Server, maps `Version` with `IsConcurrencyToken()` and
-increments it in the data project on save, because behaviour never moves the `Version` of an
+increments it in the repository on save, because behaviour never moves the `Version` of an
 `AggregateRoot<TId>`. The golden-setup template's `Item`, not on that base yet, increments an
 `int Version` itself.
 
@@ -132,7 +151,8 @@ increments it in the data project on save, because behaviour never moves the `Ve
   request with its rollback or mitigation.
 - A migration that removes or rewrites data is split so the deploy before it stays
   compatible: expand first, contract in a later release.
-- Query handlers may project straight to DTOs with EF Core; no second data-access library.
+- A query may project straight into its `Response` with EF Core, through a port implemented in
+  `Storage/`; no second data-access library.
 
 ## Consequences
 
@@ -144,6 +164,8 @@ increments it in the data project on save, because behaviour never moves the `Ve
 
 ### Negative
 
+- The module's project references the database provider, so every host of the module carries it
+  until storage is split out.
 - EF Core-only rules out hand-tuned SQL libraries; a hot path uses EF Core raw SQL instead.
 - An outbox table, dispatcher and idempotency store per publishing or consuming module.
 - Fix-forward needs migrations that are safe to run before the code that uses them.

@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-19
+date: 2026-12-20
 status: Accepted
 tags: [arc42, crosscutting-concepts, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -102,8 +102,8 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent
 Decided by [ADR 0007](adr/0007-http-api.md).
 
 - **At the edge**, the built-in minimal-API validation (`AddValidation()`) checks transport
-  shape: required fields, format, simple ranges. A failure is a 400 Problem Details with an
-  `errors` extension.
+  shape from the attributes on the command: required fields, format, simple ranges. A failure is
+  a 400 Problem Details with an `errors` extension.
 - **In the domain**, factories and behaviour methods enforce invariants and state transitions
   and return `Result` ([domain model](#domain-model)). Edge validation never
   stands in for them.
@@ -157,7 +157,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 |---|---|---|
 | Unit | One behaviour in isolation | Concrete domain objects; NSubstitute only for ports |
 | App seam | A requirement scenario, one test each | A use case through its handler in the module's unit test project, ports faked |
-| Architecture | Module and slice boundaries (ADR 0003) | Compiled assemblies |
+| Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
 | E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by Playwright (ADR 0010) |
 
@@ -183,10 +183,11 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   proof. Knockout shows that a rule is load-bearing, not that its limit is right, so a boundary
   (`<` against `<=`) gets ordinary tests at the edge values. The
   [proof recipe](../ai/procedures/proof-proven-domain-rules.md) turns the verdicts into evidence.
-- **Architecture.** NetArchTest rules written as policy: domain code references neither EF Core
-  nor ASP.NET Core; modules reach each other only through `Abstractions` or integration events;
-  the shared kernel depends on no module. Every assembly under test has an `AssemblyReference`
-  marker type. A rule changes in the same pull request as the ADR that changes the policy.
+- **Architecture.** NetArchTest rules written as policy: nothing under `Domain/` uses EF Core,
+  ASP.NET Core, `Storage/` or a use case; modules reach each other only through `Contracts` or
+  integration events; the shared kernel depends on no module. Every assembly under test has an
+  `AssemblyReference` marker type. A rule changes in the same pull request as the ADR that
+  changes the policy.
 - **Integration.** Gray-box: assert on the HTTP response, the persisted state and the emitted
   event, never on private detail. Migrations run for real. Only services outside the app are
   faked.
@@ -207,8 +208,8 @@ aggregate shape is in [domain model](#domain-model).
 [Microsoft C# coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions),
 plus:
 
-- File-scoped namespaces, `using` directives outside them, one type per file, files organized
-  by feature.
+- File-scoped namespaces, `using` directives outside them, one type per file. A use case is the
+  exception: its types nest in one class, in one file ([ADR 0003](adr/0003-solution-structure.md#a-use-case)).
 - Classes are `sealed` unless inheritance is designed.
 - Guard clauses at the top of public methods (`ArgumentNullException.ThrowIfNull`), with
   `nameof` for parameter names.
@@ -217,7 +218,7 @@ plus:
 - Full names, no abbreviations. Comments say why, not what. No commented-out code.
 
 **Domain code** (aggregates, entities, value objects, domain services) also keeps these rules;
-handlers follow them where they fit, while DTOs, configuration and infrastructure are exempt:
+handlers follow them where they fit, while commands, responses, configuration and infrastructure are exempt:
 
 - One level of indentation per method, and no `else`: return early instead.
 - State changes only through behaviour methods; properties have `private set` or `init`.
@@ -230,8 +231,10 @@ handlers follow them where they fit, while DTOs, configuration and infrastructur
 - One dot per line in a chain that walks across objects.
 - A **specification** (`ISpecification<T>`) is used only for a rule with several conditions, a
   rule shared between aggregates, or a rule that is composed with `And`/`Or`/`Not`. A simple
-  invariant is a named [`Guard` rule](#rules-and-results) instead. A specification is named in the ubiquitous language, lives in the feature
-  folder of the aggregate that uses it, and is tested on its own.
+  invariant is a named [`Guard` rule](#rules-and-results) instead. A specification is named in
+  the ubiquitous language, lives in `Domain/` beside the aggregate that uses it, and is tested on
+  its own. An `I…Spec` interface is something else: the [input of a
+  behaviour](adr/0003-solution-structure.md#spec-interfaces).
 
 ## Time
 
@@ -248,7 +251,7 @@ Decided by [ADR 0006](adr/0006-application-layer.md).
 Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the token) and
 [ADR 0007](adr/0007-http-api.md) (the 409).
 
-- Every aggregate has a concurrency token, configured in its `Data.{Provider}` project.
+- Every aggregate has a concurrency token, configured in the module's `Storage/`.
 - Clients read the version with the resource and send it back with every change.
 - A stale write returns 409 Problem Details; the client re-reads and retries or asks the user.
   The server never merges silently or lets the last write win.
@@ -287,7 +290,7 @@ Decided by [ADR 0002](adr/0002-aspire-configuration-and-infrastructure.md) and
 
 ## Domain model
 
-The `DomainModels/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
+The `Domain/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
 objects that hold the module's state and guard its invariants. The approach is in
 [04 Solution Strategy](04-solution-strategy.md#pragmatic-domain-driven-design).
 
@@ -320,7 +323,7 @@ code that enforces it and the test that proves it.
 - **`Effect`** makes a change happen, such as stamping a time. `Apply` takes a `static` lambda.
 
 ```csharp
-namespace Company.Product.Orders.DomainModels;
+namespace Company.Product.Orders.Domain;
 
 public static class OrderRules
 {
@@ -346,7 +349,7 @@ public static class OrderRules
 ### An aggregate root
 
 ```csharp
-namespace Company.Product.Orders.DomainModels;
+namespace Company.Product.Orders.Domain;
 
 public sealed class Order : AggregateRoot<Guid>
 {
@@ -364,14 +367,14 @@ public sealed class Order : AggregateRoot<Guid>
     public static Order Create(Guid customerId, Address shippingAddress) =>
         new(Guid.CreateVersion7()) { CustomerId = customerId, ShippingAddress = shippingAddress };
 
-    public Result<OrderLine> AddLine(Guid productId, int quantity, decimal unitPrice)
+    public Result<OrderLine> AddLine(IAddOrderLineSpec spec)
     {
         if (OrderRules.OnlyADraftChanges.Enforce(Status) is Failure notADraft)
             return notADraft;
-        if (OrderRules.QuantityIsPositive.Enforce(quantity) is Failure notPositive)
+        if (OrderRules.QuantityIsPositive.Enforce(spec.Quantity) is Failure notPositive)
             return notPositive;
 
-        var line = new OrderLine(Guid.CreateVersion7(), productId, quantity, unitPrice);
+        var line = new OrderLine(Guid.CreateVersion7(), spec.ProductId, spec.Quantity, spec.UnitPrice);
         _lines.Add(line);
         return line;
     }
@@ -410,10 +413,12 @@ public sealed class OrderLine : Entity<Guid>
   returns a `Result` or `Result<T>` ([Results](building-blocks/results.md)). Setters are private;
   collections are `IReadOnlyList<T>`.
 - A `Create` factory builds the root when construction needs a rule.
+- A behaviour or factory with more than one data input takes one `I…Spec` interface, which the
+  command implements ([ADR 0003](adr/0003-solution-structure.md#spec-interfaces)).
 - An aggregate references another aggregate by id, never by navigation property.
 - Aggregate methods never call a repository, clock or other infrastructure; the handler
   passes in what they need (the time from `TimeProvider`).
-- The model carries no EF Core attributes; mapping lives in [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider).
+- The model carries no EF Core attributes; mapping lives in [`Storage/`](adr/0005-persistence-and-messaging.md#data-provider).
 - `Version` is the concurrency token (ADR 0005): persistence sets it, behaviour never moves it.
 - Every domain type is named in a `domain/` chapter's `aliases` (ADR 0014).
 
@@ -445,7 +450,7 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 ### Domain events
 
 A domain event records something the business cares about, as a past-tense record the aggregate
-raises with `Raise`. The [Data.{Provider}](adr/0005-persistence-and-messaging.md#data-provider) repository takes them with
+raises with `Raise`. The [repository](adr/0005-persistence-and-messaging.md#data-provider) takes them with
 `DequeueEvents()` and writes the events that cross the module to the outbox in the same
 transaction (ADR 0005).
 
@@ -470,7 +475,7 @@ public static class OrderSpecifications
 ### Tests
 
 Domain behaviour is tested on the entity itself, without doubles, in
-`Company.Product.{Module}.UnitTests/DomainModels/` (ADR 0010). Every rule has a `[ProofFact]`
+`Company.Product.{Module}.UnitTests/Domain/` (ADR 0010). Every rule has a `[ProofFact]`
 that must be PROVEN ([Testing](#testing)), and a rule with a limit has edge-value tests beside it.
 
 ```csharp
@@ -498,7 +503,7 @@ public void Should_AcceptOnlyAPositiveQuantity_When_AddingALine(int quantity, bo
     var order = OrderBuilder.Draft();
 
     // Act
-    var result = order.AddLine(Guid.NewGuid(), quantity, unitPrice: 10m);
+    var result = order.AddLine(new AddOrderLine.Command(order.Id, Guid.NewGuid(), quantity, UnitPrice: 10m, order.Version));
 
     // Assert
     Assert.Equal(accepted, result is Ok<OrderLine>);
@@ -519,7 +524,7 @@ The run writes each verdict to `rule-proofs.json`; the
 | A value object for every primitive | Primitives, checked by the entity |
 | A repository for a child entity | Load the root and go through it |
 | Handlers that set properties directly | Call one domain method and map its `Result` |
-| EF Core attributes or `DbContext` in the model | Mapping in the data project |
+| EF Core attributes or `DbContext` in the model | Mapping in `Storage/` |
 | An invariant as an unnamed `if`, or a `throw` | A named `Guard` or `Effect` rule, refused as a `Result` |
 | A root, entity or domain event with no base type or marker | Derive from its base or implement `IDomainEvent`, or the code level misreads it or leaves it out |
 
@@ -580,8 +585,8 @@ public interface IFileStorage
 public sealed record FileRef(string Container, string Name);
 ```
 
-The port lives in the module; the Azure Blob Storage adapter lives beside the module's data
-project, as `Company.Product.{Module}.Data.Blob`, and is hosted locally through Aspire:
+The port lives in the module and the Azure Blob Storage adapter in its `Storage/` folder. Aspire
+hosts the storage locally:
 
 ```csharp
 var blobs = builder.AddAzureStorage("storage").RunAsEmulator().AddBlobs("orders-files");

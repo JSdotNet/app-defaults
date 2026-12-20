@@ -13,7 +13,9 @@
 | # | Step (one pull request) | Depends on | Proof | Doc id |
 |---|---|---|---|---|
 | 1 | Add Central Package Management and lock files | — | Locked restore passes in CI | 0001-platform-and-build |
-| 2 | Move the Orders feature into its module's feature slice | 1 | Orders tests pass unchanged | 0003-solution-structure |
+| 2 | Rename `DomainModels/` to `Domain/` and `Orders.Abstractions` to `Orders.Contracts` | 1 | Build and Orders tests pass unchanged | 0003-solution-structure |
+| 3 | Fold `Orders.Data.Postgres` into `Orders/Storage/`, with folder rules in the architecture tests | 2 | Architecture and integration tests pass | 0005-persistence-and-messaging |
+| 4 | Turn `SubmitOrder` into one file: command, response, handler and endpoint | 3 | Its tests pass with only the type names changed | 0003-solution-structure |
 
 ## Risks
 | Risk | Mitigation |
@@ -32,7 +34,7 @@
 
 ## Rules of thumb
 
-- One module or feature slice at a time; the old and new shape may coexist between steps,
-  never inside one slice.
+- One module or use case at a time; the old and new shape may coexist between steps,
+  never inside one use case.
 - Tests move with the code they cover and pass before the old code is deleted.
 - A performance-sensitive path gets a measurement before and after its step.

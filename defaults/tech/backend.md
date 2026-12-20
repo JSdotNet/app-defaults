@@ -1,6 +1,6 @@
 ---
 title: "Backend Technologies"
-date: 2026-12-19
+date: 2026-12-20
 status: Accepted
 tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain]
 ---
@@ -13,7 +13,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 - **Rating:** adopted · **Version:** 11.0.0 (`Microsoft.AspNetCore.OpenApi`)
 - **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
-- **Used for:** endpoint classes per feature slice, built-in `AddValidation()`, native OpenAPI
+- **Used for:** an endpoint in each use case's file, built-in `AddValidation()`, native OpenAPI
   with Scalar in development, and Problem Details for every error.
 - **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
 
@@ -21,15 +21,16 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 - **Rating:** adopted · **Version:** 11.0.0
 - **Depends on:** [.NET](shared.md#net)
-- **Used for:** all data access, only in `{Module}.Data.{Provider}` projects. The provider
-  package is the app's choice.
+- **Used for:** all data access, only under a module's `Storage/` folder, or the
+  [data project](../arc42/adr/0005-persistence-and-messaging.md#when-storage-is-a-project-of-its-own)
+  that replaces it. The provider package is the app's choice.
 - **Why:** [ADR 0005](../arc42/adr/0005-persistence-and-messaging.md).
 
 ## Microsoft.Extensions.Validation
 
 - **Rating:** adopted · **Version:** 11.0.0 (in the ASP.NET Core shared framework)
 - **Depends on:** [.NET](shared.md#net)
-- **Used for:** edge validation in the Api and in Blazor forms: `[ValidatableType]` models and one
+- **Used for:** edge validation of commands and queries and in Blazor forms: `[ValidatableType]` models and one
   `AddValidation()` call per assembly. `JSdotNet.Validation` puts a domain rule on a form with
   `[Rule<T>]`.
 - **Why:** [ADR 0007](../arc42/adr/0007-http-api.md),

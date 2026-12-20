@@ -1,6 +1,6 @@
 ---
 title: "ADR 0015: Immutable Domain Layer"
-date: 2026-12-17
+date: 2026-12-20
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, domain-events, decider, time-provider, concurrency, adr]
 ---
@@ -15,7 +15,7 @@ of `void` mutators, each a chance to leave the object half-changed when a rule f
 stamp a time from an ambient clock, or to forget an event. There is no before state to diff,
 undo or audit, and a shared instance is unsafe across threads.
 
-Everything around the domain is already immutable: commands, queries and DTOs are records
+Everything around the domain is already immutable: commands, queries and responses are records
 (ADR 0006), and domain events and value objects are records (chapter 08, domain model). C# records, `init`
 accessors, `with` and `System.Collections.Immutable` make an immutable aggregate cheap to write.
 Retrofitting immutability onto a mature mutable model costs a rewrite; starting with it costs
@@ -89,10 +89,11 @@ written out by hand, with a `Result<T>` whose cases are its own.
 ### Example
 
 The aggregate: a private constructor, a factory, behaviours that return the new state with its
-pending events, and equality by `Id`.
+pending events, and equality by `Id`. `AddLine` takes its input as a
+[spec](0003-solution-structure.md#spec-interfaces).
 
 ```csharp
-namespace Company.Product.Orders.DomainModels;
+namespace Company.Product.Orders.Domain;
 
 public sealed record Order : IAggregateRoot
 {
@@ -118,18 +119,21 @@ public sealed record Order : IAggregateRoot
             ? new Invalid("id", "An order and its customer need ids.")
             : new Ok<Order>(new(id, customerId, shippingAddress, OrderStatus.Draft, [], version: 0));
 
-    // The Data project rehydrates through the same constructor, so stored state is checked too.
+    // Storage rehydrates through the same constructor, so stored state is checked too.
     public static Order Restore(Guid id, Guid customerId, Address shippingAddress,
                                 OrderStatus status, ImmutableArray<OrderLine> lines, uint version) =>
         new(id, customerId, shippingAddress, status, lines, version);
 
     // Returns the new root, not the line; the caller reads the line from it.
-    public Result<Order> AddLine(Guid productId, int quantity, decimal unitPrice)
+    public Result<Order> AddLine(IAddOrderLineSpec spec)
     {
         if (Status != OrderStatus.Draft) return new Invalid("status", "A submitted order cannot change.");
-        if (quantity <= 0) return new Invalid("quantity", "Quantity must be positive.");
+        if (spec.Quantity <= 0) return new Invalid("quantity", "Quantity must be positive.");
 
-        return new Ok<Order>(Checked(this with { Lines = Lines.Add(new OrderLine(productId, quantity, unitPrice)) }));
+        return new Ok<Order>(Checked(this with
+        {
+            Lines = Lines.Add(new OrderLine(spec.ProductId, spec.Quantity, spec.UnitPrice)),
+        }));
     }
 
     public Result<Order> Submit(DateTimeOffset now)
@@ -160,26 +164,34 @@ public sealed record Order : IAggregateRoot
 ```
 
 The use case is the only place the reference moves: load, call the pure domain, save with the
-expected version, and pass every other outcome through.
+expected version, and pass every other outcome through. Its endpoint is left out here.
 
 ```csharp
-namespace Company.Product.Orders.Features.SubmitOrder;
+namespace Company.Product.Orders;
 
-internal sealed class SubmitOrderHandler(IOrderRepository orders, TimeProvider time)
+public static class SubmitOrder
 {
-    public async Task<Result<OrderDto>> Handle(SubmitOrder command, CancellationToken ct)
-    {
-        if (await orders.GetByIdAsync(command.OrderId, ct) is not { } loaded) return new NotFound();
-        if (loaded.Version != command.Version) return new Conflict(); // the client read a stale order
+    public sealed record Command(Guid OrderId, uint Version);
 
-        switch (loaded.Submit(time.GetUtcNow()))
+    public sealed record Response(Guid Id, decimal Total);
+
+    internal sealed class Handler(IOrderRepository orders, TimeProvider time)
+        : ICommandHandler<Command, Response>
+    {
+        public async Task<Result<Response>> Handle(Command command, CancellationToken ct)
         {
-            case Ok<Order> ok:
-                var saved = await orders.SaveAsync(ok.Value, expectedVersion: loaded.Version, ct);
-                return saved ? new Ok<OrderDto>(OrderDto.From(ok.Value)) : new Conflict();
-            case Invalid invalid: return invalid;
-            case NotFound notFound: return notFound;
-            case Conflict conflict: return conflict;
+            if (await orders.GetByIdAsync(command.OrderId, ct) is not { } loaded) return new NotFound();
+            if (loaded.Version != command.Version) return new Conflict(); // the client read a stale order
+
+            return loaded.Submit(time.GetUtcNow()) switch
+            {
+                Ok<Order> ok => await orders.SaveAsync(ok.Value, expectedVersion: loaded.Version, ct)
+                    ? new Ok<Response>(new(ok.Value.Id, ok.Value.Total))
+                    : new Conflict(),
+                Invalid invalid => invalid,
+                NotFound notFound => notFound,
+                Conflict conflict => conflict,
+            };
         }
     }
 }
@@ -199,15 +211,15 @@ public interface IOrderRepository
 | Layer (ADR 0003) | Holds | Changes from the mutable default |
 |---|---|---|
 | The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
-| Module `DomainModels/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
-| Module `Features/` handlers (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
-| `{Module}.Data.{Provider}` (ADR 0005) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
-| API, frontend | Unchanged | Still records and DTOs only |
+| Module `Domain/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
+| The use case's `Handler` (ADR 0006) | Load, call one behaviour, save with expected version | Holds both states; passes `now` and new ids |
+| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the outbox write | Saves a new instance, not a tracked one; drains `PendingEvents` instead of clearing a list |
+| Endpoints, frontend | Unchanged | Still commands, queries and responses only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
 changed, so the repository decides per aggregate:
 
-- **Explicit mapping (default).** The Data project loads a persistence row with
+- **Explicit mapping (default).** `Storage/` loads a persistence row with
   `AsNoTracking`, rehydrates through `Restore`, and on save maps `next` onto a row whose
   original `Version` is `expectedVersion`, so EF Core's concurrency check compares the right
   token. The domain stays free of EF Core shapes.
@@ -256,7 +268,7 @@ small Roslyn rule that flags any discarded `Result<T>` from an `IAggregateRoot`.
 | Alternative | Why not the default |
 |---|---|
 | Mutable rich aggregates (chapter 08 today) | Half-applied mutation, no before state, ambient clock reads creep in; kept as the default for existing apps |
-| Immutable DTOs and commands only, mutable domain | The cheap partial step for an existing app; for a new app it leaves the core problems in the domain |
+| Immutable responses and commands only, mutable domain | The cheap partial step for an existing app; for a new app it leaves the core problems in the domain |
 | Full decider and event sourcing everywhere | Strongest guarantees, but forces an event store and projections on modules that need neither; offered per module under rule 7 |
 | F# domain project | Immutability by default, but splits the stack and tooling of a C#-only default (ADR 0001) |
 
