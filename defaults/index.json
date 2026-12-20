@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-19T16:00:00Z",
+  "generated": "2026-12-20T04:30:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -50,7 +50,7 @@
     {
       "id": "0003-solution-structure",
       "title": "ADR 0003: Solution Structure",
-      "description": "Prescribes one solution shape: a modular monolith with feature slices per module, .slnx only, root tests/ only and Data.{Provider} project naming. It carries the module shell: its projects, layout, a feature slice and project properties.",
+      "description": "Prescribes one solution shape: a modular monolith with one file per use case, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces and wire records, .slnx only and root tests/ only. It carries the module shell: its projects, layout, a use case, spec interfaces and project properties.",
       "category": "adrs",
       "relativePath": "arc42/adr/0003-solution-structure.md",
       "tags": [
@@ -64,7 +64,10 @@
         "adr",
         "module",
         "cqrs",
-        "abstractions",
+        "contracts",
+        "use-case",
+        "spec-interface",
+        "storage",
         "c4",
         "csproj"
       ]
@@ -92,7 +95,7 @@
     {
       "id": "0005-persistence-and-messaging",
       "title": "ADR 0005: Persistence and Messaging",
-      "description": "Prescribes EF Core only in Data.{Provider} projects, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the Data.{Provider} shell: layout, mapping and repository.",
+      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the storage shell: layout, mapping and repository.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005-persistence-and-messaging.md",
       "tags": [
@@ -106,7 +109,8 @@
         "idempotency",
         "adr",
         "data",
-        "repository"
+        "repository",
+        "storage"
       ]
     },
     {
@@ -130,7 +134,7 @@
     {
       "id": "0007-http-api",
       "title": "ADR 0007: HTTP API",
-      "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: endpoint classes and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0007-http-api.md",
       "tags": [
@@ -364,7 +368,7 @@
     {
       "id": "02-constraints",
       "title": "02 Constraints",
-      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in Data.{Provider} projects and Azure as the target deployed by aspire deploy.",
+      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in a module's Storage/ folder and Azure as the target deployed by aspire deploy.",
       "category": "designs",
       "relativePath": "arc42/02-constraints.md",
       "tags": [
@@ -379,7 +383,7 @@
     {
       "id": "04-solution-strategy",
       "title": "04 Solution Strategy",
-      "description": "Maps each goal to its approach — one modular-monolith shape with feature slices, Result<T> handlers, pragmatic domain-driven design — and the path for extracting a module.",
+      "description": "Maps each goal to its approach — one modular-monolith shape with one file per use case, Result<T> handlers, pragmatic domain-driven design — and the path for extracting a module.",
       "category": "designs",
       "relativePath": "arc42/04-solution-strategy.md",
       "tags": [

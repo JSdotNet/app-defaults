@@ -1,6 +1,6 @@
 ---
 title: "ADR 0007: HTTP API"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, adr, api, endpoints]
 ---
@@ -15,13 +15,13 @@ were there for.
 
 ## Decision
 
-**Endpoints.** Minimal APIs, organized as endpoint classes per feature slice (ADR 0003): each
-maps its routes and calls one handler (ADR 0006). Controllers are not used. Native OpenAPI
+**Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0003): each
+maps its route and calls one handler (ADR 0006). Controllers are not used. Native OpenAPI
 generates an OpenAPI 3.2 document and Scalar renders it in development.
 
 **Validation.** Transport validation runs at the edge with the built-in minimal-API validation
-(`builder.Services.AddValidation()`, including async DataAnnotations validation). Business
-invariants live in the domain model.
+(`AddValidation()`, including async DataAnnotations validation), from the attributes on the
+command or query. Business invariants live in the domain model.
 
 **Errors.** Every non-success response is RFC 9457 Problem Details with `type`, `title`,
 `status`, `detail` and `traceId`. Expected outcomes map from `Result<T>` in one exhaustive
@@ -43,46 +43,48 @@ document; no hand-written HTTP client duplicates a contract.
 
 ### Api
 
-`Company.Product.{Module}.Api` is a module's HTTP edge and its host. It binds and
-validates the request, calls one handler, and maps the `Result<T>` into a response.
+`Company.Product.{Module}.Api` is a module's host. It composes the module, puts its endpoints on
+one route group and sets the policies of that group. The endpoints themselves sit in the module,
+each in its use case's file.
 
 #### Layout
 
 ```text
 Company.Product.Orders.Api/
-├── Features/
-│   ├── SubmitOrder/SubmitOrderEndpoint.cs
-│   └── GetOrderById/GetOrderByIdEndpoint.cs
-├── OrdersRoutes.cs           # the /orders route group: tags, auth, rate limits
+├── OrdersRoutes.cs           # MapOrdersRoutes(): the /orders group, its tags, auth, rate limits
 ├── Program.cs
 └── appsettings.json
 ```
 
-#### Endpoint class
+#### Endpoint
 
-One class per feature slice, named after it, mapping its routes on the module's group.
+The use-case class maps its own route on the module's group, with a `Map{UseCase}` extension
+method and a private `Endpoint` method:
 
 ```csharp
-namespace Company.Product.Orders.Api.Features.SubmitOrder;
-
-public static class SubmitOrderEndpoint
+// in SubmitOrder.cs, inside public static class SubmitOrder
+public static RouteGroupBuilder MapSubmitOrder(this RouteGroupBuilder orders)
 {
-    public static RouteGroupBuilder MapSubmitOrder(this RouteGroupBuilder orders)
-    {
-        orders.MapPost("/{id:guid}/submit", Handle).WithName("SubmitOrder");
-        return orders;
-    }
-
-    private static async Task<IResult> Handle(
-        Guid id, SubmitOrderRequest request,
-        ICommandHandler<SubmitOrderCommand, OrderDto> handler, CancellationToken ct) =>
-        await handler.Handle(new SubmitOrderCommand(id, request.Version), ct) switch
-        {
-            Ok<OrderDto> ok => TypedResults.Ok(ok.Value),
-            Failure failure => failure.ToProblem(),
-        };
+    orders.MapPost("/submit", Endpoint).WithName(nameof(SubmitOrder)).Produces<Response>();
+    return orders;
 }
+
+private static async Task<IResult> Endpoint(
+    Command command, ICommandHandler<Command, Response> handler, CancellationToken ct) =>
+    await handler.Handle(command, ct) switch
+    {
+        Ok<Response> ok => TypedResults.Ok(ok.Value),
+        Failure failure => failure.ToProblem(),
+    };
 ```
+
+- The endpoint binds the `Command` itself as the request body, so there is no request type to map
+  and the attributes on `Command` are what the edge validates. The ids travel in the command.
+- A `Query` binds with `[AsParameters]` from the route and the query string:
+  `MapGet("/{orderId:guid}", Endpoint)`.
+- `AddValidation()` is source-generated per assembly and covers only the endpoints mapped in that
+  assembly. `Add{Module}Module` makes the call; one in the Api alone skips every module endpoint
+  in silence.
 
 #### Program.cs
 
@@ -90,18 +92,23 @@ public static class SubmitOrderEndpoint
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<OrdersDbContext>("orders-db");
-builder.Services.AddOrdersModule().AddOrdersData();
-builder.Services.AddValidation();
+builder.Services.AddOrdersModule();
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = type =>
+    type.Type.DeclaringType is { } useCase
+        ? useCase.Name + type.Type.Name                      // SubmitOrderCommand
+        : OpenApiOptions.CreateDefaultSchemaReferenceId(type));
 
 var app = builder.Build();
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
-app.MapGroup("/orders").WithTags("Orders").MapSubmitOrder().MapGetOrderById();
+app.MapOrdersRoutes();
 app.MapOpenApi();
 app.Run();
 ```
+
+The schema id is set because OpenAPI names a schema after its type alone. Without it the
+`Command` of every use case becomes one schema, and the generated clients are wrong.
 
 #### Rules
 
@@ -110,7 +117,10 @@ app.Run();
   (ADR 0006).
 - Authorization, rate limiting and tags are set on the route group; the fallback policy
   requires an authenticated user (ADR 0008).
-- `Program.cs` composes the module, its `Data.{Provider}` and ServiceDefaults, nothing more.
+- `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
+  nothing more. A module with a separate
+  [data project](0005-persistence-and-messaging.md#when-storage-is-a-project-of-its-own) adds that,
+  and a host whose module sends another module's commands adds that module.
 - Background services of the module run here, as hosted services.
 - Integration tests host this project in-process with `WebApplicationFactory` (ADR 0010).
 
@@ -127,10 +137,13 @@ app.Run();
 - Rules that need services or cross-field logic must fit async DataAnnotations or move into
   the handler or domain.
 - Client generators must support OpenAPI 3.2.
+- Every host needs the schema id rule, and every module its own `AddValidation()` call; leaving
+  one out compiles.
 
 ## References
 
 - [Minimal APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/overview)
 - [OpenAPI in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview)
 - [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)
+- ADR 0003: Solution Structure
 - ADR 0006: Application Layer

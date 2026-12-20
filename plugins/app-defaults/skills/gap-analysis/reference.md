@@ -4,8 +4,9 @@
 
 | # | Area | The repository | The default | Doc id | Priority |
 |---|---|---|---|---|---|
-| 1 | Solution shape | Layered `Domain`/`Application`/`Infrastructure` projects | Modular monolith with feature slices; a small app has one module | `0003-solution-structure` | High |
-| 2 | Build policy | No lock files | Central Package Management with lock files and a locked restore in CI | `0001-platform-and-build` | High |
+| 1 | Solution shape | Layered `Domain`/`Application`/`Infrastructure` projects | Modular monolith with one file per use case; a small app has one module | `0003-solution-structure` | High |
+| 2 | Module layout | `{Module}.Abstractions` with DTOs and service ports, `{Module}.Data.{Provider}` for one host, handlers split from their endpoints | `{Module}.Contracts`, `Domain/` and `Storage/` folders in the module, one file per use case | `0003-solution-structure` | High |
+| 3 | Build policy | No lock files | Central Package Management with lock files and a locked restore in CI | `0001-platform-and-build` | High |
 
 Areas to cover: solution shape, module layout, API, persistence, configuration and secrets,
 observability, security, frontend, tests, build policy, agent setup.

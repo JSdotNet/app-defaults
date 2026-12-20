@@ -1,6 +1,6 @@
 ---
 title: "ADR 0010: Testing"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
@@ -49,7 +49,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
 doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
-time. Architecture tests enforce the module and slice boundaries of ADR 0003.
+time. Architecture tests enforce the module and folder boundaries of ADR 0003.
 
 **Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
 [`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN

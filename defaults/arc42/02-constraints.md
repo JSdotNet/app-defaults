@@ -1,6 +1,6 @@
 ---
 title: "02 Constraints"
-date: 2026-12-15
+date: 2026-12-20
 status: Accepted
 tags: [arc42, constraints, dotnet, aspire, ef-core, azure]
 ---
@@ -14,7 +14,7 @@ framework) in its own ADRs.
 |---|---|---|
 | .NET | The newest GA .NET and its C# version (today .NET 11, C# 15), pinned in `global.json`; Central Package Management with lock files; warnings as errors | ADR 0001 |
 | Aspire | Aspire 17 for every app: a `Microsoft.NET.Sdk` AppHost with `Aspire.Hosting.Dotnet` and `AddDotnetProject`, run with `aspire run`, deployed with `aspire deploy` | ADR 0002 |
-| EF Core | The only data-access library, only inside `{Module}.Data.{Provider}` projects; the provider is the app's choice | ADR 0005 |
+| EF Core | The only data-access library, only under a module's `Storage/` folder; the provider is the app's choice | ADR 0005 |
 | Azure | The deployment target: `aspire publish` generates the Bicep, `aspire deploy` applies it, managed identity wherever the target supports it; no second IaC tool and no portal change | ADR 0002 |
 
 ## Consequences for a project

@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Results"
-date: 2026-12-19
+date: 2026-12-20
 status: Accepted
 tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, problem-details, analyzers, jsdotnet-results]
 ---
@@ -27,7 +27,7 @@ public union Result<TValue>(Ok<TValue>, Failure);
 Return the value, the error or the errors; each converts to its case:
 
 ```csharp
-return new OrderDto(order.Id);                                                // Ok<OrderDto>
+return new Response(order.Id);                                                // Ok<Response>
 return Error.NotFound("orders.order.not-found", "The order does not exist."); // Failure, one error
 return errors.ToImmutable();                                                  // Failure, an ImmutableArray<Error>
 ```
@@ -44,7 +44,7 @@ an error ([ADR 0001](../adr/0001-platform-and-build.md)), so a missing arm does 
 ```csharp
 return result switch
 {
-    Ok<OrderDto> ok => TypedResults.Ok(ok.Value),
+    Ok<Response> ok => TypedResults.Ok(ok.Value),
     Failure failure => failure.ToProblem(),
 };
 ```
