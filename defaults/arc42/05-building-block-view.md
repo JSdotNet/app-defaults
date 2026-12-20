@@ -60,7 +60,7 @@ Company.Product/
 | Results | The `Result` union every layer returns, its errors and their HTTP status | [building-blocks/results.md](building-blocks/results.md) |
 | Handler pipeline | The decorators around every handler: tracing, validation, errors, unit of work, events | [building-blocks/handler-pipeline.md](building-blocks/handler-pipeline.md) |
 | Api | The module's host: its route group, policies, Problem Details, OpenAPI | [ADR 0007 Api](adr/0007-http-api.md#api) |
-| Storage | EF Core persistence, migrations and the outbox of one module, in its `Storage/` folder | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
+| Storage | EF Core persistence of one module, in its `Storage/` folder: repositories, read ports, migrations, the unit of work, and an outbox when a handler is `[Durable]` | [ADR 0005 Data provider](adr/0005-persistence-and-messaging.md#data-provider) |
 | AppHost and ServiceDefaults | The Aspire model of every resource, locally and in Azure; telemetry, health checks, service discovery and resilience for every service | [ADR 0002 AppHost](adr/0002-aspire-configuration-and-infrastructure.md#apphost), [ADR 0004 ServiceDefaults](adr/0004-observability-and-resilience.md#servicedefaults) |
 | Test harness | `Fake*` adapters and harness services that stand in for external systems | [ADR 0010 Test harness](adr/0010-testing.md#test-harness) |
 | Notifications | Stored notifications sent and retried by a background worker | [08 Notifications](08-crosscutting-concepts.md#notifications) |
@@ -105,6 +105,7 @@ flowchart TD
 | Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
 | Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
 | Spec interface | `I{Behaviour}Spec` in `Contracts` | `IAddOrderLineSpec` |
+| Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries | `IOrderRepository`, `IOrderReads` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
 | Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
 | Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
@@ -119,4 +120,6 @@ flowchart TD
 - Business logic in an endpoint, handler or repository.
 - One `Contracts` project for the whole solution.
 - A `DataTransferObjects/` folder, a mapper per aggregate, or a façade in front of a handler.
+- A query handler that loads an aggregate, or a repository that opens its own transaction.
+- An outbox in a module that has no `[Durable]` handler.
 - A handler registered outside the pipeline, or a caller that validates a command itself.

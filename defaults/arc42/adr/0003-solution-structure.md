@@ -44,7 +44,7 @@ its storage and its public contract.
 
 | Project | Holds | References |
 |---|---|---|
-| `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
+| `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository and read ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
 | `Company.Product.{Module}.Contracts` | The commands and queries other code sends, `I…Spec` interfaces and wire records, nothing else | Framework and `Microsoft.Extensions.Validation` only |
 
 The [Api](0007-http-api.md#api) hosts the module. The module is a class library that maps endpoints;
@@ -63,7 +63,8 @@ src/Orders/
 │   ├── AddOrderLine.cs               # one file per use case
 │   ├── GetOrderById.cs
 │   ├── SubmitOrder.cs
-│   ├── IOrderRepository.cs           # port, implemented in Storage/
+│   ├── IOrderReads.cs                # port for queries, implemented in Storage/
+│   ├── IOrderRepository.cs           # port for commands, implemented in Storage/
 │   ├── OrdersTelemetry.cs            # ActivitySource and Meter for the module
 │   └── OrdersModule.cs               # AddOrdersModule()
 └── Company.Product.Orders.Contracts/
@@ -209,6 +210,7 @@ public static class OrdersModule
     public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
         .AddValidation() // generated per assembly, so the module that holds the commands calls it
         .AddScoped<IOrderRepository, OrderRepository>()
+        .AddScoped<IOrderReads, OrderReads>()
         .AddScoped<OrdersUnitOfWork>()
         .AddHandlers<OrdersUnitOfWork>(handlers => handlers
             .AddScoped<ICommandHandler<AddOrderLine.Command, AddOrderLine.Response>, AddOrderLine.Handler>()
@@ -218,7 +220,8 @@ public static class OrdersModule
 ```
 
 `AddHandlers` wraps every handler in the
-[pipeline](../building-blocks/handler-pipeline.md#registration).
+[pipeline](../building-blocks/handler-pipeline.md#registration). A module that reacts to its domain
+events registers those handlers through `AddEventHandlers` on the same page.
 
 #### Project properties
 
@@ -251,13 +254,15 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
   `[ValidatableType]` and carries the validation attributes.
 - A use-case class holds one handler. Its endpoint and its tool call that handler and no
   other; no mediator.
+- A command handler loads and saves through a repository. A query handler reads through a read port
+  ([ADR 0005](0005-persistence-and-messaging.md#read-side)).
 - A `Response` never carries a domain or EF Core type, and no use case returns another's.
 - `.Contracts` holds commands, queries and their responses, specs and wire records; no service
   interface and no logic besides its `AddValidation()` call.
 - Nothing under `Domain/` uses EF Core, ASP.NET Core, MCP, `Storage/` or a use case. Only
   `Storage/`, or the data project that replaces it, uses EF Core.
 - One `Add{Module}Module` registers every handler of the module under its interface, inside
-  `AddHandlers`, with its repositories and unit of work.
+  `AddHandlers`, with its repositories, read ports and unit of work.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
   named after it (ADR 0004).
 - Every production project except `Contracts` has a `<Description>`; the main project has

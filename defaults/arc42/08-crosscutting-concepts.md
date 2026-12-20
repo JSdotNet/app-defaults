@@ -41,8 +41,8 @@ is watched).
 
 ## Idempotency
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (at-least-once delivery,
-idempotent consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoints).
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (at-least-once delivery
+to durable handlers and event consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoints).
 
 - A command endpoint with an expensive or externally visible side effect is idempotent:
   payments, registrations and invitations, webhook-triggered commands, and any endpoint a
@@ -51,7 +51,7 @@ idempotent consumers) and [ADR 0007](adr/0007-http-api.md) (the command endpoint
   outcome to return the same result for a duplicate.
 - Duplicate detection survives a restart, and sits at the application boundary, never only in
   the UI.
-- Every message consumer and background job is idempotent.
+- Every `[Durable]` event handler, message consumer and background job is idempotent.
 - No retry is added to a command that is not idempotent yet.
 
 ## API versioning
@@ -85,7 +85,7 @@ Decided by [ADR 0004](adr/0004-observability-and-resilience.md) (diagnostic logs
 
 ## Background jobs
 
-Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent consumers),
+Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the optional outbox),
 [ADR 0004](adr/0004-observability-and-resilience.md) (telemetry, resilience) and
 [ADR 0008](adr/0008-security.md) (worker identity).
 
@@ -93,8 +93,9 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (outbox, idempotent
   transport stay in that host or its adapter. A job orchestrates and holds no domain rule.
 - A job changes state by calling a command handler, from one DI scope per item, so it goes through the
   same [pipeline](building-blocks/handler-pipeline.md#callers) as an endpoint.
-- Work that must survive a restart goes through the outbox or a durable queue, never an
-  in-memory list.
+- Work that must survive a restart is a row written with the change that caused it, or a message in a
+  durable queue, never an in-memory list. A reaction to a domain event gets its row by marking the
+  handler `[Durable]`.
 - Every job is idempotent and honours its `CancellationToken` end to end; a loop always has a
   delay or backoff.
 - Retries live at the job runner or the adapter; repeated failures go to a dead-letter or
@@ -259,6 +260,8 @@ Decided by [ADR 0005](adr/0005-persistence-and-messaging.md) (the token) and
 [ADR 0007](adr/0007-http-api.md) (the 409).
 
 - Every aggregate has a concurrency token, configured in the module's `Storage/`.
+- A command is one transaction. A stale write rolls back everything the command and its in-process
+  reactions wrote.
 - Clients read the version with the resource and send it back with every change.
 - A stale write returns 409 Problem Details; the client re-reads and retries or asks the user.
   The server never merges silently or lets the last write win.
@@ -459,8 +462,10 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 A domain event records something the business cares about, as a past-tense record the aggregate
 raises with `Raise`. The repository hands each aggregate it saves to the unit of work, and the
 [handler pipeline](building-blocks/handler-pipeline.md#unit-of-work-and-events) passes its events to
-their handlers inside the same transaction. An event that crosses the module goes to the outbox in
-that transaction too ([ADR 0005](adr/0005-persistence-and-messaging.md)).
+their handlers inside the same transaction, so a reaction commits with the command. Only a handler
+marked [`[Durable]`](building-blocks/handler-pipeline.md#durable-event-handlers) runs after the commit,
+from an outbox row; a module without one has no outbox
+([ADR 0005](adr/0005-persistence-and-messaging.md)).
 
 ```csharp
 public sealed record OrderSubmitted(Guid OrderId, Guid CustomerId, decimal Total, DateTimeOffset OccurredAt)
@@ -604,6 +609,8 @@ api.WithReference(blobs);
 ### Rules
 
 - Application code depends only on `IFileStorage`; no SDK type crosses the port.
+- A file cannot join the database transaction, so no handler writes one inside it;
+  [ADR 0005](adr/0005-persistence-and-messaging.md#inside-the-transaction) says when it is written.
 - File metadata (owner, name, size, content type, `FileRef`) lives in the module's own
   database; the blob holds only the bytes.
 - Blob names are generated (a `Guid`), never the uploaded file name.

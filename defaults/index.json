@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T06:00:00Z",
+  "generated": "2026-12-20T08:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -95,7 +95,7 @@
     {
       "id": "0005-persistence-and-messaging",
       "title": "ADR 0005: Persistence and Messaging",
-      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the storage shell: layout, mapping and repository.",
+      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, one transaction per command that repositories enlist in and domain events are handled inside, an outbox and integration events only for a [Durable] handler, and queries that project through a read port. It carries the storage shell: layout, mapping, repository, read port and outbox.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005-persistence-and-messaging.md",
       "tags": [
@@ -103,10 +103,14 @@
         "ef-core",
         "migrations",
         "concurrency",
+        "unit-of-work",
+        "transactions",
+        "domain-events",
         "messaging",
         "integration-events",
         "outbox",
         "idempotency",
+        "read-model",
         "adr",
         "data",
         "repository",
@@ -454,7 +458,7 @@
     {
       "id": "handler-pipeline",
       "title": "Building Block: Handler Pipeline",
-      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — with the Decorate helper that registers them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, and how endpoints, tools and jobs call through it.",
+      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — with the Decorate helper that registers them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, [Durable] event handlers with their outbox dispatcher, and how endpoints, tools and jobs call through it.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/handler-pipeline.md",
       "tags": [
@@ -469,6 +473,7 @@
         "errors",
         "unit-of-work",
         "domain-events",
+        "outbox",
         "dependency-injection",
         "jsdotnet-validation"
       ]

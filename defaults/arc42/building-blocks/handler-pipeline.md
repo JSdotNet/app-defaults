@@ -2,7 +2,7 @@
 title: "Building Block: Handler Pipeline"
 date: 2026-12-20
 status: Accepted
-tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation, rules, tracing, errors, unit-of-work, domain-events, dependency-injection, jsdotnet-validation]
+tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation, rules, tracing, errors, unit-of-work, domain-events, outbox, dependency-injection, jsdotnet-validation]
 ---
 # Building Block: Handler Pipeline
 
@@ -25,7 +25,7 @@ flowchart LR
 | Validation | Checks the attributes on the command or query, before anything loads | One error per refused member: the rule's own, or `Error.Validation` keyed by the member |
 | Errors | Catches and logs an unexpected exception | `Error.Unexpected`, with no detail of the exception |
 | Unit of work | Runs the command in one transaction: commits on `Ok`, rolls back on a `Failure` or an exception | Never its own |
-| Events | Hands the domain events the command raised to their handlers, inside the transaction | The first one an event handler returns, which rolls the command back |
+| Events | Hands the domain events the command raised to their handlers, inside the transaction; for a [durable](#durable-event-handlers) one it writes an outbox row instead | The first one an event handler returns, which rolls the command back |
 
 A query changes nothing, so it skips the last two.
 
@@ -54,14 +54,18 @@ A module registers its handlers inside `AddHandlers`, which wraps each one:
 ```csharp
 public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
     .AddValidation() // generated per assembly, so every module makes its own call
+    .AddScoped<IOrderRepository, OrderRepository>()
+    .AddScoped<IOrderReads, OrderReads>()
     .AddScoped<OrdersUnitOfWork>()
-    .AddScoped<IDomainEventHandler<OrderSubmitted>, ReserveStock>() // an event handler is not decorated
+    .AddEventHandlers<OrdersUnitOfWork>(handlers => handlers // an event handler is not decorated
+        .AddScoped<IDomainEventHandler<OrderSubmitted>, CountOrder>()             // in the transaction
+        .AddScoped<IDomainEventHandler<OrderSubmitted>, PublishOrderSubmitted>()) // [Durable], after the commit
     .AddHandlers<OrdersUnitOfWork>(handlers => handlers
         .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>()
         .AddScoped<IQueryHandler<GetOrderById.Query, GetOrderById.Response>, GetOrderById.Handler>());
 ```
 
-`Decorate` does what MediatR or Scrutor would be added for:
+`AddEventHandlers` is under [Durable event handlers](#durable-event-handlers). `Decorate` does what MediatR or Scrutor would be added for:
 
 ```csharp
 namespace Company.Product.Core;
@@ -270,6 +274,12 @@ public interface IUnitOfWork
     IReadOnlyList<IDomainEvent> DequeueEvents();
 }
 
+// The unit of work of a module with a durable event handler.
+public interface IOutboxUnitOfWork : IUnitOfWork
+{
+    IOutbox Outbox { get; }
+}
+
 public interface IDomainEventHandler
 {
     Task<Result> Handle(IDomainEvent domainEvent, CancellationToken ct);
@@ -321,6 +331,12 @@ internal sealed class EventsDecorator<TUnitOfWork, TCommand, TResult>(
         var handlers = services.GetServices(typeof(IDomainEventHandler<>).MakeGenericType(domainEvent.GetType()));
         foreach (var handler in handlers.Cast<IDomainEventHandler>())
         {
+            if (handler.GetType().IsDefined(typeof(DurableAttribute), inherit: false))
+            {
+                await ((IOutboxUnitOfWork)unitOfWork).Outbox.AddAsync(domainEvent, handler.GetType(), ct);
+                continue;
+            }
+
             if (await handler.Handle(domainEvent, ct) is Failure refused)
                 return refused;
         }
@@ -333,9 +349,12 @@ internal sealed class EventsDecorator<TUnitOfWork, TCommand, TResult>(
 The module implements `IUnitOfWork` in its `Storage/` folder, over its own `DbContext`:
 
 ```csharp
-internal sealed class OrdersUnitOfWork(OrdersDbContext db) : IUnitOfWork
+// Without a durable handler: OrdersUnitOfWork(OrdersDbContext db) : IUnitOfWork, and no Outbox.
+internal sealed class OrdersUnitOfWork(OrdersDbContext db, TimeProvider time) : IOutboxUnitOfWork
 {
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
+
+    public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0005
 
     public Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
         db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
@@ -366,16 +385,188 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db) : IUnitOfWork
 }
 ```
 
+- The decorator opens the transaction, not the DI scope: nothing is open before the command runs or
+  after it returns. A scope runs one command at a time, because its repositories share one `DbContext`.
 - The execution strategy may run a command again after a transient database fault. A handler and an
-  event handler therefore make no remote call and write no file.
+  in-process event handler therefore make no remote call and write no file
+  ([ADR 0005](../adr/0005-persistence-and-messaging.md#inside-the-transaction)).
 - A commit whose confirmation was lost also runs again. An update then meets its own concurrency
   token; a command that only creates needs an
   [idempotency key](../08-crosscutting-concepts.md#idempotency).
 - One class handles one event; a class that implements `IDomainEventHandler<TEvent>` twice does not
   compile. An event without a registered handler is ignored.
-- An event handler reacts inside its own module and uses repositories, not command handlers. What
-  another module must know goes out as an integration event
-  ([ADR 0005](../adr/0005-persistence-and-messaging.md)).
+- An in-process event handler reacts inside its own module and uses repositories, not command
+  handlers. It leaves the aggregate that raised the event alone, because the command has already
+  built its response from that version.
+- What another module must know goes out through a durable handler.
+
+## Durable event handlers
+
+A handler that calls another system, publishes an integration event or sends another module's command
+cannot run inside the transaction, and must not be lost after it. It carries `[Durable]`:
+
+```csharp
+[Durable]
+internal sealed class PublishOrderSubmitted(IIntegrationEvents integrationEvents) // the app's own port
+    : IDomainEventHandler<OrderSubmitted>
+{
+    public Task<Result> Handle(OrderSubmitted domainEvent, CancellationToken ct) =>
+        integrationEvents.PublishAsync(new OrderSubmittedV1(domainEvent.OrderId, domainEvent.Total), ct);
+}
+```
+
+The switch is per handler, not per event: one `OrderSubmitted` can update a count in the transaction
+and reach the broker through the outbox. Everything in this section is for an app with at least one
+durable handler.
+
+```csharp
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class DurableAttribute : Attribute;
+
+public sealed record OutboxMessage
+{
+    public long Id { get; init; }
+    public required string Handler { get; init; } // the durable handler's type name
+    public required string Payload { get; init; } // the domain event as JSON
+    public DateTimeOffset? DueAt { get; init; }   // empty once the dispatcher gave up
+    public int Attempts { get; init; }
+    public string? LastError { get; init; }
+}
+
+public interface IOutbox
+{
+    // Writes the row in the transaction of the command.
+    Task AddAsync(IDomainEvent domainEvent, Type handler, CancellationToken ct);
+
+    // The handler's oldest row when it is due, held for the length of the lease.
+    Task<OutboxMessage?> ClaimAsync(Type handler, TimeSpan lease, CancellationToken ct);
+
+    Task CompleteAsync(OutboxMessage message, CancellationToken ct);
+
+    // Plans the next attempt; false when that was the last one.
+    Task<bool> RetryAsync(OutboxMessage message, string error, CancellationToken ct);
+}
+
+public sealed record DurableHandler(Type Service, Type Implementation)
+{
+    public Type Event => Service.GenericTypeArguments[0];
+}
+
+public static class EventHandlers
+{
+    public static IServiceCollection AddEventHandlers<TUnitOfWork>(
+        this IServiceCollection services, Action<IServiceCollection> register)
+        where TUnitOfWork : class, IUnitOfWork
+    {
+        var handlers = new ServiceCollection();
+        register(handlers);
+        foreach (var handler in handlers)
+            services.Add(handler);
+
+        DurableHandler[] durable = [.. handlers
+            .Where(handler => handler.ImplementationType!.IsDefined(typeof(DurableAttribute), inherit: false))
+            .Select(handler => new DurableHandler(handler.ServiceType, handler.ImplementationType!))];
+        if (durable.Length == 0)
+            return services; // no outbox, no dispatcher
+
+        if (!typeof(IOutboxUnitOfWork).IsAssignableFrom(typeof(TUnitOfWork)))
+            throw new InvalidOperationException($"{typeof(TUnitOfWork).Name} needs an outbox for {durable[0].Implementation.Name}.");
+
+        return services.AddHostedService(provider =>
+            ActivatorUtilities.CreateInstance<OutboxDispatcher<TUnitOfWork>>(provider, [durable]));
+    }
+}
+
+internal sealed class OutboxDispatcher<TUnitOfWork>(
+    DurableHandler[] handlers, IServiceScopeFactory scopes, TimeProvider time,
+    ILogger<OutboxDispatcher<TUnitOfWork>> logger)
+    : BackgroundService
+    where TUnitOfWork : class, IUnitOfWork
+{
+    private static readonly TimeSpan _interval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan _lease = 2 * _timeout; // a handler is cancelled before its lease ends
+
+    // One loop per handler, so a slow or failing one holds up no other.
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.WhenAll(handlers.Select(handler => RunAsync(handler, stoppingToken)));
+
+    private async Task RunAsync(DurableHandler handler, CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(_interval, time);
+        do
+        {
+            try
+            {
+                while (await DispatchNextAsync(handler, ct)) { }
+            }
+            catch (Exception exception) when (!ct.IsCancellationRequested)
+            {
+                HandlerTelemetry.Failed(logger, exception); // the database is away; the next tick tries again
+            }
+        }
+        while (await timer.WaitForNextTickAsync(ct));
+    }
+
+    private async Task<bool> DispatchNextAsync(DurableHandler handler, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var outbox = ((IOutboxUnitOfWork)scope.ServiceProvider.GetRequiredService<TUnitOfWork>()).Outbox;
+        if (await outbox.ClaimAsync(handler.Implementation, _lease, ct) is not { } message)
+            return false;
+
+        using var activity = HandlerTelemetry.ActivitySource.StartActivity(handler.Implementation.Name);
+        if (await HandleAsync(handler, message, ct) is not { } error)
+        {
+            await outbox.CompleteAsync(message, ct);
+            return true;
+        }
+
+        activity?.SetStatus(ActivityStatusCode.Error, error);
+        if (!await outbox.RetryAsync(message, error, ct))
+            HandlerTelemetry.GaveUp(logger, handler.Implementation.Name, message.Id, error);
+        return false;
+    }
+
+    // The error's code, or null when the handler succeeded.
+    private async Task<string?> HandleAsync(DurableHandler handler, OutboxMessage message, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(_timeout);
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var domainEvent = (IDomainEvent)JsonSerializer.Deserialize(message.Payload, handler.Event)!;
+            var instance = scope.ServiceProvider.GetServices(handler.Service)
+                .Cast<IDomainEventHandler>().Single(service => service.GetType() == handler.Implementation);
+            return await instance.Handle(domainEvent, timeout.Token) is Failure refused ? refused.Error.Code : null;
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            HandlerTelemetry.Failed(logger, exception);
+            return exception.GetType().Name;
+        }
+    }
+}
+```
+
+`HandlerTelemetry` gains one message:
+
+```csharp
+[LoggerMessage(Level = LogLevel.Error, Message = "{Handler} gave up on outbox message {MessageId}: {ErrorId}")]
+internal static partial void GaveUp(ILogger logger, string handler, long messageId, string errorId);
+```
+
+- **At least once.** A crash between the handler and `CompleteAsync` runs the handler again, so it is
+  idempotent. It recognises a repeat by a key the event carries, such as the order's id.
+- A durable handler runs outside every transaction. It may call other systems; it changes its own
+  module only by sending a command, never through a repository.
+- An event with a durable handler survives a round trip through JSON, so it holds plain values and no
+  aggregate.
+- The dispatcher polls. A retry and a restart need that anyway, and a second of delay is no harm to work
+  that is already asynchronous.
+- The order, the retries and giving up are the outbox's, in
+  [ADR 0005](../adr/0005-persistence-and-messaging.md#outbox).
 
 ## Callers
 
@@ -386,13 +577,16 @@ Every caller injects the handler's interface, so every caller gets the pipeline:
 | Endpoint | Binds the command and maps the result ([ADR 0007](../adr/0007-http-api.md#endpoint)). The route group calls `DisableValidation()`, so the pipeline is the one that refuses and the rule id survives |
 | MCP tool | Maps its arguments to the command and returns the result ([ADR 0011](../adr/0011-setting-up-mcp.md)) |
 | Background job | Opens one DI scope per item and calls the handler from it |
-| Another module | Sends the command from `.Contracts`, outside a command of its own: each module commits its own transaction, so a rollback in one does not undo the other. Inside a command it publishes an integration event instead |
+| Another module | Sends the command from `.Contracts`, outside a command of its own: each module commits its own transaction, so a rollback in one does not undo the other. Inside a command that is the work of a [durable event handler](#durable-event-handlers) |
 | Screen in the same process | The same as a job: one DI scope per call, because a Blazor circuit's scope lives as long as the circuit |
 
 ## Rules
 
-- A module registers every handler inside `AddHandlers`, and nothing registers one outside it.
-- A handler calls no other handler of its module; shared steps move to the domain or a plain class.
+- A module registers every handler inside `AddHandlers` and every event handler inside
+  `AddEventHandlers`, by its type, and nothing registers one outside them.
+- A command, query or in-process event handler calls no other handler of its module; shared steps move
+  to the domain or a plain class. A `[Durable]` handler may send a command, because it runs outside the
+  transaction.
 - A handler holds no `try`/`catch` for unexpected faults, opens no transaction, and starts no
   `Activity` for the use case as a whole.
 - A concern only some handlers need is no decorator here. Authorization stays with the
@@ -403,6 +597,10 @@ Every caller injects the handler's interface, so every caller gets the pipeline:
 - One test per module resolves every `ICommandHandler` and `IQueryHandler` of the module from
   `Add{Module}Module()`, with the `DbContext`, logging and `TimeProvider` the host normally adds, and
   checks the order of the decorators around it.
+- An integration test makes an event handler refuse and finds neither the command's change nor the
+  reactions before it.
+- A module with a durable handler has an integration test that round-trips each of its events through the
+  outbox, and one that lets the handler fail once and finds it retried.
 - Each `RuleAdapter` has a `[ProofFact]` that names it as `Adapter` and validates the command with
   `CommandValidator` ([`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md)).
 - An [app seam test](../adr/0010-testing.md) calls the handler itself and skips the pipeline. An
