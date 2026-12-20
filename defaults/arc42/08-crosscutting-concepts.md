@@ -163,17 +163,19 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | Type | Proves | Runs against |
 |---|---|---|
 | Unit | One behaviour in isolation | Concrete domain objects; NSubstitute only for ports |
+| Component (with a UI) | What one Blazor component shows per state and the events it raises | bUnit, in memory, without a browser |
 | App seam | A requirement scenario, one test each | A use case through its handler, without the pipeline, in the module's unit test project, ports faked |
 | Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
 | E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by `Microsoft.Playwright` from xUnit (ADR 0010) |
 
 - **Layout.** All under the root `tests/`: `Company.Product.{Module}.UnitTests`,
+  `Company.Product.App.Components.UnitTests` when there is a UI,
   `Company.Product.ArchitectureTests`, `Company.Product.IntegrationTests` and
   `Company.Product.E2ETests`. A module gets its own integration or architecture project only
   when its policy differs, and says why.
-- **Stack.** xUnit v3 on Microsoft Testing Platform, NSubstitute, Bogus, `FakeTimeProvider`.
-  Another test library needs an ADR first.
+- **Stack.** xUnit v3 on Microsoft Testing Platform, NSubstitute with its analyzers, Bogus,
+  `FakeTimeProvider`, and bUnit when there is a UI. Another test library needs an ADR first.
 - **Shape.** Every test marks `// Arrange`, `// Act`, `// Assert`, with one act. Names state
   behaviour: `Should_ExpectedBehavior_When_State` for unit tests,
   the scenario's own title for app seam tests,
@@ -183,13 +185,15 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   builder exists for. Bogus is seeded wherever a test asserts on a generated value.
 - **Unit.** Test-first. Each behaviour gets a happy path, a critical failure and an edge case.
   `[Theory]` covers variations. Prefer real domain objects over substitutes.
+- **Component.** One Blazor component rendered by bUnit, asserting on its markup and the events it
+  raises: one test per state the component can show. They run with the unit tests.
 - **Rule proofs.** Every named domain rule has a `[ProofFact("<rule-id>")]` knockout test from
   [`JSdotNet.Domain.Testing`](../../src/JSdotNet.Domain.Testing/README.md), which runs the test
   with the rule on and again with it knocked out. The verdict must be PROVEN in the ordinary test
   run; any other fails it. A `RuleCoverageGate` per domain assembly fails while a rule has no
   proof. Knockout shows that a rule is load-bearing, not that its limit is right, so a boundary
   (`<` against `<=`) gets ordinary tests at the edge values. The
-  [proof recipe](../ai/procedures/proof-proven-domain-rules.md) turns the verdicts into evidence.
+  [proof recipe](../../src/JSdotNet.Domain.Testing/proof-recipe.md) turns the verdicts into evidence.
 - **Architecture.** NetArchTest rules written as policy: nothing under `Domain/` uses EF Core,
   ASP.NET Core, `Storage/` or a use case; modules reach each other only through `Contracts` or
   integration events; the shared kernel depends on no module. Every assembly under test has an
@@ -511,7 +515,7 @@ public sealed class OrdersRulesAreProved() : RuleCoverageGate(typeof(Order).Asse
 ```
 
 The run writes each verdict to `rule-proofs.json`; the
-[proof recipe](../ai/procedures/proof-proven-domain-rules.md) reports them per invariant.
+[proof recipe](../../src/JSdotNet.Domain.Testing/proof-recipe.md) reports them per invariant.
 
 ### Anti-patterns
 

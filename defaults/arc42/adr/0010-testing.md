@@ -2,7 +2,7 @@
 title: "ADR 0010: Testing"
 date: 2026-12-20
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
 # ADR 0010: Testing
 
@@ -38,8 +38,7 @@ Only end-to-end tests start the app through Aspire.
 - Every external service needs a `Fake*` adapter and a harness project.
 - E2E tests are slower and need a browser install.
 - The testing builder cannot replace a resource's injected services.
-- Devbook's `scenario-derive` and its `journey-run` seed assume Playwright Test, so an app writes
-  its journey classes by hand and replaces the seed with the recipe above.
+- Devbook's `scenario-derive` assumes Playwright Test, so an app writes its journey classes by hand.
 - Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
   needs push rights to `evidence/main`.
 - A wall-clock regression is caught nightly or in production, after the merge that caused it.
@@ -57,6 +56,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 |---|---|---|---|
 | Static proof | white | The compiler, analyzers and architecture tests | Structure, boundaries, impossible states |
 | Unit | white | A type's public methods | Invariants, rules over values |
+| Component | grey | One Blazor component rendered in memory by bUnit | What it shows per state, the events it raises, where a form shows an error |
 | App seam | grey | A use case through its handler, without the pipeline, its ports faked | Requirements and their scenarios |
 | Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, the [handler pipeline](../building-blocks/handler-pipeline.md), query counts |
 | E2E | black | The UI, against the whole app started by Aspire | The few journeys the app lives by, and the wiring |
@@ -69,7 +69,8 @@ no claim names is not added. The levels, and how much each knows of the code (it
 - **Red first.** A new test is run and seen to fail before the change that makes it pass, and
   that failing run is kept as evidence.
 - **Coverage is reported, never a gate.** Line coverage may be shown as a trend; no build
-  fails on it.
+  fails on it. `Microsoft.Testing.Extensions.CodeCoverage` collects it, the collector made for
+  Microsoft Testing Platform.
 - **Counts may gate, timings never.** A deterministic count (SQL statements per request,
   allocations, payload size) is asserted in the pull request build. Wall-clock time is
   measured nightly against a baseline and in production against an SLO; it opens an issue,
@@ -77,7 +78,13 @@ no claim names is not added. The levels, and how much each knows of the code (it
 
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
 doubles and Bogus builders for test data; Moq is not used. `FakeTimeProvider` stands in for
-time. Architecture tests enforce the module and folder boundaries of ADR 0003.
+time. `NSubstitute.Analyzers.CSharp` is referenced wherever NSubstitute is, so a wrong substitute
+call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0003.
+
+**Component tests** render one Blazor component with bUnit, on the same runner and without a
+browser or a running app. They are unit tests, in `Company.Product.App.Components.UnitTests`, and exist
+only when the app has a UI (ADR 0009). Layout, styling, real JavaScript and whole journeys need a browser, so they stay in
+the E2E suite.
 
 **Rule proofs.** Every named domain rule has a `[ProofFact]` knockout test from
 [`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md), which must be PROVEN
@@ -112,9 +119,55 @@ install. The suite holds three guarantees:
    `PageError` events, and fails the run on either.
 
 The fixture starts the AppHost once per run, puts a timeout on every Aspire call, and disposes
-it at the end, which removes its non-persistent containers; the dashboard stays off. Devbook
-journeys reuse the app's suite rather than a second one; its recipe is
-[journey-run-xunit-playwright](../../ai/procedures/journey-run-xunit-playwright.md).
+it at the end, which removes its non-persistent containers; the dashboard stays off:
+
+```csharp
+public sealed class AppFixture : IAsyncLifetime
+{
+    DistributedApplication _app = null!;
+    IPlaywright _playwright = null!;
+    IBrowser _browser = null!;
+    Uri _frontend = null!;
+    readonly ErrorLog _errors = new();   // a thread-safe ILoggerProvider that keeps every Error entry
+    public string RepoRoot { get; } = /* the worktree root */;
+
+    public async ValueTask InitializeAsync()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Company_Product_AppHost>(timeout.Token);
+        foreach (var resource in builder.Resources.OfType<IResourceWithEnvironment>().ToList())
+            builder.CreateResourceBuilder(resource).WithEnvironment("Logging__Console__LogToStandardErrorThreshold", "Error");
+        builder.Services.AddLogging(logging => logging.AddProvider(_errors));
+        _app = await builder.BuildAsync(timeout.Token);
+        await _app.StartAsync(timeout.Token);
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync("frontend", timeout.Token);
+        _frontend = _app.GetEndpoint("frontend");
+        _playwright = await Playwright.CreateAsync();
+        _browser = await _playwright.Chromium.LaunchAsync();
+    }
+
+    public async Task<IPage> NewPageAsync(string journey)
+    {
+        // Apply the setup fields of the journey at this address; throw on one the suite cannot set up.
+        var page = await (await _browser.NewContextAsync(new() { BaseURL = _frontend.ToString() })).NewPageAsync();
+        page.Console += (_, message) => { if (message.Type == "error") _errors.Add($"browser: {message.Text}"); };
+        page.PageError += (_, error) => _errors.Add($"browser: {error}");
+        return page;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _browser.DisposeAsync();
+        _playwright.Dispose();
+        await _app.DisposeAsync();
+        Assert.Empty(_errors.Entries);   // a server-side or browser error fails the run
+    }
+}
+```
+
+Register it with `[assembly: AssemblyFixture(typeof(AppFixture))]`. Devbook journeys reuse this
+suite rather than a second one: devbook's xUnit `journey-run` seed takes `RepoRoot` and
+`NewPageAsync` from the fixture.
 
 **Watch, not adopted.** *Azure App Testing* (Playwright Workspaces, the successor of Microsoft
 Playwright Testing) runs browsers in the cloud in parallel. The suite's apps run locally under
@@ -125,9 +178,12 @@ when a suite outgrows one CI agent, and the app records that choice in its own A
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,
 `publish-evidence`, `pr-evidence`, `notify-evidence`). Devbook fixes each procedure's goal and
 its output, a `manifest.json` listing every item with its claim, kind, path and outcome; the app
-owns the recipe in `.agents/skills/<name>.md`, and app-defaults supplies
-[variants](../../ai/procedures/evidence-recipes.md) for other runners and stores. The nightly build publishes to `evidence/main`, which keeps only the latest run;
-nothing is committed to a code branch. A pull request's Evidence section, the notifications and
+owns the recipe in `.agents/skills/<name>.md`. `devbook:init` and
+`devbook:update` seed it, picking the xUnit variant of `journey-run` for this suite; only `proof`
+replaces devbook's seed, with the
+[recipe](../../../src/JSdotNet.Domain.Testing/proof-recipe.md) that ships in
+`JSdotNet.Domain.Testing`. The nightly build publishes to `evidence/main`, which keeps only the
+latest run; nothing is committed to a code branch. A pull request's Evidence section, the notifications and
 the devbook viewers read only the manifest.
 
 **The app picks one of four testing levels** in `policy.testing.level` of `.devbook/config.json`;
@@ -186,13 +242,15 @@ if (builder.ExecutionContext.IsRunMode)
 - [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
 - [Introducing Azure App Testing](https://techcommunity.microsoft.com/blog/appsonazureblog/introducing-azure-app-testing-scalable-end-to-end-app-validation/4440496)
 - [Playwright for .NET](https://playwright.dev/dotnet/)
+- [bUnit](https://bunit.dev/)
+- [Code coverage on Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
 
 ## History
 
 | Date | Change | Why |
 | --- | --- | --- |
-| 2026-12-20 | E2E tests in C# only. | The frontend is Blazor, so the TypeScript suite had no case left. |
+| 2026-12-20 | E2E tests in C# only; bUnit component tests, the NSubstitute analyzers and the Microsoft coverage collector; devbook seeds the evidence recipes. | The frontend is Blazor, so the TypeScript suite had no case left, and a component state needs no browser. |
 | 2026-12-17 | A `[ProofFact]` knockout test per domain rule. | Nothing showed that a test would notice a missing rule. |
 | 2026-12-16 | An E2E suite in C# beside the TypeScript one. | A .NET-only test set needed no Node toolchain. |
 | 2026-12-04 | One claim per test, testing levels, and evidence on `evidence/main`. | Nothing said which level proves which claim. |

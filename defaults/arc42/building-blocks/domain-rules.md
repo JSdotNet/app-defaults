@@ -65,7 +65,7 @@ A rule id is `<context>.<aggregate>.<rule>` in kebab case. The code is in
 - The unit test project keeps `xunit.v3` on the version `JSdotNet.Domain.Testing` was built against.
 - The rules of an aggregate sit together in `Domain/`, as `static readonly` fields of `<Aggregate>Rules`.
 - How the proofs are written is [08 Testing](../08-crosscutting-concepts.md#testing). The
-  [proof recipe](../../ai/procedures/proof-proven-domain-rules.md) turns their verdicts into evidence.
+  [proof recipe](../../../src/JSdotNet.Domain.Testing/proof-recipe.md) turns their verdicts into evidence.
 
 ## Dependencies
 

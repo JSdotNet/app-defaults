@@ -2,11 +2,11 @@
 title: "Tooling Technologies"
 date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4, powershell, scripts]
+tags: [tech, ratings, tooling, aspire, c4, jsdotnet-c4, powershell, scripts, azure-container-apps, azure-monitor, application-insights, github-actions, dependabot, codeql]
 ---
 # Tooling Technologies
 
-Orchestration and build tooling; the test tooling is in [testing.md](testing.md). Ratings and
+Orchestration, hosting, monitoring, CI/CD and build tooling; the test tooling is in [testing.md](testing.md). Ratings and
 layers: [technology-graph.md](technology-graph.md).
 
 ## Aspire
@@ -32,10 +32,48 @@ layers: [technology-graph.md](technology-graph.md).
 - **Used for:** scripts in `scripts/` that only run commands; a script with logic is a C# file-based app.
 - **Why:** [ADR 0017](../arc42/adr/0017-scripts.md).
 
+## Azure Container Apps
+
+- **Rating:** adopted (`Aspire.Hosting.Azure.AppContainers`)
+- **Depends on:** [Aspire](#aspire)
+- **Used for:** hosting every deployed service, the UI and the migration runner, deployed with
+  `aspire deploy`.
+- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md),
+  [07 Deployment View](../arc42/07-deployment-view.md).
+
+## Azure Monitor
+
+- **Rating:** adopted · **Version:** 17.0.0 (`Aspire.Hosting.Azure.ApplicationInsights`), 1.6.0
+  (`Azure.Monitor.OpenTelemetry.AspNetCore`)
+- **Depends on:** [Aspire](#aspire), [OpenTelemetry](shared.md#opentelemetry)
+- **Used for:** the telemetry backend and alert rules of deployed environments; the Aspire dashboard
+  stays the local one.
+- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
+
+## GitHub Actions
+
+- **Rating:** adopted
+- **Used for:** the pull request checks, the deployment and the checks after it.
+- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+
+## Dependabot
+
+- **Rating:** adopted
+- **Depends on:** [GitHub Actions](#github-actions)
+- **Used for:** weekly dependency updates, as grouped pull requests.
+- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+
+## CodeQL
+
+- **Rating:** adopted
+- **Depends on:** [GitHub Actions](#github-actions)
+- **Used for:** security analysis of the code, a required check on every pull request.
+- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+
 ## JSdotNet.Generators.C4
 
 - **Rating:** adopted (`jsdotnet-c4`, run through `dnx`)
-- **Depends on:** [Aspire](#aspire)
+- **Depends on:** [Aspire](#aspire), [Structurizr DSL](shared.md#structurizr-dsl)
 - **Used for:** generating the container, component and code levels of the devbook C4 model,
   run by the `c4-containers`, `c4-components` and `c4-code` skills.
 - **Why:** [ADR 0014](../arc42/adr/0014-generated-c4-model.md).

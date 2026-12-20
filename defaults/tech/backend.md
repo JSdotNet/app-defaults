@@ -2,7 +2,7 @@
 title: "Backend Technologies"
 date: 2026-12-20
 status: Accepted
-tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain, jsdotnet-validation]
+tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, scalar, service-discovery, azure-identity, kiota, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain, jsdotnet-validation]
 ---
 # Backend Technologies
 
@@ -16,6 +16,22 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Used for:** an endpoint in each use case's file, native OpenAPI
   with Scalar in development, and Problem Details for every error.
 - **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
+
+## Scalar
+
+- **Rating:** adopted (`Scalar.AspNetCore`)
+- **Depends on:** [ASP.NET Core Minimal APIs](#aspnet-core-minimal-apis), [OpenAPI](shared.md#openapi)
+- **Used for:** browsing and calling the Api from its OpenAPI document, in development only.
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md).
+
+## Kiota
+
+- **Rating:** reviewing (`Microsoft.OpenApi.Kiota`, `Microsoft.Kiota.Bundle`)
+- **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
+- **Used for:** generating the C# client of an Api from its OpenAPI document, as a build step. Not a
+  default yet: an app that picks it records that in its own ADR.
+- **Why:** [ADR 0007](../arc42/adr/0007-http-api.md) requires a generated client and leaves the
+  generator open.
 
 ## Entity Framework Core
 
@@ -74,6 +90,22 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Used for:** the standard resilience handler on every HTTP client, from ServiceDefaults.
   Polly v8 pipelines only for non-HTTP adapters.
 - **Why:** [ADR 0018](../arc42/adr/0018-resilience.md).
+
+## Microsoft.Extensions.ServiceDiscovery
+
+- **Rating:** adopted · **Version:** 11.0.0
+- **Depends on:** [.NET](shared.md#net)
+- **Used for:** resolving a service by its AppHost resource name on every HTTP client, from
+  ServiceDefaults.
+- **Why:** [ADR 0004](../arc42/adr/0004-observability.md).
+
+## Azure.Identity
+
+- **Rating:** adopted
+- **Depends on:** [.NET](shared.md#net)
+- **Used for:** the managed identity credential for every Azure resource that supports one, instead of
+  a key or connection secret.
+- **Why:** [ADR 0002](../arc42/adr/0002-aspire-configuration-and-infrastructure.md).
 
 ## JWT bearer and OpenID Connect handlers
 

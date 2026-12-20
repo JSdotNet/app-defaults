@@ -2,7 +2,7 @@
 title: "ADR 0004: Observability"
 date: 2026-12-20
 status: Accepted
-tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, alerts, health-checks, aspire, adr]
+tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr]
 ---
 # ADR 0004: Observability
 
@@ -34,8 +34,9 @@ every deployed app has Azure Monitor alert rules on them.
 
 - OpenTelemetry logs, traces and metrics are configured once in ServiceDefaults; services do
   not wire exporters themselves.
-- The Aspire dashboard is the local backend; deployed environments get their exporter through
-  the AppHost (ADR 0002).
+- The Aspire dashboard is the local backend; Azure Monitor (Application Insights) is the deployed
+  one. The AppHost models it and passes its connection string (ADR 0002); ServiceDefaults adds
+  the exporter only when that string is set.
 - Log messages are `[LoggerMessage]` source-generated methods, never string interpolation.
 
 ### ServiceDefaults
@@ -54,7 +55,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 
 | Concern | Default |
 |---|---|
-| Telemetry | OpenTelemetry logs, traces and metrics; OTLP exporter set by the AppHost; the Aspire dashboard locally |
+| Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
 | Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `Company.Product.Handlers` |
 | Health | `/health` (ready) and `/alive` (live) endpoints |
@@ -97,5 +98,5 @@ alert rules. The AppHost models them and `aspire deploy` applies them
 
 | Date | Change | Why |
 | --- | --- | --- |
-| 2026-12-20 | Azure Monitor alerts are part of observability; resilience moved to ADR 0018. | Telemetry nobody watches helps nobody, and resilience is a concern of its own. |
+| 2026-12-20 | Azure Monitor is the deployed backend, and its alerts are part of observability; resilience moved to ADR 0018. | Telemetry nobody watches helps nobody, and resilience is a concern of its own. |
 | 2026-11-19 | OpenTelemetry through ServiceDefaults, and source-generated logging. | Every service wired its own. |

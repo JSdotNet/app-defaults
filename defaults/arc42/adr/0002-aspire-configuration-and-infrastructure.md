@@ -2,7 +2,7 @@
 title: "ADR 0002: Aspire, Configuration and Infrastructure"
 date: 2026-12-20
 status: Accepted
-tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, deployment, adr, orchestration]
+tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, azure-container-apps, deployment, adr, orchestration]
 ---
 # ADR 0002: Aspire, Configuration and Infrastructure
 
@@ -32,6 +32,7 @@ deployment, and the only infrastructure code.
 - Every app, however small, carries an AppHost.
 - Existing AppHosts migrate `AddProject` calls by hand; `aspire update` does not rewrite them.
 - Infrastructure limited to what Aspire models or its hooks allow.
+- The hosting default ties a deployed app to Azure.
 - A resource MCP server that writes can spoil local data; the reset command restores it.
 
 ## How to apply
@@ -65,7 +66,8 @@ builder.Build().Run();
   never reads raw `IConfiguration` keys.
 - Aspire parameters are the source of settings and secrets; secrets are set per environment
   with `aspire secret set --environment`. Nothing secret is committed.
-- Managed identity wherever the target supports it, instead of a key or connection secret.
+- Managed identity wherever the target supports it, instead of a key or connection secret. Code
+  that needs a credential takes it from `Azure.Identity`, never from a key in configuration.
 - Tokens the app must keep are protected with Data Protection; API tokens are stored only as
   hashes.
 
@@ -74,6 +76,9 @@ and `aspire deploy` applies it with per-environment parameters. There is no seco
 and no portal change; a resource Aspire cannot model yet is added through the AppHost's
 customization hooks. Alert rules are modelled in the AppHost and deploy with it
 ([ADR 0004](0004-observability.md#alerts)).
+
+**Hosting.** Deployed apps run on Azure Container Apps, modelled in the AppHost with
+`Aspire.Hosting.Azure.AppContainers`. An app that needs another host records that in its own ADR.
 
 ### AppHost
 
@@ -157,5 +162,5 @@ builder.Build().Run();
 
 | Date | Change | Why |
 | --- | --- | --- |
-| 2026-12-20 | Resource MCP servers may write, locally only; the container map moved to its building block; the AppHost uses the Aspire Hosting building block. | An agent sets up test cases through them; the hosting package had no page. |
+| 2026-12-20 | Resource MCP servers may write, locally only; the container map moved to its building block; the AppHost uses the Aspire Hosting building block; Azure Container Apps is the default host. | An agent sets up test cases through them; the hosting package had no page; every app chose its host again. |
 | 2026-11-19 | Aspire for every app, as its only infrastructure code. | One model from laptop to Azure. |

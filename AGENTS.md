@@ -35,8 +35,8 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `defaults/arc42/` | arc42 chapters `02`, `04`, `05`, `07`, `08` and `09`, and the C4 seed `workspace.dsl` |
 | `defaults/arc42/adr/` | ADRs 0001–0019 as `NNNN-title.md`, rewritten in place; chapter `09` indexes them |
 | `defaults/arc42/building-blocks/` | One page per part pulled in whole (the JSdotNet packages, the handler pipeline, the C4 generator, the CI/CD pipeline); every other part lives in its ADR or chapter `08` |
-| `defaults/ai/` | Instruction-file setup, skill authoring, standard config files in `config/`, and evidence procedure recipes in `procedures/` |
-| `defaults/tech/` | Default technology ratings (adopted or hold) per layer, derived from the ADRs, served as the `tech` category |
+| `defaults/ai/` | Instruction-file setup, skill authoring, and standard config files in `config/` |
+| `defaults/tech/` | Default technology ratings (adopted, reviewing or hold) per layer, derived from the ADRs and building blocks, served as the `tech` category |
 | `aspire/` | Aspire 17 config source: `aspire.config.json`, the golden-setup template and the hosting integration |
 | `plugins/app-defaults/` | The one agent plugin, listed in `.claude-plugin/marketplace.json`: both host manifests and `skills/<name>/SKILL.md`, each a workflow of at most 40 lines with its tables in `reference.md`; `skills/jsdotnet-app-defaults/` is the server's own skill |
 | `scripts/` | C# standalone automation scripts |

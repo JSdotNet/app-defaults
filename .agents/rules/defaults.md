@@ -22,7 +22,6 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 | `defaults/arc42/05-building-block-view.md`, `building-blocks/` | The building blocks an app takes whole, and a page per block | `structures` |
 | `defaults/ai/` | Instruction-file setup and skill authoring | `ai` |
 | `defaults/ai/config/` | One standard configuration file per doc, named `<file>.md` | `config` |
-| `defaults/ai/procedures/` | Recipe variants for devbook's evidence procedures, named `<procedure>-<variant>.md`, front matter carrying devbook's `name`, `description` and `goal` verbatim beside the four keys above | `ai` |
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
 
 - **ADRs** — what earns a record, one record per concern, its number, its sections and their order are
@@ -43,8 +42,8 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
   every app writes keeps its code shell and rules in the ADR that decides it, or in a chapter
   `08` section when it cuts across modules; `05` lists the blocks and maps each part to its home.
 - **Technology ratings** — devbook's `tech/` shape without `meta` blocks: one
-  `## <Technology>` chapter per technology with its rating (`adopted` or `hold`), version,
-  depends-on links and the ADR behind it. An ADR changes first; `tech/` records the outcome,
+  `## <Technology>` chapter per technology with its rating (`adopted`, `reviewing` or `hold`),
+  version, depends-on links and the ADR or building block behind it. An ADR changes first; `tech/` records the outcome,
   and `technology-graph.md`'s graph changes in the same edit.
 - **Recommendations** — prescriptive, stable, narrowly scoped guidance; link the originating
   ADR where one exists.
