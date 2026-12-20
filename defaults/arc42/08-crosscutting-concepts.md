@@ -189,7 +189,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   run; any other fails it. A `RuleCoverageGate` per domain assembly fails while a rule has no
   proof. Knockout shows that a rule is load-bearing, not that its limit is right, so a boundary
   (`<` against `<=`) gets ordinary tests at the edge values. The
-  [proof recipe](../ai/procedures/proof-proven-domain-rules.md) turns the verdicts into evidence.
+  [proof recipe](../../src/JSdotNet.Domain.Testing/proof-recipe.md) turns the verdicts into evidence.
 - **Architecture.** NetArchTest rules written as policy: nothing under `Domain/` uses EF Core,
   ASP.NET Core, `Storage/` or a use case; modules reach each other only through `Contracts` or
   integration events; the shared kernel depends on no module. Every assembly under test has an
@@ -527,7 +527,7 @@ public sealed class OrdersRulesAreProved() : RuleCoverageGate(typeof(Order).Asse
 ```
 
 The run writes each verdict to `rule-proofs.json`; the
-[proof recipe](../ai/procedures/proof-proven-domain-rules.md) reports them per invariant.
+[proof recipe](../../src/JSdotNet.Domain.Testing/proof-recipe.md) reports them per invariant.
 
 ### Anti-patterns
 

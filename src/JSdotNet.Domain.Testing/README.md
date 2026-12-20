@@ -60,6 +60,13 @@ INCONCLUSIVE, the order devbook's `proof` procedure takes — and each test's na
 duration. A rule-off case's duration covers both its runs, and the cases run one at a time, so `ruleOffSeconds` is
 what the proofs add to a test run.
 
+### Reporting the proofs to devbook
+
+[proof-recipe.md](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain.Testing/proof-recipe.md), also in the package root, is a
+recipe for devbook's `proof` procedure, whose own seed runs nothing: it reads `rule-proofs.json`
+and returns one evidence item per invariant. Adopt `proof` through `devbook:update`, then replace
+`.agents/skills/proof.md` with the recipe, front matter included.
+
 ## Proving a rule surfaced on a form
 
 A rule a form shows through [`JSdotNet.Validation`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Validation/README.md) is proved a second time at that boundary: a

@@ -84,9 +84,55 @@ install. The suite holds three guarantees:
    `PageError` events, and fails the run on either.
 
 The fixture starts the AppHost once per run, puts a timeout on every Aspire call, and disposes
-it at the end, which removes its non-persistent containers; the dashboard stays off. Devbook
-journeys reuse the app's suite rather than a second one; its recipe is
-[journey-run-xunit-playwright](../../ai/procedures/journey-run-xunit-playwright.md).
+it at the end, which removes its non-persistent containers; the dashboard stays off:
+
+```csharp
+public sealed class AppFixture : IAsyncLifetime
+{
+    DistributedApplication _app = null!;
+    IPlaywright _playwright = null!;
+    IBrowser _browser = null!;
+    Uri _frontend = null!;
+    readonly ErrorLog _errors = new();   // a thread-safe ILoggerProvider that keeps every Error entry
+    public string RepoRoot { get; } = /* the worktree root */;
+
+    public async ValueTask InitializeAsync()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Company_Product_AppHost>(timeout.Token);
+        foreach (var resource in builder.Resources.OfType<IResourceWithEnvironment>().ToList())
+            builder.CreateResourceBuilder(resource).WithEnvironment("Logging__Console__LogToStandardErrorThreshold", "Error");
+        builder.Services.AddLogging(logging => logging.AddProvider(_errors));
+        _app = await builder.BuildAsync(timeout.Token);
+        await _app.StartAsync(timeout.Token);
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync("frontend", timeout.Token);
+        _frontend = _app.GetEndpoint("frontend");
+        _playwright = await Playwright.CreateAsync();
+        _browser = await _playwright.Chromium.LaunchAsync();
+    }
+
+    public async Task<IPage> NewPageAsync(string journey)
+    {
+        // Apply the setup fields of the journey at this address; throw on one the suite cannot set up.
+        var page = await (await _browser.NewContextAsync(new() { BaseURL = _frontend.ToString() })).NewPageAsync();
+        page.Console += (_, message) => { if (message.Type == "error") _errors.Add($"browser: {message.Text}"); };
+        page.PageError += (_, error) => _errors.Add($"browser: {error}");
+        return page;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _browser.DisposeAsync();
+        _playwright.Dispose();
+        await _app.DisposeAsync();
+        Assert.Empty(_errors.Entries);   // a server-side or browser error fails the run
+    }
+}
+```
+
+Register it with `[assembly: AssemblyFixture(typeof(AppFixture))]`. Devbook journeys reuse this
+suite rather than a second one: devbook's xUnit `journey-run` seed takes `RepoRoot` and
+`NewPageAsync` from the fixture.
 
 **Watch, not adopted.** *Azure App Testing* (Playwright Workspaces, the successor of Microsoft
 Playwright Testing) runs browsers in the cloud in parallel. The suite's apps run locally under
@@ -97,9 +143,12 @@ when a suite outgrows one CI agent, and the app records that choice in its own A
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,
 `publish-evidence`, `pr-evidence`, `notify-evidence`). Devbook fixes each procedure's goal and
 its output, a `manifest.json` listing every item with its claim, kind, path and outcome; the app
-owns the recipe in `.agents/skills/<name>.md`, and app-defaults supplies
-[variants](../../ai/procedures/evidence-recipes.md) for other runners and stores. The nightly build publishes to `evidence/main`, which keeps only the latest run;
-nothing is committed to a code branch. A pull request's Evidence section, the notifications and
+owns the recipe in `.agents/skills/<name>.md`. `devbook:init` and
+`devbook:update` seed it, picking the xUnit variant of `journey-run` for this suite; only `proof`
+replaces devbook's seed, with the
+[recipe](../../../src/JSdotNet.Domain.Testing/proof-recipe.md) that ships in
+`JSdotNet.Domain.Testing`. The nightly build publishes to `evidence/main`, which keeps only the
+latest run; nothing is committed to a code branch. A pull request's Evidence section, the notifications and
 the devbook viewers read only the manifest.
 
 **The app picks one of four testing levels** in `policy.testing.level` of `.devbook/config.json`;
@@ -175,8 +224,7 @@ if (builder.ExecutionContext.IsRunMode)
 - Every external service needs a `Fake*` adapter and a harness project.
 - E2E tests are slower and need a browser install.
 - The testing builder cannot replace a resource's injected services.
-- Devbook's `scenario-derive` and its `journey-run` seed assume Playwright Test, so an app writes
-  its journey classes by hand and replaces the seed with the recipe above.
+- Devbook's `scenario-derive` assumes Playwright Test, so an app writes its journey classes by hand.
 - Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
   needs push rights to `evidence/main`.
 - A wall-clock regression is caught nightly or in production, after the merge that caused it.

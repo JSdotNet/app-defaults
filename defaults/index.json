@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T16:35:00Z",
+  "generated": "2026-12-20T18:15:01Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -716,97 +716,6 @@
         "aspire",
         "c4",
         "jsdotnet-c4"
-      ]
-    },
-    {
-      "id": "evidence-recipes",
-      "title": "Evidence Procedure Recipes",
-      "description": "Lists app-defaults' recipe variants for devbook's evidence procedures and how an app copies one into .agents/skills/<name>.md, keeping devbook's goal and manifest format.",
-      "category": "ai",
-      "relativePath": "ai/procedures/evidence-recipes.md",
-      "tags": [
-        "testing",
-        "evidence",
-        "devbook",
-        "procedures",
-        "recipes",
-        "manifest",
-        "adr-0010"
-      ]
-    },
-    {
-      "id": "journey-run-xunit-playwright",
-      "title": "journey-run Recipe: xUnit with Microsoft.Playwright",
-      "description": "A journey-run recipe that walks journeys as xUnit v3 classes on Microsoft.Playwright against an AppHost started by DistributedApplicationTestingBuilder and writes run.json version 3 through devbook's writeRun, returning journey and screenshot items.",
-      "category": "ai",
-      "relativePath": "ai/procedures/journey-run-xunit-playwright.md",
-      "tags": [
-        "testing",
-        "evidence",
-        "devbook",
-        "procedures",
-        "recipes",
-        "journey-run",
-        "xunit",
-        "playwright",
-        "e2e",
-        "aspire",
-        "aspire-hosting-testing"
-      ]
-    },
-    {
-      "id": "proof-proven-domain-rules",
-      "title": "proof Recipe: Proven Domain Rules Report",
-      "description": "A proof recipe that reads the Proven Domain Rules rule-proofs.json report and returns one proof item per invariant or rule id with devbook's verdict order.",
-      "category": "ai",
-      "relativePath": "ai/procedures/proof-proven-domain-rules.md",
-      "tags": [
-        "testing",
-        "evidence",
-        "devbook",
-        "procedures",
-        "recipes",
-        "proof",
-        "proven-domain-rules",
-        "rule-knockout",
-        "invariants"
-      ]
-    },
-    {
-      "id": "perf-evidence-k6",
-      "title": "perf-evidence Recipe: k6",
-      "description": "A perf-evidence recipe that runs bench links as k6 scripts against the app under aspire start, reading value and budget from the summary and threshold, with counts kept in the .NET suite.",
-      "category": "ai",
-      "relativePath": "ai/procedures/perf-evidence-k6.md",
-      "tags": [
-        "testing",
-        "evidence",
-        "devbook",
-        "procedures",
-        "recipes",
-        "perf-evidence",
-        "k6",
-        "load-testing",
-        "benchmarks",
-        "aspire"
-      ]
-    },
-    {
-      "id": "publish-evidence-ci-artifact",
-      "title": "publish-evidence Recipe: CI Artifacts Only",
-      "description": "A publish-evidence recipe that uploads every run's evidence as a GitHub Actions artifact, with no evidence branch, and points the manifest's artifact field at it.",
-      "category": "ai",
-      "relativePath": "ai/procedures/publish-evidence-ci-artifact.md",
-      "tags": [
-        "testing",
-        "evidence",
-        "devbook",
-        "procedures",
-        "recipes",
-        "publish-evidence",
-        "ci",
-        "github-actions",
-        "artifacts"
       ]
     }
   ]
