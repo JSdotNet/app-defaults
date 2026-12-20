@@ -43,7 +43,7 @@ project, and chosen only after it has been public for 72 hours, our own packages
 
 Every version lives in the root `Directory.Packages.props`, with `CentralPackageTransitivePinningEnabled` on and
 `RestorePackagesWithLockFile` committing a `packages.lock.json` per project. Versions are
-exact; floating versions (`1.2.*`) are never used.
+exact.
 
 ### Publish age
 

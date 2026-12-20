@@ -72,7 +72,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
 | Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `Company.Product.Handlers` |
-| Health | `/health` (ready) and `/alive` (live) endpoints |
+| Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithDefaultsHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | The standard handler on every `HttpClient` ([ADR 0013](0013-resilience.md)) |
 | Failures | `ToProblem()`, the one mapping from a `Failure` to Problem Details ([Results](../building-blocks/results.md#from-errortype-to-a-status)) |
