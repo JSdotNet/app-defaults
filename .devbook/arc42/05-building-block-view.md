@@ -27,8 +27,9 @@ c4: [system]
 - Every block builds from `JSdotNet.AppDefaults.slnx` under one `Directory.Packages.props`,
   and the tests for it live under `tests/`. Server invariants and the coverage floor are
   `.agents/rules/mcp-server.md`.
-- The domain packages reference no other block and no `Backlog.*` project; they are a copy of the
-  library in `JSdotNet/Backlog`. `JSdotNet.Domain.ArchitectureTests` checks their project files.
+- The domain packages reference no other block and no `Backlog.*` project, and
+  `JSdotNet.Domain.ArchitectureTests` checks their project files. This repository holds the only
+  source of the five packages; `JSdotNet/Backlog` consumes them from nuget.org.
 - `defaults/` prescribes the domain packages, in `building-blocks/results.md` and
   `building-blocks/handler-pipeline.md`, chapter `08`, ADR 0005, ADR 0006, ADR 0010 and ADR 0015, so a
   change to their public API changes those documents with it. The golden-setup
