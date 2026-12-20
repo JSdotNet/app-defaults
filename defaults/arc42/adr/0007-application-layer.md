@@ -52,8 +52,8 @@ one file with its response and endpoint ([ADR 0003](0003-solution-structure.md#a
 handler is registered under `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`,
 and every caller injects that interface. Handlers carry no HTTP types and return their use case's own
 `Response`, never a domain entity. The interfaces, the decorators and their registration are the
-[Handler Pipeline](../building-blocks/handler-pipeline.md) building block, which the app copies
-into `Company.Product.Core`.
+[Handler Pipeline](../building-blocks/handler-pipeline.md) building block, the `JSdotNet.Handlers`
+package that `Company.Product.Core` references.
 
 **The pipeline.** Every handler is wrapped in its kind's decorators when its module registers it.
 Commands and queries have a list each; today both hold, from outer to inner:

@@ -205,7 +205,7 @@
     {
       "id": "0010-frontend",
       "title": "ADR 0010: Frontend",
-      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server or in WebAssembly, a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog.",
+      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-frontend.md",
       "tags": [
@@ -220,6 +220,7 @@
         "blazor-hybrid",
         "razor-class-library",
         "render-modes",
+        "interactive-auto",
         "design-tokens",
         "css-variables",
         "openapi",
@@ -609,7 +610,7 @@
     {
       "id": "handler-pipeline",
       "title": "Building Block: Handler Pipeline",
-      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — with the Decorate helper that registers them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, [Durable] event handlers with their outbox dispatcher, and how endpoints, tools and jobs call through it.",
+      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — shipped as the JSdotNet.Handlers package with AddHandlers registering them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, [Durable] event handlers with their outbox dispatcher, and how endpoints, tools and jobs call through it.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/handler-pipeline.md",
       "tags": [
@@ -626,7 +627,9 @@
         "domain-events",
         "outbox",
         "dependency-injection",
-        "jsdotnet-validation"
+        "jsdotnet-validation",
+        "jsdotnet-handlers",
+        "nuget"
       ]
     },
     {
@@ -781,7 +784,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, the standard resilience handler, service discovery, Azure.Identity, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, the standard resilience handler, service discovery, Azure.Identity, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [

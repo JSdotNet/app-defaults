@@ -17,7 +17,7 @@ its folders, dependency rules and names, is in [ADR 0003](adr/0003-solution-stru
 | [Domain Rules](building-blocks/domain-rules.md) | `JSdotNet.Domain`, `JSdotNet.Domain.Testing` | Base types for the domain model, named rules tied to their devbook chapter, analyzers, and a proof per rule |
 | [Validation](building-blocks/validation.md) | `JSdotNet.Validation`, `JSdotNet.Validation.Blazor` | A domain rule checked on a command or form, without a second copy |
 | [Aspire Hosting](building-blocks/aspire-hosting.md) | `JSdotNet.AppDefaults.Hosting` | Databases with a persistent volume and the `/health` check for every AppHost resource |
-| [Handler Pipeline](building-blocks/handler-pipeline.md) | Code copied into `Company.Product.Core` | Tracing, validation and errors around every handler; the unit of work a command handler saves, with its domain events |
+| [Handler Pipeline](building-blocks/handler-pipeline.md) | `JSdotNet.Handlers` | Tracing, validation and errors around every handler; the unit of work a command handler saves, with its domain events |
 | [C4 Generator](building-blocks/c4-generator.md) | `JSdotNet.Generators.C4`, run through `dnx` | The C4 containers, components and code, from the code itself |
 | [Pipeline](building-blocks/pipeline.md) | GitHub Actions workflows copied into `.github/` | The way of a change to every environment |
 

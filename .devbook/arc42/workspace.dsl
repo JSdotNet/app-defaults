@@ -15,7 +15,7 @@ workspace "JSdotNet App Defaults" "The C4 model of the repository that serves th
             mcp = container "MCP server" "Serves the defaults as tools, resources, prompts and skills over stdio." "JSdotNet.AppDefaults.Mcp, .NET tool"
             shared = container "Server library" "Catalogs, tools, prompts, resources and the usage log behind the server." "JSdotNet.MCP.Shared, .NET library"
             c4 = container "C4 generator" "Writes the containers, components and code levels of a devbook C4 model from a .NET repository." "JSdotNet.Generators.C4, .NET tool"
-            domain = container "Domain packages" "Results, entities and named rules, rule proofs and form validation for an application to reference." "JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, .NET libraries"
+            domain = container "Domain packages" "Results, entities and named rules, rule proofs, form validation and the handler pipeline for an application to reference." "JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, .NET libraries"
             aspire = container "Aspire config source" "The golden-setup template, aspire.config.json and the shared hosting integration." "Aspire 17, .NET template and library"
             plugin = container "Agent plugin" "The app-defaults skills for Claude Code and GitHub Copilot." "Plugin manifests and SKILL.md"
 

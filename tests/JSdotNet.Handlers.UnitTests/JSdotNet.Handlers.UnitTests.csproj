@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>JSdotNet.Handlers.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\JSdotNet.Handlers\JSdotNet.Handlers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The sample command is [ValidatableType]: the generator in this package builds its
+         metadata, which AddValidation() registers, as a module's would. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

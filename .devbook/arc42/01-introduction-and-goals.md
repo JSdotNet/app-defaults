@@ -8,8 +8,8 @@ This repository holds the one golden setup every new JSdotNet .NET application s
 the tools that deliver it. This devbook describes the delivery: the MCP server, the C4
 generator, the Aspire config source and the agent plugin. The defaults themselves are the
 product's content, in `defaults/`, and are described there, not here. Beside them sits library code an
-application can take as packages: `JSdotNet.Results`, `JSdotNet.Domain` and
-`JSdotNet.Validation`.
+application can take as packages: `JSdotNet.Results`, `JSdotNet.Domain`,
+`JSdotNet.Validation` and `JSdotNet.Handlers`.
 
 ## Goals
 

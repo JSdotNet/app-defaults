@@ -58,6 +58,7 @@ jobs:
               - 'src/JSdotNet.Results*/**'
               - 'src/JSdotNet.Domain*/**'
               - 'src/JSdotNet.Validation*/**'
+              - 'src/JSdotNet.Handlers*/**'
 
   # 2. Build, test and pack (always runs)
   build-test:
@@ -121,6 +122,7 @@ jobs:
             tests/JSdotNet.Domain.Generators.UnitTests/JSdotNet.Domain.Generators.UnitTests.csproj \
             tests/JSdotNet.Domain.Testing.UnitTests/JSdotNet.Domain.Testing.UnitTests.csproj \
             tests/JSdotNet.Validation.UnitTests/JSdotNet.Validation.UnitTests.csproj \
+            tests/JSdotNet.Handlers.UnitTests/JSdotNet.Handlers.UnitTests.csproj \
             tests/JSdotNet.Domain.ArchitectureTests/JSdotNet.Domain.ArchitectureTests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
@@ -191,7 +193,7 @@ jobs:
       # Kept out of ./artifacts, whose packages the GitHub release attaches: publish-domain pushes these.
       - name: Pack the domain packages
         run: |
-          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers; do
             dotnet pack "src/$id/$id.csproj" --configuration Release --no-build --output ./artifacts-domain /p:PackageVersion=${{ steps.gitversion.outputs.fullSemVer }} /p:Version=${{ steps.gitversion.outputs.fullSemVer }}
           done
 
@@ -358,7 +360,7 @@ jobs:
 
       - name: Push to NuGet.org
         run: |
-          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor; do
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers; do
             # A digit after the id keeps JSdotNet.Domain from matching JSdotNet.Domain.Testing.
             dotnet nuget push ./artifacts-domain/$id.[0-9]*.nupkg \
               --api-key "$NUGET_API_KEY" \
@@ -404,6 +406,7 @@ jobs:
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Domain.Testing** [{0}](https://www.nuget.org/packages/JSdotNet.Domain.Testing/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Domain.Testing - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation** [{0}](https://www.nuget.org/packages/JSdotNet.Validation/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation.Blazor** [{0}](https://www.nuget.org/packages/JSdotNet.Validation.Blazor/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation.Blazor - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Handlers** [{0}](https://www.nuget.org/packages/JSdotNet.Handlers/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Handlers - not updated' }}
 
             ### Build info
             | | |

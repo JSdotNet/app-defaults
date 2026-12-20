@@ -68,7 +68,7 @@ Company.Product/
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # ADR 0012
 │   ├── Core/
-│   │   └── Company.Product.Core/               # handler interfaces and the handler pipeline
+│   │   └── Company.Product.Core/               # references JSdotNet.Handlers for every module
 │   ├── Harness/                                # ADR 0014
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
