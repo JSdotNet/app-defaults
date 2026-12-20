@@ -33,7 +33,8 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 The platform's validation of forms and commands.
 
 - **Used for** — `JSdotNet.Validation`, which puts a named rule on a form or command member.
-- **Why** — the defaults' edge validation, [ADR 0007](../../defaults/arc42/adr/0007-http-api.md).
+- **Why** — the defaults validate commands and forms with it,
+  [ADR 0006](../../defaults/arc42/adr/0006-application-layer.md).
 
 ## Blazor Forms
 

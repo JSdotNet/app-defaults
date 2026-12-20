@@ -6,9 +6,10 @@
 |---|---|---|---|---|---|
 | 1 | Solution shape | Layered `Domain`/`Application`/`Infrastructure` projects | Modular monolith with one file per use case; a small app has one module | `0003-solution-structure` | High |
 | 2 | Module layout | `{Module}.Abstractions` with DTOs and service ports, `{Module}.Data.{Provider}` for one host, handlers split from their endpoints | `{Module}.Contracts`, `Domain/` and `Storage/` folders in the module, one file per use case | `0003-solution-structure` | High |
-| 3 | Build policy | No lock files | Central Package Management with lock files and a locked restore in CI | `0001-platform-and-build` | High |
+| 3 | Application layer | MediatR behaviours or undecorated handlers, FluentValidation, each handler tracing and saving in its own way | One handler pipeline (tracing, validation, errors, unit of work, events), `[ValidatableType]` commands with `[Rule<T>]` | `0006-application-layer` | High |
+| 4 | Build policy | No lock files | Central Package Management with lock files and a locked restore in CI | `0001-platform-and-build` | High |
 
-Areas to cover: solution shape, module layout, API, persistence, configuration and secrets,
+Areas to cover: solution shape, module layout, application layer, API, persistence, configuration and secrets,
 observability, security, frontend, tests, build policy, agent setup.
 
 ## Uncovered

@@ -30,7 +30,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 |---|---|
 | `adrs` | ADRs `0001`–`0014` and `09-architecture-decisions`, which indexes them |
 | `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
-| `structures` | `05-building-block-view`, which maps each part to its ADR or chapter, and the `pipeline` building block |
+| `structures` | `05-building-block-view`, which maps each part to its ADR or chapter, and the `pipeline`, `results` and `handler-pipeline` building blocks |
 | `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
 | `config` | `config-mcp-json`, `config-github-app-yml` |
 | `tech` | `technology-graph`, `shared`, `backend`, `desktop-and-phone`, `web`, `testing`, `tooling` |
@@ -45,9 +45,10 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Logging, tracing, resilience | `get_guide("0004-observability-and-resilience")` |
 | EF Core, migrations, messaging | `get_guide("0005-persistence-and-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0006-application-layer")` |
+| Decorators, validating a command, unit of work | `get_guide("handler-pipeline")` |
 | The `Result` cases, errors to a status | `get_guide("results")` |
 | Aggregates, named rules, value objects | `get_guide("08-crosscutting-concepts")` |
-| HTTP endpoints, validation, errors | `get_guide("0007-http-api")` |
+| HTTP endpoints, Problem Details | `get_guide("0007-http-api")` |
 | Authentication, authorization, audit | `get_guide("0008-security")` |
 | Frontend | `get_guide("0009-frontend")` |
 | Test stack | `get_guide("0010-testing")` |
@@ -58,7 +59,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 ## Common tags
 
-- Architecture: `modular-monolith`, `feature-slices`, `cqrs`, `ddd`, `domain-model`, `building-blocks`
+- Architecture: `modular-monolith`, `feature-slices`, `cqrs`, `handler-pipeline`, `ddd`, `domain-model`, `building-blocks`
 - API and data: `minimal-api`, `openapi`, `problem-details`, `validation`, `ef-core`, `migrations`, `outbox`
 - Platform: `aspire`, `apphost`, `service-defaults`, `configuration`, `secrets`, `deployment`
 - Quality: `testing`, `playwright`, `opentelemetry`, `logging`, `resilience`, `security`, `zero-trust`

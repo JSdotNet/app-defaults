@@ -35,6 +35,15 @@ return errors.ToImmutable();                                                  //
 Several errors at once are for input checked as a whole, such as a command with three bad
 fields. Domain behaviour stops at the first rule that refuses.
 
+The [handler pipeline](handler-pipeline.md) adds a `Failure` in three places. The caller reads each
+like any other:
+
+| Decorator | The `Failure` it returns |
+|---|---|
+| Validation | One error per refused member: the rule's own error under its rule id, else `Error.Validation` with the member's path as its code |
+| Errors | One `Error.Unexpected` for an unexpected exception; the exception itself is only logged |
+| Events | The failure an event handler returned, unchanged |
+
 ## Reading a result
 
 Read it with an exhaustive `switch` expression: one arm per case and **no `_` arm**. CS8509 is
@@ -72,8 +81,8 @@ The `ErrorType` of the first error chooses the Problem Details status
 | `Unexpected`, `Failure` | `Error.Unexpected`, or an `Error` given no type | 500 |
 
 The package knows no HTTP, so the app writes the mapping once, in ServiceDefaults, and every
-endpoint calls it. A 400 keys each message by its error code, so a refused rule is found by its
-id:
+endpoint calls it. A 400 keys each message by its error code: a refused rule by its id, another
+attribute by the member it sits on:
 
 ```csharp
 public static class FailureProblems
@@ -100,5 +109,6 @@ rule against `_` is for the result.
 
 - A code is stable and machine-readable, `<context>.<aggregate>.<rule>` in kebab case. A domain
   rule's id is the code of its error ([domain model](../08-crosscutting-concepts.md#rules-and-results)).
-- An expected outcome is a result; an unexpected technical fault stays an exception.
+- An expected outcome is a result. An unexpected technical fault stays an exception until the
+  pipeline turns it into `Error.Unexpected`; a handler never does that itself.
 - The package references nothing but the base library, so any layer may take it.

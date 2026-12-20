@@ -45,7 +45,7 @@ its storage and its public contract.
 | Project | Holds | References |
 |---|---|---|
 | `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
-| `Company.Product.{Module}.Contracts` | The commands and queries other code sends, `I…Spec` interfaces and wire records, nothing else | Framework only |
+| `Company.Product.{Module}.Contracts` | The commands and queries other code sends, `I…Spec` interfaces and wire records, nothing else | Framework and `Microsoft.Extensions.Validation` only |
 
 The [Api](0007-http-api.md#api) hosts the module. The module is a class library that maps endpoints;
 its reference to ServiceDefaults brings the ASP.NET Core shared framework along.
@@ -87,6 +87,7 @@ namespace Company.Product.Orders;
 
 public static class SubmitOrder
 {
+    [ValidatableType]
     public sealed record Command(Guid OrderId, uint Version);
 
     public sealed record Response(Guid Id, decimal Total, uint Version);
@@ -150,8 +151,10 @@ public interface IAddOrderLineSpec
 }
 
 // Company.Product.Orders/AddOrderLine.cs
+[ValidatableType]
 public sealed record Command(
-    Guid OrderId, Guid ProductId, [Range(1, 1000)] int Quantity, decimal UnitPrice, uint Version)
+    Guid OrderId, Guid ProductId, [Range(1, 1000)] [Rule<QuantityIsPositive>] int Quantity,
+    decimal UnitPrice, uint Version)
     : IAddOrderLineSpec;
 
 // in its Handler: the command is the spec
@@ -167,8 +170,9 @@ if (order.AddLine(command) is Failure refused)
   the module.
 - A value object counts as one input. The handler creates it, through a factory that takes its
   fields, and passes it beside the spec.
-- `[Range]` above is a transport limit against absurd input. The rule that a quantity is positive
-  stays in the domain.
+- `[Range]` above is a transport limit against absurd input. That a quantity is positive is a domain
+  rule; `[Rule<T>]` asks the domain's own guard before the order loads
+  ([handler pipeline](../building-blocks/handler-pipeline.md#validation)).
 
 #### Sending a command from other code
 
@@ -180,12 +184,20 @@ façade or service port sits in front of a handler.
   use integration events or the generated client (ADR 0005, 0007).
 - The apps under `src/App/` run in their own process and use the generated client
   ([ADR 0009](0009-frontend.md)).
-- The attributes on a command are checked at the HTTP edge only. A tool validates its command
-  before it calls the handler; the domain rules hold for every caller.
+- Every one of them goes through the same [handler pipeline](../building-blocks/handler-pipeline.md),
+  which checks the attributes on the command. No caller validates it first.
 
 `Command` and `Response` stay nested until code outside the module sends them. They then move to
 `.Contracts` as `SubmitOrderCommand` and `SubmitOrderResponse`, and `SubmitOrder` keeps its
 handler and endpoint.
+
+A command in `.Contracts` stays a `[ValidatableType]`, with two differences:
+
+- Its metadata is generated in that assembly, so `.Contracts` has an `Add{Module}Contracts()` that
+  calls `AddValidation()`, and `Add{Module}Module` calls it. Without that call the command is never
+  validated, and nothing reports it.
+- It carries framework attributes only. `[Rule<T>]` needs the module's rules, which `.Contracts`
+  cannot see, so those rules are enforced by the aggregate alone.
 
 #### Registration
 
@@ -195,13 +207,18 @@ namespace Company.Product.Orders;
 public static class OrdersModule
 {
     public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
-        .AddValidation() // generated per assembly, so the module that maps the endpoints calls it
+        .AddValidation() // generated per assembly, so the module that holds the commands calls it
         .AddScoped<IOrderRepository, OrderRepository>()
-        .AddScoped<ICommandHandler<AddOrderLine.Command, AddOrderLine.Response>, AddOrderLine.Handler>()
-        .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>()
-        .AddScoped<IQueryHandler<GetOrderById.Query, GetOrderById.Response>, GetOrderById.Handler>();
+        .AddScoped<OrdersUnitOfWork>()
+        .AddHandlers<OrdersUnitOfWork>(handlers => handlers
+            .AddScoped<ICommandHandler<AddOrderLine.Command, AddOrderLine.Response>, AddOrderLine.Handler>()
+            .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>()
+            .AddScoped<IQueryHandler<GetOrderById.Query, GetOrderById.Response>, GetOrderById.Handler>());
 }
 ```
+
+`AddHandlers` wraps every handler in the
+[pipeline](../building-blocks/handler-pipeline.md#registration).
 
 #### Project properties
 
@@ -230,17 +247,17 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 
 #### Rules
 
-- Commands, queries and responses are `sealed record` types; validation attributes sit on the
-  command or query.
+- Commands, queries and responses are `sealed record` types; a command or query is a
+  `[ValidatableType]` and carries the validation attributes.
 - A use-case class holds one handler. Its endpoint and its tool call that handler and no
   other; no mediator.
 - A `Response` never carries a domain or EF Core type, and no use case returns another's.
 - `.Contracts` holds commands, queries and their responses, specs and wire records; no service
-  interface and no logic.
+  interface and no logic besides its `AddValidation()` call.
 - Nothing under `Domain/` uses EF Core, ASP.NET Core, MCP, `Storage/` or a use case. Only
   `Storage/`, or the data project that replaces it, uses EF Core.
-- One `Add{Module}Module` registers every handler of the module under its interface, with its
-  repositories.
+- One `Add{Module}Module` registers every handler of the module under its interface, inside
+  `AddHandlers`, with its repositories and unit of work.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
   named after it (ADR 0004).
 - Every production project except `Contracts` has a `<Description>`; the main project has

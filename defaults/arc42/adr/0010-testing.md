@@ -29,8 +29,8 @@ no claim names is not added. The levels, and how much each knows of the code (it
 |---|---|---|---|
 | Static proof | white | The compiler, analyzers and architecture tests | Structure, boundaries, impossible states |
 | Unit | white | A type's public methods | Invariants, rules over values |
-| App seam | grey | A use case through its handler, its ports faked | Requirements and their scenarios |
-| Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, query counts |
+| App seam | grey | A use case through its handler, without the pipeline, its ports faked | Requirements and their scenarios |
+| Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, the [handler pipeline](../building-blocks/handler-pipeline.md), query counts |
 | E2E | black | The UI, against the whole app started by Aspire | The few journeys the app lives by, and the wiring |
 | Exploratory | black | A person or the QA agent on a running environment | What nobody wrote down yet; a finding becomes a claim |
 

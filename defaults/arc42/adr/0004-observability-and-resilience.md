@@ -1,6 +1,6 @@
 ---
 title: "ADR 0004: Observability and Resilience"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [observability, opentelemetry, logging, loggermessage, service-defaults, resilience, polly, http, adr, aspire, health-checks]
 ---
@@ -49,6 +49,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 |---|---|
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP exporter set by the AppHost; the Aspire dashboard locally |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
+| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `Company.Product.Handlers` |
 | Health | `/health` (ready) and `/alive` (live) endpoints |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | `AddStandardResilienceHandler()` on every `HttpClient`: timeout, jittered retry, circuit breaker |

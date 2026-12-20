@@ -20,8 +20,10 @@ needs at least the protection of ADR 0008, plus a way to tell which agent is cal
 
 - C# SDK 2.x (`ModelContextProtocol`), stateless Streamable HTTP, hosted inside the app's Api
   host and run and tested through Aspire like any endpoint.
-- A tool sits in the file of the use case it exposes, as a nested `Tool` class that validates
-  the command and calls that one handler ([ADR 0003](0003-solution-structure.md#a-use-case)).
+- A tool sits in the file of the use case it exposes, as a nested `Tool` class that maps its
+  arguments to the command and calls that one handler ([ADR 0003](0003-solution-structure.md#a-use-case)).
+  The [handler pipeline](../building-blocks/handler-pipeline.md) traces and validates the call like any
+  other.
 - Tools for actions, resources for read-only data, prompts for workflows. Roots, Sampling and
   Logging are not used.
 - Each server ships its own skill (which tool when, the order of a workflow, what to avoid),
@@ -46,7 +48,8 @@ waits.
   user, through the same per-call policies as the HTTP API (ADR 0008).
 - Tools are annotated read-only or destructive; a destructive tool asks for confirmation
   through `input_required` before it runs.
-- Every tool validates its input and is rate-limited per user and per agent. An Azure API
+- A tool's input is validated by the handler pipeline, and every tool is rate-limited per user and
+  per agent. An Azure API
   Management gateway in front is optional and exists in Azure only; locally, clients call the
   server directly and every check stays in the server.
 - Every call writes an audit record: user, agent, tool, outcome and a hash of the arguments,

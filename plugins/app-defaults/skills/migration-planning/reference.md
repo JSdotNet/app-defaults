@@ -16,6 +16,7 @@
 | 2 | Rename `DomainModels/` to `Domain/` and `Orders.Abstractions` to `Orders.Contracts` | 1 | Build and Orders tests pass unchanged | 0003-solution-structure |
 | 3 | Fold `Orders.Data.Postgres` into `Orders/Storage/`, with folder rules in the architecture tests | 2 | Architecture and integration tests pass | 0005-persistence-and-messaging |
 | 4 | Turn `SubmitOrder` into one file: command, response, handler and endpoint | 3 | Its tests pass with only the type names changed | 0003-solution-structure |
+| 5 | Register the Orders handlers through `AddHandlers`, move their validation onto the commands, and drop MediatR and FluentValidation | 4 | A test resolves every handler inside the decorators, in order; a refused rule keeps its id in the 400 | 0006-application-layer |
 
 ## Risks
 | Risk | Mitigation |
