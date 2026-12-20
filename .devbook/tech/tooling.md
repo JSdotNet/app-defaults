@@ -54,7 +54,7 @@ rating: adopted
 type: service
 ```
 
-CI: `pr-check.yml`, `auto-merge.yml`, `publish-nuget.yml` and `devbook-meta.yml`.
+CI: `pr-check.yml`, `template-check.yml`, `auto-merge.yml`, `publish-nuget.yml` and `devbook-meta.yml`.
 
 - **Used for** — the pull request gate, merging green pull requests and publishing the packages.
 - **Why** — the repository lives on GitHub.
