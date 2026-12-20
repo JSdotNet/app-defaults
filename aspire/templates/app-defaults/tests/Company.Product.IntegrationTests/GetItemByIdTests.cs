@@ -1,13 +1,28 @@
 using System.Net;
 using System.Net.Http.Json;
+using Company.Product.Items;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
 
 namespace Company.Product.IntegrationTests;
 
-/// <summary>A failure reaches the client as Problem Details with the status of its error (ADR 0007).</summary>
+/// <summary>The read port against a real database (ADR 0005), and a failure as Problem Details with the status of its error (ADR 0007).</summary>
 public sealed class GetItemByIdTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    [Fact]
+    public async Task Get_ExistingItem_ReturnsWhatCreateReturned()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(
+            new Uri("/modulename/items", UriKind.Relative), new CreateItem.Command("Item"), cancellationToken);
+        var created = (await response.Content.ReadFromJsonAsync<CreateItem.Response>(cancellationToken))!;
+
+        var read = await client.GetFromJsonAsync<GetItemById.Response>(response.Headers.Location, cancellationToken);
+
+        Assert.Equal(new GetItemById.Response(created.Id, created.Name, created.CreatedAt, created.Version), read);
+    }
+
     [Fact]
     public async Task Get_UnknownItem_IsA404ProblemDetails()
     {

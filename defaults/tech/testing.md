@@ -55,7 +55,7 @@ integration and E2E tests. Ratings and layers: [technology-graph.md](technology-
 
 - **Rating:** adopted · **Version:** 1.3.2 (`NetArchTest.Rules`)
 - **Depends on:** [xUnit v3 on Microsoft Testing Platform](#xunit-v3-on-microsoft-testing-platform)
-- **Used for:** architecture tests that enforce the module and slice boundaries.
+- **Used for:** architecture tests that enforce the module and folder boundaries.
 - **Why:** [ADR 0003](../arc42/adr/0003-solution-structure.md), [ADR 0010](../arc42/adr/0010-testing.md).
 
 ## Playwright Test

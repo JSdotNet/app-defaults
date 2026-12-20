@@ -1,6 +1,6 @@
 ---
 title: "Technology Graph"
-date: 2026-12-17
+date: 2026-12-20
 status: Accepted
 tags: [tech, technology-graph, ratings, adopted, hold, packages, tech-radar]
 ---
@@ -56,6 +56,8 @@ graph LR
     efcore[EF Core]
     validation[Microsoft.Extensions.Validation]
     domain[JSdotNet.Domain] --> results[JSdotNet.Results]
+    jsvalidation[JSdotNet.Validation] --> domain
+    jsvalidation --> validation
     resilience[Microsoft.Extensions.Http.Resilience]
     jwt[JwtBearer / Microsoft.Identity.Web]
     mcp[MCP C# SDK]

@@ -1,6 +1,6 @@
 ---
 title: "ADR 0012: Agents in Applications"
-date: 2026-12-15
+date: 2026-12-20
 status: Accepted
 tags: [agents, ai, agent-framework, microsoft-extensions-ai, foundry, a2a, human-in-the-loop, evaluation, red-team, opentelemetry, genai, aspire, adr]
 ---
@@ -25,7 +25,8 @@ deploys with it. A Foundry hosted agent is used only when the app's own ADR says
 scale, lifetime or security boundary).
 
 **Tools.** An agent's tools are only the app's own MCP tools (ADR 0011) or in-process
-functions that call CQRS handlers (ADR 0006). Every tool result is untrusted input.
+functions that call CQRS handlers, so a call goes through the same
+[handler pipeline](../building-blocks/handler-pipeline.md) (ADR 0006). Every tool result is untrusted input.
 
 **Between agents.** A2A between agents in separate deployables; Agent Framework workflows
 inside one process.

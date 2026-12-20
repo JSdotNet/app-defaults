@@ -1,0 +1,56 @@
+using System.ComponentModel.DataAnnotations;
+using Company.Product.Contracts.Items;
+using Company.Product.Core;
+using Company.Product.Items.Domain;
+using Company.Product.ServiceDefaults;
+using JSdotNet.Results;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Validation;
+
+namespace Company.Product.Items;
+
+public static class RenameItem
+{
+    /// <summary>Renames an item; <paramref name="Version"/> is the version the client read.</summary>
+    [ValidatableType]
+    public sealed record Command(Guid Id, [Required, StringLength(Item.MaxNameLength)] string Name, int Version)
+        : IRenameItemSpec;
+
+    public sealed record Response(Guid Id, string Name, int Version);
+
+    internal sealed class Handler(IItemRepository items) : ICommandHandler<Command, Response>
+    {
+        public async Task<Result<Response>> Handle(Command request, CancellationToken ct)
+        {
+            if (await items.GetByIdAsync(request.Id, ct) is not { } item)
+            {
+                return ItemErrors.NotFound;
+            }
+
+            if (item.Rename(request) is Failure refused)
+            {
+                return refused;
+            }
+
+            return await items.SaveAsync(item, ct)
+                ? new Response(item.Id, item.Name, item.Version)
+                : ItemErrors.Stale;
+        }
+    }
+
+    public static RouteGroupBuilder MapRenameItem(this RouteGroupBuilder group)
+    {
+        group.MapPost("/items/rename", Endpoint).WithName(nameof(RenameItem)).Produces<Response>();
+        return group;
+    }
+
+    private static async Task<IResult> Endpoint(
+        Command command, ICommandHandler<Command, Response> handler, CancellationToken ct) =>
+        await handler.Handle(command, ct) switch
+        {
+            Ok<Response> ok => TypedResults.Ok(ok.Value),
+            Failure failure => failure.ToProblem(),
+        };
+}

@@ -1,6 +1,6 @@
 ---
 title: "04 Solution Strategy"
-date: 2026-12-15
+date: 2026-12-20
 status: Accepted
 tags: [arc42, solution-strategy, modular-monolith, feature-slices, cqrs, ddd, domain-model]
 ---
@@ -12,9 +12,10 @@ One page on how an application meets its goals. The parts are drawn in the
 | Goal | Approach | Source |
 |---|---|---|
 | Every app reads the same way | One shape: a modular monolith with feature slices per module; a small app has one module | ADR 0003 |
-| A change touches one place | One folder per use case: endpoint, command or query, handler and types together | ADR 0003, 0007 |
+| A change touches one place | One file per use case: command or query, response, handler and endpoint together | ADR 0003, 0007 |
 | Business rules cannot be bypassed | A rich domain model guards its invariants; handlers orchestrate and never decide | ADR 0006, [domain model](08-crosscutting-concepts.md#domain-model) |
-| Modules evolve apart | A module owns its data and contract; others reach it only through `Abstractions` or integration events | ADR 0003, 0005 |
+| Every use case is traced, validated and saved the same way | One pipeline of decorators around every handler, whoever calls it | ADR 0006, [handler pipeline](building-blocks/handler-pipeline.md) |
+| Modules evolve apart | A module owns its data and contract; others reach it only through `Contracts` or integration events | ADR 0003, 0005 |
 | Expected outcomes are explicit | Handlers return `Result<T>`, matched exhaustively at the edge into Problem Details | ADR 0006, 0007 |
 | One model from laptop to Azure | The AppHost models every resource; ServiceDefaults wires telemetry, health and resilience | ADR 0002, 0004 |
 
@@ -29,14 +30,18 @@ Domain-driven design (DDD) is applied where it protects correctness, and left ou
   an aggregate root that checks the rule and returns a `Result`. Nothing sets a property from
   outside.
 - **Handlers orchestrate.** A command handler loads the aggregate, calls one domain method,
-  saves, and maps the outcome. It holds no business rule.
-- **Two validation layers.** Transport shape (required, range, format) is checked at the edge
-  by the built-in minimal-API validation (ADR 0007); invariants and state rules live in the
-  domain.
+  saves, and builds its response. It holds no business rule; tracing, validation, the transaction and
+  unexpected errors belong to the pipeline around it.
+- **Two validation layers.** The pipeline checks what the command alone can tell, before anything
+  loads: transport shape (required, range, format) and the domain rules put on it with `[Rule<T>]`
+  (ADR 0006). Invariants and state rules live in the domain.
 - **Value objects only when they earn it**: several fields that belong together, or a rule
   that spans them. A single `Guid`, name or number stays a primitive.
-- **Consistency stops at the module.** One transaction changes one module; a workflow across
-  modules is eventual, through integration events from the outbox (ADR 0005).
+- **Queries skip the model.** A query handler projects columns into its own response through a read
+  port and loads no aggregate (ADR 0005).
+- **Consistency stops at the module.** One command is one transaction in one module, and the reactions
+  to its domain events commit with it. A workflow across modules is eventual, through integration
+  events a `[Durable]` handler publishes (ADR 0005).
 
 The rules, patterns and examples are in [domain model](08-crosscutting-concepts.md#domain-model).
 
@@ -50,7 +55,7 @@ The rules, patterns and examples are in [domain model](08-crosscutting-concepts.
 
 ## Evolution
 
-A module that outgrows the monolith is extracted in order: stabilize its `Abstractions`,
+A module that outgrows the monolith is extracted in order: stabilize its `Contracts`,
 replace in-process calls with integration events, isolate its database and migrations, then
 deploy its Api on its own. The module layout does not change, so extraction is a move, not a
 rewrite.

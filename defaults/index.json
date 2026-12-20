@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-19T16:00:00Z",
+  "generated": "2026-12-20T08:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -50,7 +50,7 @@
     {
       "id": "0003-solution-structure",
       "title": "ADR 0003: Solution Structure",
-      "description": "Prescribes one solution shape: a modular monolith with feature slices per module, .slnx only, root tests/ only and Data.{Provider} project naming. It carries the module shell: its projects, layout, a feature slice and project properties.",
+      "description": "Prescribes one solution shape: a modular monolith with one file per use case, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces and wire records, .slnx only and root tests/ only. It carries the module shell: its projects, layout, a use case, spec interfaces and project properties.",
       "category": "adrs",
       "relativePath": "arc42/adr/0003-solution-structure.md",
       "tags": [
@@ -64,7 +64,10 @@
         "adr",
         "module",
         "cqrs",
-        "abstractions",
+        "contracts",
+        "use-case",
+        "spec-interface",
+        "storage",
         "c4",
         "csproj"
       ]
@@ -92,7 +95,7 @@
     {
       "id": "0005-persistence-and-messaging",
       "title": "ADR 0005: Persistence and Messaging",
-      "description": "Prescribes EF Core only in Data.{Provider} projects, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, and outbox-based at-least-once messaging with idempotent consumers. It carries the Data.{Provider} shell: layout, mapping and repository.",
+      "description": "Prescribes EF Core only under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, one transaction per command that repositories enlist in and domain events are handled inside, an outbox and integration events only for a [Durable] handler, and queries that project through a read port. It carries the storage shell: layout, mapping, repository, read port and outbox.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005-persistence-and-messaging.md",
       "tags": [
@@ -100,26 +103,36 @@
         "ef-core",
         "migrations",
         "concurrency",
+        "unit-of-work",
+        "transactions",
+        "domain-events",
         "messaging",
         "integration-events",
         "outbox",
         "idempotency",
+        "read-model",
         "adr",
         "data",
-        "repository"
+        "repository",
+        "storage"
       ]
     },
     {
       "id": "0006-application-layer",
       "title": "ADR 0006: Application Layer",
-      "description": "Prescribes hand-rolled CQRS handlers without MediatR, JSdotNet.Results' C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
+      "description": "Prescribes hand-rolled CQRS handlers without MediatR, each wrapped in one pipeline of tracing, validation, errors, unit of work and events, commands validated with Microsoft.Extensions.Validation and [Rule<T>], JSdotNet.Results' C# 15 union Result<T> matched with an exhaustive switch, and an injected TimeProvider.",
       "category": "adrs",
       "relativePath": "arc42/adr/0006-application-layer.md",
       "tags": [
         "cqrs",
         "handlers",
+        "handler-pipeline",
+        "decorators",
+        "validation",
+        "unit-of-work",
         "result-pattern",
         "jsdotnet-results",
+        "jsdotnet-validation",
         "unions",
         "csharp-15",
         "time-provider",
@@ -130,7 +143,7 @@
     {
       "id": "0007-http-api",
       "title": "ADR 0007: HTTP API",
-      "description": "Prescribes Minimal APIs with endpoint classes, OpenAPI 3.2 with Scalar, built-in minimal-API validation, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: endpoint classes and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, Problem Details for every error and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0007-http-api.md",
       "tags": [
@@ -364,7 +377,7 @@
     {
       "id": "02-constraints",
       "title": "02 Constraints",
-      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in Data.{Provider} projects and Azure as the target deployed by aspire deploy.",
+      "description": "Fixes the givens every app starts from: the newest GA .NET, Aspire 17, EF Core in a module's Storage/ folder and Azure as the target deployed by aspire deploy.",
       "category": "designs",
       "relativePath": "arc42/02-constraints.md",
       "tags": [
@@ -379,7 +392,7 @@
     {
       "id": "04-solution-strategy",
       "title": "04 Solution Strategy",
-      "description": "Maps each goal to its approach — one modular-monolith shape with feature slices, Result<T> handlers, pragmatic domain-driven design — and the path for extracting a module.",
+      "description": "Maps each goal to its approach — one modular-monolith shape with one file per use case, Result<T> handlers in one pipeline, pragmatic domain-driven design — and the path for extracting a module.",
       "category": "designs",
       "relativePath": "arc42/04-solution-strategy.md",
       "tags": [
@@ -427,7 +440,7 @@
     {
       "id": "results",
       "title": "Building Block: Results",
-      "description": "Describes the JSdotNet.Results union and its cases, Failure with one or more errors included, reading it with an exhaustive switch expression and no discard arm, the JSRES001 and JSRES002 analyzers, and how ErrorType chooses the Problem Details status.",
+      "description": "Describes the JSdotNet.Results union and its cases, Failure with one or more errors included, the failures the handler pipeline returns, reading it with an exhaustive switch expression and no discard arm, the JSRES001 and JSRES002 analyzers, and how ErrorType chooses the Problem Details status.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/results.md",
       "tags": [
@@ -440,6 +453,29 @@
         "problem-details",
         "analyzers",
         "jsdotnet-results"
+      ]
+    },
+    {
+      "id": "handler-pipeline",
+      "title": "Building Block: Handler Pipeline",
+      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — with the Decorate helper that registers them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, [Durable] event handlers with their outbox dispatcher, and how endpoints, tools and jobs call through it.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/handler-pipeline.md",
+      "tags": [
+        "building-blocks",
+        "handler-pipeline",
+        "handlers",
+        "decorators",
+        "cqrs",
+        "validation",
+        "rules",
+        "tracing",
+        "errors",
+        "unit-of-work",
+        "domain-events",
+        "outbox",
+        "dependency-injection",
+        "jsdotnet-validation"
       ]
     },
     {
@@ -469,6 +505,7 @@
       "tags": [
         "arc42",
         "crosscutting-concepts",
+        "handler-pipeline",
         "caching",
         "feature-flags",
         "idempotency",
@@ -593,7 +630,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, the standard resilience handler, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [
@@ -610,7 +647,8 @@
         "microsoft-extensions-ai",
         "microsoft-extensions-validation",
         "jsdotnet-results",
-        "jsdotnet-domain"
+        "jsdotnet-domain",
+        "jsdotnet-validation"
       ]
     },
     {

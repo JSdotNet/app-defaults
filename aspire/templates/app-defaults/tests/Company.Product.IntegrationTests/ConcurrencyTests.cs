@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using Company.Product.Abstractions.DataTransferObjects;
+using Company.Product.Items;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -17,17 +17,17 @@ public sealed class ConcurrencyTests(ApiFactory factory) : IClassFixture<ApiFact
         using var client = factory.CreateClient();
         var created = await CreateAsync(client, cancellationToken);
 
-        using var renamed = await client.PutAsJsonAsync(
-            new Uri($"/modulename/items/{created.Id}", UriKind.Relative),
-            new RenameItemRequest("First rename", created.Version),
+        using var renamed = await client.PostAsJsonAsync(
+            new Uri("/modulename/items/rename", UriKind.Relative),
+            new RenameItem.Command(created.Id, "First rename", created.Version),
             cancellationToken);
-        using var stale = await client.PutAsJsonAsync(
-            new Uri($"/modulename/items/{created.Id}", UriKind.Relative),
-            new RenameItemRequest("Second rename", created.Version),
+        using var stale = await client.PostAsJsonAsync(
+            new Uri("/modulename/items/rename", UriKind.Relative),
+            new RenameItem.Command(created.Id, "Second rename", created.Version),
             cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
-        Assert.Equal(created.Version + 1, (await renamed.Content.ReadFromJsonAsync<ItemDto>(cancellationToken))!.Version);
+        Assert.Equal(created.Version + 1, (await renamed.Content.ReadFromJsonAsync<RenameItem.Response>(cancellationToken))!.Version);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         Assert.Equal("application/problem+json", stale.Content.Headers.ContentType?.MediaType);
         Assert.Equal(409, (await stale.Content.ReadFromJsonAsync<ProblemDetails>(cancellationToken))!.Status);
@@ -46,18 +46,18 @@ public sealed class ConcurrencyTests(ApiFactory factory) : IClassFixture<ApiFact
         var firstRead = (await firstItems.GetByIdAsync(created.Id, cancellationToken))!;
         var secondRead = (await secondItems.GetByIdAsync(created.Id, cancellationToken))!;
 
-        firstRead.Rename("First writer", created.Version);
-        secondRead.Rename("Second writer", created.Version);
+        firstRead.Rename(new RenameItem.Command(created.Id, "First writer", created.Version));
+        secondRead.Rename(new RenameItem.Command(created.Id, "Second writer", created.Version));
 
         Assert.True(await firstItems.SaveAsync(firstRead, cancellationToken));
         Assert.False(await secondItems.SaveAsync(secondRead, cancellationToken));
     }
 
-    private static async Task<ItemDto> CreateAsync(HttpClient client, CancellationToken cancellationToken)
+    private static async Task<CreateItem.Response> CreateAsync(HttpClient client, CancellationToken cancellationToken)
     {
         using var response = await client.PostAsJsonAsync(
-            new Uri("/modulename/items", UriKind.Relative), new CreateItemRequest("Item"), cancellationToken);
+            new Uri("/modulename/items", UriKind.Relative), new CreateItem.Command("Item"), cancellationToken);
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<ItemDto>(cancellationToken))!;
+        return (await response.Content.ReadFromJsonAsync<CreateItem.Response>(cancellationToken))!;
     }
 }
