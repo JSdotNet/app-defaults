@@ -45,12 +45,14 @@ Contoso.Orders/
 ├── src/
 │   ├── Aspire/Contoso.Orders.AppHost/         # Microsoft.NET.Sdk, AddDotnetProject, SQL Server
 │   ├── Aspire/Contoso.Orders.ServiceDefaults/
-│   ├── Core/Contoso.Orders.Core/              # handler interfaces, JSdotNet.Results, JSdotNet.Domain
+│   ├── Core/Contoso.Orders.Core/              # handler interfaces and pipeline, the JSdotNet packages
 │   └── Orders/                                # module name = last segment of the app name
-│       ├── Contoso.Orders/                    # domain model, feature slices, ports
-│       ├── Contoso.Orders.Abstractions/
-│       ├── Contoso.Orders.Api/
-│       └── Contoso.Orders.Data.SqlServer/
+│       ├── Contoso.Orders/                    # OrdersModule.cs and the sample area
+│       │   └── Items/                         # one file per use case, and the ports
+│       │       ├── Domain/
+│       │       └── Storage/                   # EF Core: DbContext, repository, reads, unit of work
+│       ├── Contoso.Orders.Contracts/          # spec interfaces; commands other code sends
+│       └── Contoso.Orders.Api/                # Program.cs and the route group
 ├── tests/                                     # UnitTests, IntegrationTests, ArchitectureTests
 ├── .editorconfig  .mcp.json (dnx)  AGENTS.md  CLAUDE.md  .github/copilot-instructions.md
 ├── Directory.Build.props  Directory.Packages.props  global.json  aspire.config.json
@@ -58,15 +60,21 @@ Contoso.Orders/
 ```
 
 It targets .NET 11 with warnings as errors (ADR 0001). The database is SQL Server because its
-EF Core 11 provider is GA; an app that chooses another database renames `Data.SqlServer` and
-records the choice in its own ADR (ADR 0005).
+EF Core 11 provider is GA; an app that chooses another database changes the provider packages,
+`AddSqlServerDbContext` in `Program.cs` and the AppHost resource, and records the choice in its
+own ADR (ADR 0005).
 
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
   `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`.
 - **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` (ADR 0001).
-- **Sample slice** — `Item.Version` is the concurrency token: `RenameItem` (`PUT
-  /{module}/items/{id}`) takes the version the client read, the aggregate increments it, and a
-  stale version or a `DbUpdateConcurrencyException` becomes a 409 Problem Details (ADR 0005).
+- **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0003).
+  `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the
+  version the client read, the aggregate increments it, and a stale version or a
+  `DbUpdateConcurrencyException` becomes a 409 Problem Details (ADR 0005).
+- **Handler pipeline** — `Core` holds the
+  [Handler Pipeline](../defaults/arc42/building-blocks/handler-pipeline.md) block without
+  `AddEventHandlers` and the outbox, because the sample raises no event. The architecture tests check
+  that every handler is wrapped in it, in order.
 - **Lock files are not shipped.** The template excludes `packages.lock.json`; the app's first
   `dotnet restore` writes one per project from the template's exact pins, and the app commits
   them with its first change, after which CI restores with `--locked-mode`. Shipping them would

@@ -4,7 +4,7 @@
   "classifications": [ "Aspire", "Cloud", "Web", "API", "Modular monolith" ],
   "identity": "JSdotNet.AppDefaults.App",
   "name": "JSdotNet app defaults",
-  "description": "The JSdotNet golden setup: an Aspire 17 AppHost, ServiceDefaults and one module (Api, module and Data.SqlServer) with unit, architecture and integration tests.",
+  "description": "The JSdotNet golden setup: an Aspire 17 AppHost, ServiceDefaults and one module (its project, Contracts and Api) with unit, architecture and integration tests.",
   "shortName": "jsdotnet-app",
   "sourceName": "Company.Product",
   "preferNameDirectory": true,

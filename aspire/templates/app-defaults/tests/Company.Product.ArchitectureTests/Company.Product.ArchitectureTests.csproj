@@ -8,8 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Company.Product.Core\Company.Product.Core.csproj" />
     <ProjectReference Include="..\..\src\ModuleName\Company.Product\Company.Product.csproj" />
-    <ProjectReference Include="..\..\src\ModuleName\Company.Product.Abstractions\Company.Product.Abstractions.csproj" />
-    <ProjectReference Include="..\..\src\ModuleName\Company.Product.Data.SqlServer\Company.Product.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\..\src\ModuleName\Company.Product.Contracts\Company.Product.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

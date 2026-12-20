@@ -1,14 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>The ModuleName module: its domain model and feature slices.</Description>
+    <Description>The ModuleName module: its domain model, use cases with their endpoints, and storage on SQL Server.</Description>
     <C4Tags>Core</C4Tags>
   </PropertyGroup>
 
+  <!-- Handlers and storage are internal. -->
   <ItemGroup>
+    <InternalsVisibleTo Include="Company.Product.ArchitectureTests" />
+    <InternalsVisibleTo Include="Company.Product.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Aspire\Company.Product.ServiceDefaults\Company.Product.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\Core\Company.Product.Core\Company.Product.Core.csproj" />
-    <ProjectReference Include="..\Company.Product.Abstractions\Company.Product.Abstractions.csproj" />
+    <ProjectReference Include="..\Company.Product.Contracts\Company.Product.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
   </ItemGroup>
 
 </Project>
-

@@ -9,9 +9,8 @@
   </Folder>
   <Folder Name="/src/ModuleName/">
     <Project Path="src/ModuleName/Company.Product/Company.Product.csproj" />
-    <Project Path="src/ModuleName/Company.Product.Abstractions/Company.Product.Abstractions.csproj" />
     <Project Path="src/ModuleName/Company.Product.Api/Company.Product.Api.csproj" />
-    <Project Path="src/ModuleName/Company.Product.Data.SqlServer/Company.Product.Data.SqlServer.csproj" />
+    <Project Path="src/ModuleName/Company.Product.Contracts/Company.Product.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Company.Product.UnitTests/Company.Product.UnitTests.csproj" />
