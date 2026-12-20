@@ -1,6 +1,6 @@
 ---
 title: "Evidence Procedure Recipes"
-date: 2026-12-10
+date: 2026-12-20
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, manifest, adr-0010]
 ---
@@ -14,7 +14,7 @@ stores devbook's seed does not cover.
 
 | Procedure | devbook's seed | Variants here |
 |---|---|---|
-| `journey-run` | Playwright Test through devbook's reporter | [xUnit with `Microsoft.Playwright`](journey-run-xunit-playwright.md) |
+| `journey-run` | Playwright Test through devbook's reporter | [xUnit with `Microsoft.Playwright`](journey-run-xunit-playwright.md), the one ADR 0010 uses |
 | `proof` | none | [Proven Domain Rules report](proof-proven-domain-rules.md) |
 | `perf-evidence` | query-count TRX and BenchmarkDotNet JSON | [k6](perf-evidence-k6.md) |
 | `publish-evidence` | orphan branch `evidence/main`, CI artifact for feature runs | [CI artifacts only](publish-evidence-ci-artifact.md) |

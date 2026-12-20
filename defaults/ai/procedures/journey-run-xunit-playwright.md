@@ -3,7 +3,7 @@ name: journey-run
 description: "Walk this repository's journeys through its e2e suite and record, per journey, each part's outcome and each screenshot label's PNG in run.json beside its scenarios file — and return them as evidence manifest items. Use when: devbook:scenario-run runs journeys, proving a journey, refreshing a stale run or missing screenshots, 'run the journeys'."
 goal: "Walk each journey and record its parts, outcomes and shots: for every journey the run covered whole, write run.json version 3 — exactly as .devbook/_tools/scenarios/README.md under The run fixes it — and one PNG per shot: label into the journey's run folder beside its scenarios file, writing nothing for a filtered run or one that executed none of its parts; and return one evidence manifest item of kind journey per run.json written and one of kind screenshot per PNG it took, each claiming the journey's address, in the version 1 shape devbook's evidence-manifest.schema.json fixes."
 title: "journey-run Recipe: xUnit with Microsoft.Playwright"
-date: 2026-12-16
+date: 2026-12-20
 status: Accepted
 tags: [testing, evidence, devbook, procedures, recipes, journey-run, xunit, playwright, e2e, aspire, aspire-hosting-testing]
 ---
@@ -163,8 +163,8 @@ for (const [address, results] of byJourney) {
 ```
 
 A failure records `step: null`: xUnit has no `test.step`, so the run names the part, not the
-step. `devbook:scenario-run`'s coverage check reads Playwright spec headers only, so it does not
-see this suite; keep each class's signature current by hand when its journey changes.
+step. `devbook:scenario-run`'s coverage check reads each class's `[Journey]` attribute and its
+`Shot` labels; update the signature by hand when the journey changes.
 
 ## Return
 

@@ -81,7 +81,6 @@ graph LR
     testcontainers[Testcontainers] --> xunit
     netarch[NetArchTest] --> xunit
     fake[FakeTimeProvider]
-    playwright[Playwright Test]
     aspiretesting[Aspire testing] --> xunit
     playwrightnet[Playwright for .NET] --> xunit
   end
@@ -102,7 +101,6 @@ graph LR
   maui --> aspire
   xunit --> dotnet
   fake --> dotnet
-  playwright --> aspire
   aspiretesting --> aspire
 ```
 
