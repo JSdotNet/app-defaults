@@ -1,6 +1,7 @@
 using Company.Product.Abstractions.DataTransferObjects;
 using Company.Product.Core;
 using Company.Product.DomainModels;
+using JSdotNet.Results;
 
 namespace Company.Product.Features.CreateItem;
 
@@ -15,9 +16,7 @@ public sealed class CreateItemCommandHandler(IItemRepository items, TimeProvider
         return Item.Create(command.Name, time.GetUtcNow()) switch
         {
             Ok<Item> created => await AddAsync(created.Value, cancellationToken),
-            Invalid invalid => invalid,
-            NotFound notFound => notFound,
-            Conflict conflict => conflict,
+            Failure refused => refused,
         };
     }
 
@@ -25,6 +24,6 @@ public sealed class CreateItemCommandHandler(IItemRepository items, TimeProvider
     {
         await items.AddAsync(item, cancellationToken);
         ModuleNameTelemetry.ItemsCreated.Add(1);
-        return new Ok<ItemDto>(item.ToDto());
+        return item.ToDto();
     }
 }

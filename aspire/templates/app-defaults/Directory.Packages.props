@@ -15,6 +15,11 @@
     <PackageVersion Include="JSdotNet.AppDefaults.Hosting" Version="1.0.13" />
   </ItemGroup>
 
+  <ItemGroup Label="Domain">
+    <PackageVersion Include="JSdotNet.Domain" Version="1.0.23" />
+    <PackageVersion Include="JSdotNet.Results" Version="1.0.23" />
+  </ItemGroup>
+
   <ItemGroup Label="Platform">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <!-- Transitive pin (Aspire.Hosting.SqlServer, Microsoft.Data.SqlClient): GHSA-jhxf-6qff-p2jg fixed in 11.0.1. -->

@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Results"
-date: 2026-12-17
+date: 2026-12-19
 status: Accepted
 tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, problem-details, analyzers, jsdotnet-results]
 ---
@@ -10,10 +10,6 @@ tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, prob
 domain behaviour and endpoints all speak it ([ADR 0006](../adr/0006-application-layer.md)).
 Part of the [building-block view](../05-building-block-view.md); the source is
 [src/JSdotNet.Results](../../../src/JSdotNet.Results/README.md).
-
-The package is not published yet. Until it is, the golden-setup template carries a `Result<T>` of
-its own in `Company.Product.Core`, with the cases `Ok<T>`, `NotFound`, `Invalid` and `Conflict`;
-it switches to the package once that is published.
 
 ## Cases
 

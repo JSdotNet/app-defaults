@@ -1,6 +1,6 @@
 ---
 title: "Backend Technologies"
-date: 2026-12-17
+date: 2026-12-19
 status: Accepted
 tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain]
 ---
@@ -37,7 +37,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.Results
 
-- **Rating:** adopted · **Version:** not published yet ([source](../../src/JSdotNet.Results/README.md))
+- **Rating:** adopted · **Version:** 1.0.23 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Results/1.0.23),
+  [source](../../src/JSdotNet.Results/README.md))
 - **Depends on:** [.NET](shared.md#net), [C#](shared.md#c)
 - **Used for:** the `Result` union every handler and domain behaviour returns, with the analyzers
   `JSRES001` and `JSRES002`.
@@ -46,7 +47,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.Domain
 
-- **Rating:** adopted · **Version:** not published yet ([source](../../src/JSdotNet.Domain/README.md))
+- **Rating:** adopted · **Version:** 1.0.23 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Domain/1.0.23),
+  [source](../../src/JSdotNet.Domain/README.md))
 - **Depends on:** [JSdotNet.Results](#jsdotnetresults)
 - **Used for:** the aggregate and entity bases, the domain markers, and named `Guard` and `Effect`
   rules, with the `JSDOM` analyzers. `JSdotNet.Domain.Testing` proves each rule in the test run.
