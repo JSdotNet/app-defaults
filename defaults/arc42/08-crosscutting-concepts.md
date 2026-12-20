@@ -166,7 +166,7 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
 | App seam | A requirement scenario, one test each | A use case through its handler, without the pipeline, in the module's unit test project, ports faked |
 | Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
-| E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by Playwright (ADR 0010) |
+| E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by `Microsoft.Playwright` from xUnit (ADR 0010) |
 
 - **Layout.** All under the root `tests/`: `Company.Product.{Module}.UnitTests`,
   `Company.Product.ArchitectureTests`, `Company.Product.IntegrationTests` and
@@ -200,8 +200,8 @@ Decided by [ADR 0010](adr/0010-testing.md); the harness services are a
   event, never on private detail. Migrations run for real. Only services outside the app are
   faked.
 - **E2E.** Black-box and few: the primary journeys, the critical failures and the security
-  journeys. The suite reads the URL Aspire assigned and fails on errors in `aspire otel logs`
-  and the browser logs. On failure it keeps screenshots, browser and network logs, and trace
+  journeys. The suite reads the URL Aspire assigned and fails on server-side and
+  browser errors. On failure it keeps screenshots, browser and network logs, and trace
   ids.
 - **CI.** Cheapest first (unit, architecture, integration, then E2E); every type blocks a
   merge.

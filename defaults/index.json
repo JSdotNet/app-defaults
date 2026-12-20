@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-20T08:00:00Z",
+  "generated": "2026-12-20T16:35:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -207,7 +207,7 @@
     {
       "id": "0010-testing",
       "title": "ADR 0010: Testing",
-      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, a [ProofFact] knockout test per domain rule instead of mutation testing, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, on Playwright Test under aspire start for tests written in TypeScript or xUnit v3 with Microsoft.Playwright on Aspire.Hosting.Testing for a .NET-only suite, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
+      "description": "Prescribes one claim per test at the lowest pyramid level that shows it, requirements proved at the app seam, red first, coverage never a gate and counts but never timings as gates, xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus, a [ProofFact] knockout test per domain rule instead of mutation testing, integration tests with WebApplicationFactory and throwaway containers, E2E tests as the only tests run through Aspire, in C# on xUnit v3 with Microsoft.Playwright and Aspire.Hosting.Testing, evidence on evidence/main through the devbook procedures, and four testing levels. It carries the test harness: two stand-ins per external service.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-testing.md",
       "tags": [
@@ -226,7 +226,6 @@
         "aspire-hosting-testing",
         "distributedapplicationtestingbuilder",
         "architecture-tests",
-        "playwright-agents",
         "azure-app-testing",
         "test-pyramid",
         "app-seam",
@@ -685,7 +684,7 @@
     {
       "id": "testing",
       "title": "Testing Technologies",
-      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest, Playwright Test, Aspire testing (Aspire.Hosting.Testing) and Playwright for .NET adopted; Moq on hold.",
+      "description": "Rates test tooling: xUnit v3 on MTP, NSubstitute, Bogus, FakeTimeProvider, Testcontainers, NetArchTest, Aspire testing (Aspire.Hosting.Testing) and Playwright for .NET adopted; Moq on hold.",
       "category": "tech",
       "relativePath": "tech/testing.md",
       "tags": [

@@ -2,7 +2,7 @@
 title: "ADR 0010: Testing"
 date: 2026-12-20
 status: Accepted
-tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, playwright-agents, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
+tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
 # ADR 0010: Testing
 
@@ -11,9 +11,9 @@ tags: [testing, xunit, microsoft-testing-platform, nsubstitute, bogus, integrati
 The guidance offered four testing profiles, Moq and NSubstitute side by side, and integration
 tests that started the whole AppHost. Starting every resource for a test of one module is slow
 and flaky, while mocking a database hides the bugs integration tests exist to find. End-to-end
-tests that hard-code a port collide when two worktrees run at once, and a team that writes
-every other test in C# had no E2E path without TypeScript. Nothing said which level
-proves which claim, so requirements drifted towards slow end-to-end tests, coverage stood in
+tests that hard-code a port collide when two worktrees run at once, and an E2E suite in
+TypeScript adds a second language and toolchain to an app written in C#. Nothing said which
+level proves which claim, so requirements drifted towards slow end-to-end tests, coverage stood in
 for proof, and the evidence a reviewer needed vanished with the worktree.
 
 ## Decision
@@ -66,47 +66,32 @@ separate run; the boundaries it cannot see get tests at their edge values.
   harness project the AppHost can start in its place for local runs.
 - They never start the AppHost.
 
-**E2E tests are the only tests that run through Aspire**, in one suite per app, picked by the
-language its E2E tests are written in:
-
-| Suite | Choose when | Starts the app |
-|---|---|---|
-| Playwright Test (`@playwright/test`) | The E2E tests are written in TypeScript, as a JS/TS frontend's team does | A global setup runs `aspire start` detached and isolated |
-| xUnit v3 on `Microsoft.Playwright` | The test set is .NET only, as for a Blazor frontend (ADR 0009) whose team writes no TypeScript | A shared xUnit fixture (`IAsyncLifetime`) builds the AppHost with `DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing` |
-
-Both suites hold the same three guarantees:
-
-1. **Own ports per worktree.** `aspire start` runs isolated; the testing builder randomizes
-   ports by default.
-2. **The URL Aspire assigned, never a hard-coded port.** The global setup reads it from
-   `aspire start`; the fixture waits for `app.ResourceNotifications.WaitForResourceHealthyAsync("frontend")`
-   and reads `app.GetEndpoint("frontend")`.
-3. **A server-side or browser error fails the run.** Playwright Test checks `aspire otel logs`
-   and the browser logs each frontend sends through `.WithBrowserLogs()` (ADR 0002). The
-   fixture sets `Logging__Console__LogToStandardErrorThreshold=Error` on every resource, so
-   an error reaches the test host as an Error entry rather than stdout, collects those
-   entries through a logger registered with `builder.Services.AddLogging`, listens to each
-   page's `Console` and `PageError` events, and fails the run on either.
-
-The testing builder is chosen for a .NET-only test set because the E2E tests then share the
+**E2E tests are the only tests that run through Aspire**, in one C# suite per app: xUnit v3 on
+`Microsoft.Playwright`. A shared xUnit fixture (`IAsyncLifetime`) builds the AppHost with
+`DistributedApplicationTestingBuilder` from `Aspire.Hosting.Testing`. Playwright Test, the
+TypeScript runner, is not used: the frontend is Blazor (ADR 0009), so the E2E tests share the
 runner, language and CI step of every other test, with no Node toolchain or Aspire CLI to
-install. Playwright Test stays the choice for tests written in TypeScript: they share the
-frontend team's language, and devbook's scenario tools read its spec headers. The fixture
-starts the AppHost once per run, puts a timeout on every Aspire call, and disposes it at the
-end, which removes its non-persistent containers; the dashboard stays off. Devbook journeys
-reuse the app's suite rather than a second one; the xUnit suite's recipe is
+install. The suite holds three guarantees:
+
+1. **Own ports per worktree.** The testing builder randomizes ports by default.
+2. **The URL Aspire assigned, never a hard-coded port.** The fixture waits for
+   `app.ResourceNotifications.WaitForResourceHealthyAsync("frontend")` and reads
+   `app.GetEndpoint("frontend")`.
+3. **A server-side or browser error fails the run.** The fixture sets
+   `Logging__Console__LogToStandardErrorThreshold=Error` on every resource, so an error reaches
+   the test host as an Error entry rather than stdout, collects those entries through a logger
+   registered with `builder.Services.AddLogging`, listens to each page's `Console` and
+   `PageError` events, and fails the run on either.
+
+The fixture starts the AppHost once per run, puts a timeout on every Aspire call, and disposes
+it at the end, which removes its non-persistent containers; the dashboard stays off. Devbook
+journeys reuse the app's suite rather than a second one; its recipe is
 [journey-run-xunit-playwright](../../ai/procedures/journey-run-xunit-playwright.md).
 
-**Watch, not adopted.** Two ways to run Playwright at scale are named but not defaults:
-
-- *Playwright's healer agent* (`npx playwright init-agents`, with the planner and generator)
-  repairs a failing test by rewriting it. A repair can hide a real regression, so it may only
-  propose a change for review; it never runs unattended in CI, and its fix must still pass
-  the Aspire log check above.
-- *Azure App Testing* (Playwright Workspaces, the successor of Microsoft Playwright Testing)
-  runs browsers in the cloud in parallel. The suite's apps run locally under Aspire,
-  so remote browsers need the local endpoints exposed to them; it is worth adopting only
-  when a suite outgrows one CI agent, and the app records that choice in its own ADR.
+**Watch, not adopted.** *Azure App Testing* (Playwright Workspaces, the successor of Microsoft
+Playwright Testing) runs browsers in the cloud in parallel. The suite's apps run locally under
+Aspire, so remote browsers need the local endpoints exposed to them; it is worth adopting only
+when a suite outgrows one CI agent, and the app records that choice in its own ADR.
 
 **Evidence is kept on the orphan branch `evidence/main`** and shown through the devbook
 evidence procedures (`test-evidence`, `journey-run`, `proof`, `perf-evidence`,
@@ -175,7 +160,7 @@ if (builder.ExecutionContext.IsRunMode)
 - Integration tests find real database and serialization bugs, not mock behaviour.
 - E2E runs from parallel worktrees do not collide, and a server-side error fails the run even
   when the page looks fine.
-- A .NET-only team writes its E2E tests in C# on the same runner as every other test.
+- E2E tests are written in C# on the same runner as every other test.
 - A domain rule no test depends on fails the build, in the same run as every other unit test.
 - Requirements are proved fast at the app seam, so journeys stay few and a red run names the
   rule that broke.
@@ -188,10 +173,10 @@ if (builder.ExecutionContext.IsRunMode)
   exists, and code outside the named rules has no such proof.
 - Integration tests need a container runtime on every developer machine and CI agent.
 - Every external service needs a `Fake*` adapter and a harness project.
-- E2E tests are slower and need a browser install; the Playwright Test suite also needs Node
-  and the Aspire CLI.
-- Two E2E suites are offered. Devbook's scenario tools do not read the xUnit suite, and the
-  testing builder cannot replace a resource's injected services.
+- E2E tests are slower and need a browser install.
+- The testing builder cannot replace a resource's injected services.
+- Devbook's `scenario-derive` and its `journey-run` seed assume Playwright Test, so an app writes
+  its journey classes by hand and replaces the seed with the recipe above.
 - Each evidence procedure the app adopts needs a recipe it maintains, and the nightly build
   needs push rights to `evidence/main`.
 - A wall-clock regression is caught nightly or in production, after the merge that caused it.
@@ -200,11 +185,9 @@ if (builder.ExecutionContext.IsRunMode)
 
 - [xUnit v3 with Microsoft Testing Platform](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform)
 - [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
-- [Playwright Test](https://playwright.dev/docs/intro)
-- [Playwright test agents](https://playwright.dev/docs/test-agents)
 - [Introducing Azure App Testing](https://techcommunity.microsoft.com/blog/appsonazureblog/introducing-azure-app-testing-scalable-end-to-end-app-validation/4440496)
 - [Playwright for .NET](https://playwright.dev/dotnet/)
 - [Aspire testing overview](https://aspire.dev/testing/overview/)
-- [Aspire CLI](https://aspire.dev/reference/cli/overview/)
 - ADR 0002: Aspire, Configuration and Infrastructure
 - ADR 0003: Solution Structure
+- ADR 0009: Frontend
