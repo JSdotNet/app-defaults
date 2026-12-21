@@ -9,6 +9,7 @@ namespace Company.Product.IntegrationTests;
 public sealed class FailureProblemsTests
 {
     [Theory]
+    [InlineData(ErrorType.Failure, StatusCodes.Status500InternalServerError)]
     [InlineData(ErrorType.Validation, StatusCodes.Status400BadRequest)]
     [InlineData(ErrorType.Forbidden, StatusCodes.Status403Forbidden)]
     [InlineData(ErrorType.NotFound, StatusCodes.Status404NotFound)]
