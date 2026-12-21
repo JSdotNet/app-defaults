@@ -62,6 +62,7 @@ Shipped in the package and on as soon as it is taken, together with the `JSRES` 
 | `JSDOM006` | error | A field on such a type that is not `readonly` |
 | `JSDOM007` | error | An instance field or auto-property on such a type typed as a mutable collection: an array, or any type implementing `ICollection<T>` or `ICollection` outside `System.Collections.Immutable` and `System.Collections.Frozen` (their nested builders included), as `List<T>`, `Dictionary<TKey, TValue>` or `HashSet<T>` |
 | `JSDOM008` | error | An `ImmutableAggregateRoot<TSelf, TId>` subtype with an instance field of its own — a property's backing field and a positional parameter included, its `Id` override's not — that does not declare both `Equals` over its own type and `GetHashCode()`, so C# compares it field by field |
+| `JSDOM009` | error | A persistence attribute on an `ImmutableAggregateRoot<TSelf, TId>` subtype, a property or field of one (`[field: …]` and a positional parameter's `[property: …]` included), or a record nested in one: any attribute whose class or a base of it lives in `System.ComponentModel.DataAnnotations.Schema` or a `Microsoft.EntityFrameworkCore` namespace, and `[Key]`, `[Timestamp]` and `[ConcurrencyCheck]`; validation annotations such as `[Required]` are not reported |
 
 Raise the warnings for code that has moved to the rules with
 `dotnet_diagnostic.JSDOM002.severity = error` in its `.editorconfig`. A build that lists them in
@@ -115,7 +116,9 @@ public sealed record Booking : ImmutableAggregateRoot<Booking, BookingId>
 - `JSDOM004`–`JSDOM007` hold it to that, as errors: no `set`, no `public` or `protected` `init`, only
   `readonly` fields and no mutable collection, on the aggregate and on every record nested in it.
   `JSDOM008`, an error too, reports a subtype with state of its own that leaves the equality pair
-  out. A mutable `AggregateRoot<TId>` or `Entity<TId>` subtype is not reported.
+  out. `JSDOM009`, an error, reports a persistence attribute on it, a member or a nested record:
+  the repository maps it in `Storage/`. A mutable `AggregateRoot<TId>` or `Entity<TId>` subtype is
+  not reported.
 - `JSDOM002` reports a new version built and thrown away, and `JSDOM003` a throw of anything but an
   argument guard, as on the mutable base.
 
