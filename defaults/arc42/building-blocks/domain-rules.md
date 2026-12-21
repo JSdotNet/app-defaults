@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Domain Rules"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [building-blocks, domain-rules, jsdotnet-domain, aggregates, rules, invariants, analyzers, proof-fact, rule-knockout, rule-coverage, testing]
 ---
@@ -55,6 +55,7 @@ A rule id is `<context>.<aggregate>.<rule>` in kebab case. The code is in
 | `JSDOM002` | Analyzer | A state change returns a `Result`, never `void` |
 | `JSDOM003` | Analyzer | A refused rule is a `Result`, never a `throw` |
 | `JSDOM004`–`JSDOM008` | Analyzers | The shape of an immutable aggregate |
+| `JSDOM009` | Analyzer | An immutable aggregate carries no persistence attribute; its mapping lives in `Storage/` |
 | `[ProofFact("<rule-id>")]` | `JSdotNet.Domain.Testing` | The test fails when its rule is switched off |
 | `RuleCoverageGate` | `JSdotNet.Domain.Testing` | Every rule in a domain assembly has such a proof |
 
