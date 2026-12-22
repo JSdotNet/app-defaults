@@ -107,4 +107,14 @@ internal static class Descriptors
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "Two versions of one aggregate are the same aggregate. C# writes a field-by-field Equals and GetHashCode into every record that declares neither, on top of the base's comparison of type and Id, so a subtype with state of its own declares both, handing on to the base.");
+
+    /// <summary>JSDOM009, on a persistence attribute on an immutable aggregate, a member of one, or a record nested in one.</summary>
+    public static readonly DiagnosticDescriptor PersistenceAttribute = new(
+        id: "JSDOM009",
+        title: "An immutable aggregate carries no persistence attribute",
+        messageFormat: "'{0}' carries [{1}], a persistence attribute; map it in Storage/ with an IEntityTypeConfiguration and keep the domain type free of storage",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "An immutable aggregate is replaced, not tracked, so its mapping is a choice the repository makes in Storage/. A [Table], [Column], [Key], [Owned] or other EF Core or schema attribute on the domain type ties it to one store and one mapping.");
 }

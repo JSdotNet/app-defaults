@@ -13,3 +13,4 @@ JSDOM005 | Design | Error | ImmutabilityAnalyzer, an immutable aggregate has no 
 JSDOM006 | Design | Error | ImmutabilityAnalyzer, an immutable aggregate's fields are readonly
 JSDOM007 | Design | Error | ImmutabilityAnalyzer, an immutable aggregate holds no mutable collection
 JSDOM008 | Design | Error | IdentityEqualityAnalyzer, an immutable aggregate is equal by its Id
+JSDOM009 | Design | Error | PersistenceIgnoranceAnalyzer, an immutable aggregate carries no persistence attribute

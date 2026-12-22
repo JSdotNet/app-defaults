@@ -109,7 +109,9 @@ carries the new instance. Only the use case moves from one state to the next.
 **The package.** [`JSdotNet.Domain`](../building-blocks/domain-rules.md) ships this shape as
 `ImmutableAggregateRoot<TSelf, TId>`: `Version`, `PendingEvents`, a `Raise` that returns the next
 version, and equality by `Id`, with analyzers `JSDOM002` and `JSDOM004`–`JSDOM008` holding a
-subtype to rules 1, 2, 4 and 5. An app on the package derives from it and returns the `Result` of
+subtype to rules 1, 2, 4 and 5, and `JSDOM009` keeping persistence attributes off it, so the
+repository's mapping choice below stays in `Storage/`. An app on the package derives from it
+and returns the `Result` of
 [`JSdotNet.Results`](../building-blocks/results.md). The example below writes the root out by hand,
 without the base, and returns that `Result`: `Ok<T>` or a `Failure` carrying an `Error` with a
 `<context>.<aggregate>.<rule>` code. A behaviour's refusals come from the named rules of
