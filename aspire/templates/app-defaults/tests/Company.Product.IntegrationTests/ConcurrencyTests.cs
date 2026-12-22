@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Company.Product.Items;
+using Company.Product.Items.Commands;
 using JSdotNet.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;

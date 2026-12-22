@@ -4,7 +4,7 @@
 rating: adopted
 ```
 
-The packages behind `JSdotNet.AppDefaults.Hosting`, the integration the Aspire config source ships.
+The packages behind `JSdotNet.Aspire.Hosting`, the integration the Aspire config source ships.
 
 ## Aspire.Hosting
 
@@ -18,7 +18,7 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 The Aspire 17 app model the integration extends.
 
 - **Used for** — the shared resource definitions: a health check for every project.
-- **Why** — the defaults make Aspire mandatory, [ADR 0004](../../defaults/arc42/adr/0004-aspire-configuration-and-infrastructure.md).
+- **Why** — the defaults make Aspire mandatory, [ADR 0003](../../defaults/arc42/adr/0003-aspire-configuration-and-infrastructure.md).
 
 ## Aspire Database Integrations
 

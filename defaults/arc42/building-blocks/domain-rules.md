@@ -17,7 +17,7 @@ the sources are [JSdotNet.Domain](https://github.com/JSdotNet/app-defaults/blob/
 
 | Package | Referenced by | Never in |
 |---|---|---|
-| `JSdotNet.Domain` | `Company.Product.Core`; every module's project gets it through Core | A `Contracts` project, which references only the framework ([ADR 0003](../adr/0003-solution-structure.md)) |
+| `JSdotNet.Domain` | `Company.Product.Core`; every module's project gets it through Core | A `Contracts` project, which references only the framework ([ADR 0004](../adr/0004-solution-structure.md)) |
 | `JSdotNet.Domain.Testing` | `Company.Product.{Module}.UnitTests`, beside `xunit.v3` | Any project in `src/` |
 
 `JSdotNet.Domain` works without the testing package; the testing package does nothing without it.

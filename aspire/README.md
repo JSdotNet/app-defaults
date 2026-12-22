@@ -2,7 +2,7 @@
 
 This folder makes the repository an [Aspire 17 configuration source](https://aspire.dev/extensibility/config-sources/):
 `aspire new` and `aspire init` offer the JSdotNet golden-setup template, the shared hosting
-integration and the defaults skills to every new app (ADR 0004).
+integration and the defaults skills to every new app (ADR 0003).
 
 ## Use it
 
@@ -26,7 +26,7 @@ then registers the defaults skills in the agent's own plugin settings (`.claude/
 `.github/copilot/settings.json`); it also installs Aspire's telemetry hooks for Copilot and
 Claude Code at user level (`~/.copilot/hooks/aspire-telemetry.json`, `~/.claude/settings.json`),
 even with `--scope project`. `aspire add` finds the shared hosting integration; with
-`--non-interactive`, name it exactly: `aspire add JSdotNet.AppDefaults.Hosting`.
+`--non-interactive`, name it exactly: `aspire add JSdotNet.Aspire.Hosting`.
 `aspire update --config-source` refreshes an app that accepted the source; setting
 `configSource.optOut` to `true` in the app's `aspire.config.json` opts it out.
 
@@ -35,7 +35,7 @@ even with `--scope project`. `aspire add` finds the shared hosting integration; 
 | Section | Points at | Gives an app |
 |---|---|---|
 | `templateSources` | [templates/app-defaults/](templates/app-defaults/) | The golden setup, see below |
-| `integrationSources` | `JSdotNet.AppDefaults.Hosting` on nuget.org, built from [integrations/](integrations/JSdotNet.AppDefaults.Hosting/) | `AddDefaultsSqlServer`, `AddDefaultsPostgres`, `WithDefaultsHealthCheck` |
+| `integrationSources` | `JSdotNet.Aspire.Hosting` on nuget.org, built from [integrations/](integrations/JSdotNet.Aspire.Hosting/) | `AddSqlServerDatabase`, `AddPostgresDatabase`, `AddMonitoring`, `WithHealthCheck` |
 | `skillSources` | The `app-defaults` plugin in this repository's marketplace ([.claude-plugin/marketplace.json](../.claude-plugin/marketplace.json)) | The defaults skills for Claude Code, Copilot, OpenCode and Codex |
 
 The template (`dotnet new` short name `jsdotnet-app`) scaffolds, for `-n Contoso.Orders`:
@@ -49,7 +49,7 @@ Contoso.Orders/
 │   └── Orders/                                # module name = last segment of the app name
 │       ├── Contoso.Orders/                    # OrdersModule.cs and the sample area
 │       │   ├── Storage/                       # EF Core: DbContext and unit of work
-│       │   └── Items/                         # one file per use case, and the ports
+│       │   └── Items/                         # Commands/ and Queries/, a file per use case, and the ports
 │       │       ├── Domain/
 │       │       └── Storage/                   # EF Core: mapping, repository, reads
 │       ├── Contoso.Orders.Contracts/          # spec interfaces; commands other code sends
@@ -66,11 +66,11 @@ EF Core 11 provider is GA; an app that chooses another database changes the prov
 own ADR (ADR 0005).
 
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
-  `JSdotNet.AppDefaults.Hosting`, pinned in `Directory.Packages.props`. When published it adds
+  `JSdotNet.Aspire.Hosting`, pinned in `Directory.Packages.props`. When published it adds
   Application Insights and passes its connection string to the Api; ServiceDefaults turns the
   Azure Monitor exporter on only when that string is set (ADR 0012).
 - **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` for every package but our own `JSdotNet.*` (ADR 0002).
-- **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0003).
+- **Sample use cases** — `CreateItem`, `GetItemById` and `RenameItem`, each one file (ADR 0004).
   `Item.Version` is the concurrency token: `RenameItem` (`POST /{module}/items/rename`) takes the
   version the client read, the aggregate increments it, and a stale version or a
   `DbUpdateConcurrencyException` becomes a 409 Problem Details (ADR 0005).
@@ -93,7 +93,7 @@ own ADR (ADR 0005).
   that every handler is wrapped in it, in order.
 - **Left to the app.** The defaults ask for these and the template has none yet: the `MigrationRunner`
   with a first migration (ADR 0005), so a scaffolded app has no schema until one is added; Scalar
-  (ADR 0009); Azure Container Apps (ADR 0004); alert rules (ADR 0012); change notices (ADR 0008); an
+  (ADR 0009); Azure Container Apps (07 Deployment View); alert rules (ADR 0012); change notices (ADR 0008); an
   E2E project (ADR 0014); and the workflows of the
   [pipeline](../defaults/arc42/building-blocks/ci-cd-pipeline.md).
 - **Lock files are not shipped.** The template excludes `packages.lock.json`; the app's first

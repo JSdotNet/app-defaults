@@ -60,7 +60,7 @@ spans to the Aspire dashboard (ADR 0012); token usage is a metric per agent.
 scores with a stored baseline; a regression fails the build. A red-team configuration runs
 before release.
 
-**Aspire.** The AppHost declares the Foundry resources (ADR 0004). Services use the Aspire
+**Aspire.** The AppHost declares the Foundry resources (ADR 0003). Services use the Aspire
 client packages `Aspire.Azure.AI.Projects` (`AddAzureAIProjectClient`) and
 `Aspire.Azure.AI.Extensions.OpenAI`.
 

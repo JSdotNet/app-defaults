@@ -52,15 +52,6 @@ public sealed class HandlerPipelineTests
     }
 
     [Fact]
-    public void The_dispatcher_is_registered()
-    {
-        using var services = Services();
-        using var scope = services.CreateScope();
-
-        Assert.NotNull(scope.ServiceProvider.GetService<DomainEventDispatcher>());
-    }
-
-    [Fact]
     public async Task A_valid_command_reaches_its_handler()
     {
         using var services = Services();

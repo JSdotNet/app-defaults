@@ -86,7 +86,7 @@ interfaces the components declare. A page or component in a host project is a de
 
 ### Rules
 
-- Every host runs as an Aspire resource in the AppHost (ADR 0004): the Web host with
+- Every host runs as an Aspire resource in the AppHost (ADR 0003): the Web host with
   `AddDotnetProject` and `.WithBrowserLogs()`; the MAUI host with `AddMauiProject` and one
   device per target platform, reaching the API through a dev tunnel on iOS and Android.
 - The MAUI host references `Company.Product.MauiServiceDefaults`, created with

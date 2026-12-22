@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace JSdotNet.Handlers;
 
@@ -13,7 +12,6 @@ public static class HandlerPipeline
     /// <summary>
     /// Registers the handlers <paramref name="register"/> adds, each <see cref="ICommandHandler{TCommand, TResult}"/>
     /// and <see cref="IQueryHandler{TQuery, TResult}"/> wrapped in tracing, validation and errors, outer to inner.
-    /// Also registers the <see cref="DomainEventDispatcher"/> a unit of work takes.
     /// </summary>
     /// <param name="services">The host's services.</param>
     /// <param name="register">Adds this module's handlers, by their interface.</param>
@@ -42,7 +40,6 @@ public static class HandlerPipeline
             services.Add(handler);
         }
 
-        services.TryAddScoped<DomainEventDispatcher>();
         return services;
     }
 

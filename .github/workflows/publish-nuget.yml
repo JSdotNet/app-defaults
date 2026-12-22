@@ -18,7 +18,7 @@ env:
   DOTNET_VERSION: '11.0.x'
   SOLUTION_PATH: 'JSdotNet.AppDefaults.slnx'
   DEFAULTS_PROJECT_PATH: 'src/JSdotNet.AppDefaults.Mcp/JSdotNet.AppDefaults.Mcp.csproj'
-  HOSTING_PROJECT_PATH: 'aspire/integrations/JSdotNet.AppDefaults.Hosting/JSdotNet.AppDefaults.Hosting.csproj'
+  HOSTING_PROJECT_PATH: 'aspire/integrations/JSdotNet.Aspire.Hosting/JSdotNet.Aspire.Hosting.csproj'
   C4_PROJECT_PATH: 'src/JSdotNet.Generators.C4/JSdotNet.Generators.C4.csproj'
 
 permissions:
@@ -59,6 +59,7 @@ jobs:
               - 'src/JSdotNet.Domain*/**'
               - 'src/JSdotNet.Validation*/**'
               - 'src/JSdotNet.Handlers*/**'
+              - 'src/JSdotNet.UnitOfWork*/**'
 
   # 2. Build, test and pack (always runs)
   build-test:
@@ -112,7 +113,7 @@ jobs:
         run: |
           for project in \
             tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj \
-            tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj \
+            tests/JSdotNet.Aspire.Hosting.Tests/JSdotNet.Aspire.Hosting.Tests.csproj \
             tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj \
             tests/JSdotNet.Generators.C4.Tests/JSdotNet.Generators.C4.Tests.csproj \
             tests/JSdotNet.Results.UnitTests/JSdotNet.Results.UnitTests.csproj \
@@ -123,6 +124,7 @@ jobs:
             tests/JSdotNet.Domain.Testing.UnitTests/JSdotNet.Domain.Testing.UnitTests.csproj \
             tests/JSdotNet.Validation.UnitTests/JSdotNet.Validation.UnitTests.csproj \
             tests/JSdotNet.Handlers.UnitTests/JSdotNet.Handlers.UnitTests.csproj \
+            tests/JSdotNet.UnitOfWork.UnitTests/JSdotNet.UnitOfWork.UnitTests.csproj \
             tests/JSdotNet.Domain.ArchitectureTests/JSdotNet.Domain.ArchitectureTests.csproj; do
             project_name="$(basename "$(dirname "$project")")"
             dotnet test "$project" --configuration Release --no-build --verbosity normal --results-directory "./coverage/$project_name" -- \
@@ -193,7 +195,7 @@ jobs:
       # Kept out of ./artifacts, whose packages the GitHub release attaches: publish-domain pushes these.
       - name: Pack the domain packages
         run: |
-          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers; do
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers JSdotNet.UnitOfWork; do
             dotnet pack "src/$id/$id.csproj" --configuration Release --no-build --output ./artifacts-domain /p:PackageVersion=${{ steps.gitversion.outputs.fullSemVer }} /p:Version=${{ steps.gitversion.outputs.fullSemVer }}
           done
 
@@ -284,7 +286,7 @@ jobs:
 
       - name: Push to NuGet.org
         run: |
-          dotnet nuget push ./artifacts/JSdotNet.AppDefaults.Hosting.*.nupkg \
+          dotnet nuget push ./artifacts/JSdotNet.Aspire.Hosting.*.nupkg \
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
@@ -360,7 +362,7 @@ jobs:
 
       - name: Push to NuGet.org
         run: |
-          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers; do
+          for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers JSdotNet.UnitOfWork; do
             # A digit after the id keeps JSdotNet.Domain from matching JSdotNet.Domain.Testing.
             dotnet nuget push ./artifacts-domain/$id.[0-9]*.nupkg \
               --api-key "$NUGET_API_KEY" \
@@ -399,7 +401,7 @@ jobs:
 
             ### Published packages
             ${{ needs.publish-defaults.result == 'success' && format('- **JSdotNet.AppDefaults.Mcp** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Mcp/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Mcp - not updated' }}
-            ${{ needs.publish-hosting.result == 'success' && format('- **JSdotNet.AppDefaults.Hosting** [{0}](https://www.nuget.org/packages/JSdotNet.AppDefaults.Hosting/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.AppDefaults.Hosting - not updated' }}
+            ${{ needs.publish-hosting.result == 'success' && format('- **JSdotNet.Aspire.Hosting** [{0}](https://www.nuget.org/packages/JSdotNet.Aspire.Hosting/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Aspire.Hosting - not updated' }}
             ${{ needs.publish-c4.result == 'success' && format('- **JSdotNet.Generators.C4** [{0}](https://www.nuget.org/packages/JSdotNet.Generators.C4/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Generators.C4 - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Results** [{0}](https://www.nuget.org/packages/JSdotNet.Results/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Results - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Domain** [{0}](https://www.nuget.org/packages/JSdotNet.Domain/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Domain - not updated' }}
@@ -407,6 +409,7 @@ jobs:
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation** [{0}](https://www.nuget.org/packages/JSdotNet.Validation/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Validation.Blazor** [{0}](https://www.nuget.org/packages/JSdotNet.Validation.Blazor/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Validation.Blazor - not updated' }}
             ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.Handlers** [{0}](https://www.nuget.org/packages/JSdotNet.Handlers/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.Handlers - not updated' }}
+            ${{ needs.publish-domain.result == 'success' && format('- **JSdotNet.UnitOfWork** [{0}](https://www.nuget.org/packages/JSdotNet.UnitOfWork/{0})', needs.build-test.outputs.fullSemVer) || '- JSdotNet.UnitOfWork - not updated' }}
 
             ### Build info
             | | |

@@ -14,10 +14,10 @@ A decision this app makes differently is recorded in its own ADR.
 
 | Path | Holds |
 |---|---|
-| `src/Aspire/Company.Product.AppHost` | The Aspire model of every resource (ADR 0004) |
+| `src/Aspire/Company.Product.AppHost` | The Aspire model of every resource (ADR 0003) |
 | `src/Aspire/Company.Product.ServiceDefaults` | Telemetry, health, discovery (ADR 0012), resilience (ADR 0013), and the Problem Details mapping of a `Failure` (ADR 0009) |
 | `src/Core/Company.Product.Core` | Brings `JSdotNet.Handlers` to every module: the handler interfaces, the pipeline around every handler (tracing, validation, errors), the unit of work port and the domain event dispatcher (ADR 0007); with it `JSdotNet.Results` (`Result<T>`), `JSdotNet.Domain` (the domain markers, ADR 0019) and `JSdotNet.Validation` to every module |
-| `src/ModuleName/Company.Product` | The ModuleName module (ADR 0003). `Items/` is its one area: a file per use case, the ports, `Domain/` and `Storage/` (EF Core on SQL Server, ADR 0005) |
+| `src/ModuleName/Company.Product` | The ModuleName module (ADR 0004). `Items/` is its one area: a file per use case in `Commands/` or `Queries/`, the ports, `Domain/` and `Storage/` (EF Core on SQL Server, ADR 0005) |
 | `src/ModuleName/Company.Product.Contracts` | What other code may use of the module: `I…Spec` interfaces, and the commands and queries others send |
 | `src/ModuleName/Company.Product.Api` | The module's host: `Program.cs` and the route group (ADR 0009) |
 | `.devbook/arc42/c4/aspire-map.json` | The AppHost resources mapped to C4 containers; the one hand-written input of the generated C4 model (ADR 0019) |

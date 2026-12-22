@@ -89,11 +89,20 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Rating:** adopted · **Version:** 1.0.29 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Handlers/1.0.29),
   [source](../../src/JSdotNet.Handlers/README.md))
 - **Depends on:** [JSdotNet.Validation](#jsdotnetvalidation)
-- **Used for:** the command and query handler interfaces, `AddHandlers` with its tracing, validation and
-  errors decorators, the unit of work and domain event handler contracts, and the outbox dispatcher of a
-  `[Durable]` event handler. `Company.Product.Core` references it for every module.
+- **Used for:** the command and query handler interfaces and `AddHandlers` with its tracing, validation
+  and errors decorators. `Company.Product.Core` references it for every module.
 - **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [Building Block: Handler Pipeline](../arc42/building-blocks/handler-pipeline.md).
+
+## JSdotNet.UnitOfWork
+
+- **Rating:** reviewing · **Version:** not yet published ([source](../../src/JSdotNet.UnitOfWork/README.md))
+- **Depends on:** [JSdotNet.Domain](#jsdotnetdomain), [Entity Framework Core](#entity-framework-core)
+- **Used for:** the unit of work and domain event handler contracts, the outbox dispatcher of a
+  `[Durable]` event handler, the transaction modules in one database share, and the read-only `DbContext`
+  a query reads through. Split out of `JSdotNet.Handlers`, which carried the first four until 1.0.29.
+- **Why:** [ADR 0005](../arc42/adr/0005-persistence.md), [ADR 0005a](../arc42/adr/0005a-shared-transaction-across-modules.md),
+  [Building Block: Unit of Work and Outbox](../arc42/building-blocks/unit-of-work-and-outbox.md).
 
 ## Microsoft.Extensions.Http.Resilience
 
@@ -126,7 +135,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Depends on:** [.NET](shared.md#net)
 - **Used for:** the managed identity credential for every Azure resource that supports one, instead of
   a key or connection secret.
-- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md).
+- **Why:** [ADR 0003](../arc42/adr/0003-aspire-configuration-and-infrastructure.md).
 
 ## Azure Blob Storage
 

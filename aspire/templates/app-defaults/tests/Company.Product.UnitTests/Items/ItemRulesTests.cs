@@ -1,5 +1,5 @@
 using Company.Product.Contracts.Items;
-using Company.Product.Items;
+using Company.Product.Items.Commands;
 using Company.Product.Items.Domain;
 using JSdotNet.Domain.Testing;
 using JSdotNet.Results;

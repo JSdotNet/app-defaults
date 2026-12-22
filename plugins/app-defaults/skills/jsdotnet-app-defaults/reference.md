@@ -15,7 +15,7 @@ The catalog the `jsdotnet-app-defaults` skill works over. `defaults/index.json` 
 | `get_usage_logs(count)` | The latest tool calls this server process recorded |
 
 Every document is also a resource at `defaults://<path without .md>`, for example
-`defaults://arc42/adr/0003-solution-structure`.
+`defaults://arc42/adr/0004-solution-structure`.
 
 ## Prompts
 
@@ -39,18 +39,19 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Question | Call |
 |---|---|
-| Solution, module or test layout | `get_guide("0003-solution-structure")` |
+| Solution, module or test layout | `get_guide("0004-solution-structure")` |
 | Which packages and parts an app takes or writes | `get_guide("05-building-block-view")`, then the page it maps the part to |
 | Platform, build policy | `get_guide("0001-platform-and-build")` |
 | Packages, lock files, `Directory.Build.props` | `get_guide("0002-package-management")` |
 | Scripts | `get_guide("0015-scripts")` |
-| Aspire, configuration, secrets, IaC | `get_guide("0004-aspire-configuration-and-infrastructure")` |
+| Aspire, configuration, secrets, IaC | `get_guide("0003-aspire-configuration-and-infrastructure")` |
 | Logging, tracing, alerts | `get_guide("0012-observability")` |
 | Retries, timeouts, circuit breakers | `get_guide("0013-resilience")` |
 | EF Core, migrations, transactions, read ports | `get_guide("0005-persistence")` |
 | Domain and integration events, the optional outbox, change notices to screens | `get_guide("0008-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0007-application-layer")` |
-| Decorators, validating a command, unit of work, domain event handlers | `get_guide("handler-pipeline")` |
+| Decorators, validating a command, command and query rules | `get_guide("handler-pipeline")` |
+| Unit of work, domain event handlers, the outbox and `[Durable]` | `get_guide("unit-of-work-and-outbox")` |
 | The `Result` cases, errors to a status | `get_guide("results")` |
 | Aggregates, named rules, value objects | `get_guide("0006-domain-layer")` (an immutable trial: `0006a-immutable-domain-layer`), `get_guide("domain-rules")`, then the domain model in `08-crosscutting-concepts` |
 | HTTP endpoints, Problem Details | `get_guide("0009-http-api")` |

@@ -1,6 +1,6 @@
 <Solution Name="JSdotNet.MCP">
   <Folder Name="/aspire/">
-    <Project Path="aspire/integrations/JSdotNet.AppDefaults.Hosting/JSdotNet.AppDefaults.Hosting.csproj" />
+    <Project Path="aspire/integrations/JSdotNet.Aspire.Hosting/JSdotNet.Aspire.Hosting.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/JSdotNet.MCP.Shared/JSdotNet.MCP.Shared.csproj" />
@@ -11,6 +11,7 @@
     <Project Path="src/JSdotNet.Domain.Testing/JSdotNet.Domain.Testing.csproj" />
     <Project Path="src/JSdotNet.Domain/JSdotNet.Domain.csproj" />
     <Project Path="src/JSdotNet.Handlers/JSdotNet.Handlers.csproj" />
+    <Project Path="src/JSdotNet.UnitOfWork/JSdotNet.UnitOfWork.csproj" />
     <Project Path="src/JSdotNet.Results.Analyzers/JSdotNet.Results.Analyzers.csproj" />
     <Project Path="src/JSdotNet.Results/JSdotNet.Results.csproj" />
     <Project Path="src/JSdotNet.Validation.Blazor/JSdotNet.Validation.Blazor.csproj" />
@@ -18,7 +19,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/JSdotNet.MCP.Shared.Tests/JSdotNet.MCP.Shared.Tests.csproj" />
-    <Project Path="tests/JSdotNet.AppDefaults.Hosting.Tests/JSdotNet.AppDefaults.Hosting.Tests.csproj" />
+    <Project Path="tests/JSdotNet.Aspire.Hosting.Tests/JSdotNet.Aspire.Hosting.Tests.csproj" />
     <Project Path="tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj" />
     <Project Path="tests/JSdotNet.Generators.C4.Tests/JSdotNet.Generators.C4.Tests.csproj" />
     <Project Path="tests/JSdotNet.Domain.Analyzers.UnitTests/JSdotNet.Domain.Analyzers.UnitTests.csproj" />
@@ -27,6 +28,7 @@
     <Project Path="tests/JSdotNet.Domain.Testing.UnitTests/JSdotNet.Domain.Testing.UnitTests.csproj" />
     <Project Path="tests/JSdotNet.Domain.UnitTests/JSdotNet.Domain.UnitTests.csproj" />
     <Project Path="tests/JSdotNet.Handlers.UnitTests/JSdotNet.Handlers.UnitTests.csproj" />
+    <Project Path="tests/JSdotNet.UnitOfWork.UnitTests/JSdotNet.UnitOfWork.UnitTests.csproj" />
     <Project Path="tests/JSdotNet.Results.Analyzers.UnitTests/JSdotNet.Results.Analyzers.UnitTests.csproj" />
     <Project Path="tests/JSdotNet.Results.UnitTests/JSdotNet.Results.UnitTests.csproj" />
     <Project Path="tests/JSdotNet.Validation.UnitTests/JSdotNet.Validation.UnitTests.csproj" />

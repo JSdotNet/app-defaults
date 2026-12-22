@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\aspire\integrations\JSdotNet.Aspire.Hosting\JSdotNet.Aspire.Hosting.csproj" />
+  </ItemGroup>
+
+</Project>

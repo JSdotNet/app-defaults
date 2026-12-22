@@ -10,8 +10,8 @@ Nothing here runs as a service. Each deliverable ships to where its consumer fet
 | --- | --- | --- |
 | MCP server | NuGet package `JSdotNet.AppDefaults.Mcp`, run on demand with `dnx` | `publish-nuget.yml` on merge to `main`, when its source changed |
 | C4 generator | NuGet package `JSdotNet.Generators.C4` | the same workflow |
-| Domain packages | Six NuGet packages, `JSdotNet.Results` to `JSdotNet.Handlers` | the same workflow, when one of them changed |
-| Hosting integration | NuGet package `JSdotNet.AppDefaults.Hosting` | the same workflow |
+| Domain packages | Seven NuGet packages, `JSdotNet.Results` to `JSdotNet.UnitOfWork` | the same workflow, when one of them changed |
+| Hosting integration | NuGet package `JSdotNet.Aspire.Hosting` | the same workflow |
 | Defaults | Raw files on GitHub `main`, read by the server at run time | the merge itself |
 | Aspire config source and template | The repository at `main`, read by the Aspire CLI | the merge itself |
 | Agent plugin | The repository's marketplace, installed by each host | the merge itself |

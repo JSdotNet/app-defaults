@@ -16,7 +16,7 @@ copy of the rule. Part of the [building-block view](../05-building-block-view.md
 
 | Package | Referenced by | Never in |
 |---|---|---|
-| `JSdotNet.Validation` | `Company.Product.Core`, whose validation step runs it; every module's project gets it through Core | A `Contracts` project: `[Rule<T>]` needs the module's rules, which it cannot see ([ADR 0003](../adr/0003-solution-structure.md)) |
+| `JSdotNet.Validation` | `Company.Product.Core`, whose validation step runs it; every module's project gets it through Core | A `Contracts` project: `[Rule<T>]` needs the module's rules, which it cannot see ([ADR 0004](../adr/0004-solution-structure.md)) |
 | `JSdotNet.Validation.Blazor` | `Company.Product.App.Components`, where the forms live ([ADR 0010](../adr/0010-frontend.md)) | The hosts, a module, or an app without a UI |
 
 An app without a UI takes `JSdotNet.Validation` alone; the Blazor package does nothing without it.

@@ -16,7 +16,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Used for:** the AppHost (`Microsoft.NET.Sdk` with `Aspire.Hosting.AppHost` and
   `Aspire.Hosting.Dotnet`, projects added with `AddDotnetProject`), local orchestration, the
   dashboard, `aspire publish` and `aspire deploy`, and the agent skills from `aspire agent init`.
-- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md),
+- **Why:** [ADR 0003](../arc42/adr/0003-aspire-configuration-and-infrastructure.md),
   [ADR 0018](../arc42/adr/0018-agent-ready-repository.md).
 
 ## Aspire.AppHost.Sdk and AddProject
@@ -24,7 +24,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Rating:** hold
 - **Used for:** nothing. Obsolete in Aspire 17; an existing AppHost migrates to
   `Microsoft.NET.Sdk` and `AddDotnetProject`.
-- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md).
+- **Why:** [ADR 0003](../arc42/adr/0003-aspire-configuration-and-infrastructure.md).
 
 ## PowerShell
 
@@ -38,8 +38,7 @@ layers: [technology-graph.md](technology-graph.md).
 - **Depends on:** [Aspire](#aspire)
 - **Used for:** hosting every deployed service, the UI and the migration runner, deployed with
   `aspire deploy`.
-- **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md),
-  [07 Deployment View](../arc42/07-deployment-view.md).
+- **Why:** [07 Deployment View](../arc42/07-deployment-view.md).
 
 ## Azure Monitor
 

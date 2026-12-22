@@ -122,7 +122,7 @@ without the base, and returns that `Result`: `Ok<T>` or a `Failure` carrying an 
 
 The aggregate: a private constructor, a factory, behaviours that return the new state with its
 pending events, and equality by `Id`. `AddLine` takes its input as a
-[spec](0003-solution-structure.md#spec-interfaces).
+[spec](0004-solution-structure.md#spec-interfaces).
 
 ```csharp
 namespace Company.Product.Orders.Domain;
@@ -203,7 +203,7 @@ The use case is the only place the reference moves: load, call the pure domain, 
 with the expected version, save the unit of work, and pass every other outcome through. Its endpoint is left out here.
 
 ```csharp
-namespace Company.Product.Orders;
+namespace Company.Product.Orders.Commands;
 
 public static class SubmitOrder
 {
@@ -254,7 +254,7 @@ public interface IOrderRepository
 
 ### Fit with the layering
 
-| Layer (ADR 0003) | Holds | Changes from the mutable default |
+| Layer (ADR 0004) | Holds | Changes from the mutable default |
 |---|---|---|
 | The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
 | Module `Domain/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |

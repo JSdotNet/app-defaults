@@ -2,10 +2,8 @@
 
   <!--
     The handler pipeline every module shares (building block Handler Pipeline, ADR 0007):
-    the command and query handler contracts, AddHandlers with its tracing, validation and
-    errors decorators, the unit of work and domain event handler contracts, the event
-    dispatcher, and the outbox dispatcher of a [Durable] event handler. The unit of work
-    itself stays in each module, over its own DbContext.
+    the command and query handler contracts and AddHandlers with its tracing, validation and
+    errors decorators. The unit of work, domain events and the outbox are JSdotNet.UnitOfWork.
   -->
   <PropertyGroup>
     <RootNamespace>JSdotNet.Handlers</RootNamespace>
@@ -17,13 +15,13 @@
     <Title>JSdotNet Handlers</Title>
     <Authors>Job Schepers</Authors>
     <Company>JSdotNet</Company>
-    <Description>Command and query handlers without a mediator: ICommandHandler and IQueryHandler, AddHandlers with tracing, validation and error decorators, the unit of work and domain event handler contracts, and an outbox dispatcher for durable event handlers.</Description>
+    <Description>Command and query handlers without a mediator: ICommandHandler and IQueryHandler, and AddHandlers with tracing, validation and error decorators.</Description>
     <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
     <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>cqrs;handlers;decorators;unit-of-work;domain-events;outbox;ddd;dotnet;csharp</PackageTags>
+    <PackageTags>cqrs;handlers;decorators;validation;tracing;ddd;dotnet;csharp</PackageTags>
     <Copyright>Copyright © Job Schepers 2026</Copyright>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
   </PropertyGroup>

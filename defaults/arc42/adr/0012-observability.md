@@ -1,6 +1,6 @@
 ---
 title: "ADR 0012: Observability"
-date: 2026-12-20
+date: 2026-12-23
 status: Accepted
 tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr]
 ---
@@ -45,7 +45,7 @@ rules, deployed with it, that open a GitHub issue.
 - OpenTelemetry logs, traces and metrics are configured once in ServiceDefaults; services do
   not wire exporters themselves.
 - The Aspire dashboard is the local backend; Azure Monitor (Application Insights) is the deployed
-  one. The AppHost models it and passes its connection string (ADR 0004); ServiceDefaults adds
+  one. The AppHost models it and passes its connection string (ADR 0003); ServiceDefaults adds
   the exporter only when that string is set.
 - Every use case gets its span, its log scope and its refusal log from the
   [tracing decorator](../building-blocks/handler-pipeline.md#tracing) of the handler pipeline. A
@@ -71,8 +71,8 @@ app.MapDefaultEndpoints();      // /health and /alive
 |---|---|
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
-| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers` |
-| Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithDefaultsHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
+| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork` |
+| Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | The standard handler on every `HttpClient` ([ADR 0013](0013-resilience.md)) |
 | Failures | `ToProblem()`, the one mapping from a `Failure` to Problem Details ([Results](../building-blocks/results.md#from-errortype-to-a-status)) |
@@ -91,19 +91,19 @@ per second, a maximum item size, and truncated messages and property values. The
 | Limit | The default |
 |---|---|
 | Volume | Traces are sampled at the source by the Azure Monitor exporter, rate-limited per environment; metrics are never sampled, and logs follow the sampling of their trace |
-| Daily cap | Set on the Application Insights resource and its Log Analytics workspace in the AppHost, per environment, above the normal volume; a cap reached is an alert, because the rest of that day is blind |
+| Daily cap | Set on the Log Analytics workspace by `AddMonitoring`, per environment, above the normal volume; a cap reached is an alert, because the rest of that day is blind |
 | Logs | `Information` and up in production; `Debug` is never exported from a deployed app |
 | Item size | No request or response body and no large payload in a log or span attribute; an id points to it |
 | Retention | Set on the workspace per environment; what must outlive it is exported, not kept by raising it |
 
-The sampling rate, the caps and the retention are Aspire parameters, so each environment sets its own
-and a change is reviewed like code.
+The caps and the retention are options in the AppHost's per-environment configuration and the sampling
+rate an Aspire parameter, so each environment sets its own and a change is reviewed like code.
 
 ### Alerts
 
 Telemetry nobody watches finds a failure only when a user reports it, so a deployed app has Azure Monitor
 alert rules. They are infrastructure code in the AppHost and `aspire deploy` applies them
-([ADR 0004](0004-aspire-configuration-and-infrastructure.md)); none is made in the portal.
+([ADR 0003](0003-aspire-configuration-and-infrastructure.md)); none is made in the portal.
 
 | Alert | Fires when |
 |---|---|
@@ -122,21 +122,28 @@ alert rules. They are infrastructure code in the AppHost and `aspire deploy` app
 
 #### Alert rules in the AppHost
 
-Aspire models what it has an integration for and takes the rest as Bicep through `AddBicepTemplate`, so
-the alert rules, their action group and the relay are one more resource of the AppHost:
+Application Insights, its workspace with the cap and retention, and the alert rules come from one call to
+the team's [Aspire Hosting](../building-blocks/aspire-hosting.md) integration, so every app has the same
+monitoring and writes no Bicep:
 
 ```csharp
-var insights = builder.AddAzureApplicationInsights("insights");
+var monitoring = builder.AddMonitoring("insights"); // parameters insights-alerts-github-repository and -github-token
 
-builder.AddBicepTemplate("alerts", "../infra/alerts.bicep")
-    .WithParameter("applicationInsightsName", insights.GetOutput("name"))
-    .WithParameter("githubRepository", builder.AddParameter("github-repository"))
-    .WithParameter("githubToken", builder.AddParameter("github-token", secret: true))
-    .WithParameter("p95LatencyMs", builder.AddParameter("alert-p95-latency-ms"));
+api.WithMonitoring(monitoring);
 ```
 
-`infra/alerts.bicep` holds the metric and log search alert rules above, one action group, and a Logic
-App that relays the alert to GitHub. The limits are parameters, so each environment sets its own.
+```json
+// appsettings.Production.json of the AppHost: the limits of this environment
+{ "AppDefaults": { "Monitoring": { "DailyCapGb": 5, "RetentionDays": 90, "P95LatencyMs": 800,
+  "HealthUrls": [ "https://orders.contoso.com/health" ] } } }
+```
+
+The package ships the metric and log search rules above as Bicep, with one action group and a Logic App
+that relays the alert to GitHub. Azure.Provisioning has no types for alert rules yet; when it has, the
+package builds them in C# instead and the call stays the same. A limit left unset keeps the package's
+default (30 days, 1 GB a day, 5 percent failed, 10 exceptions, 1000 ms). Under `aspire run` the call adds
+nothing and the dashboard shows the telemetry. The package covers the
+exception count; an exception type the last week did not have is a rule the app adds itself.
 
 #### From an alert to a GitHub issue
 
@@ -147,7 +154,7 @@ flowchart LR
 ```
 
 - An action group's webhook cannot carry a GitHub token, so the Logic App in the same Bicep receives the
-  alert in the common alert schema and calls `repository_dispatch` with a token kept as an Aspire secret.
+  alert in the common alert schema and calls `repository_dispatch`, of type `azure-alert`, with a token kept as an Aspire secret.
 - The workflow it starts opens one issue per alert rule and environment, labelled `alert`, with the
   alert's query link. A rule that fires again comments on its open issue instead of opening another;
   a resolved alert comments that it resolved.

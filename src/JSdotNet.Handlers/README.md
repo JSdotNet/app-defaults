@@ -35,10 +35,6 @@ it; there is no dispatcher.
 ```csharp
 public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
     .AddValidation() // generated per assembly, so every module makes its own call
-    .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
-    .AddEventHandlers<IOrdersUnitOfWork>(handlers => handlers
-        .AddScoped<IDomainEventHandler<OrderSubmitted>, CountOrder>()             // in the same save
-        .AddScoped<IDomainEventHandler<OrderSubmitted>, PublishOrderSubmitted>()) // [Durable], after the commit
     .AddHandlers(handlers => handlers
         .AddScoped<ICommandHandler<SubmitOrder.Command, SubmitOrder.Response>, SubmitOrder.Handler>());
 ```
@@ -49,18 +45,9 @@ public static IServiceCollection AddOrdersModule(this IServiceCollection service
 | Validation | `CommandValidator.ValidateAsync` before the handler runs; a refusal never reaches it |
 | Errors | An unexpected exception becomes `Error.Unexpected("app.unexpected", …)` and is logged; a cancelled call stays cancelled |
 
-`AddHandlers` also registers the `DomainEventDispatcher`. Add `HandlerTelemetry.Name` to the tracing
-sources of the host's ServiceDefaults.
+Add `HandlerTelemetry.Name` to the tracing sources of the host's ServiceDefaults.
 
-## Unit of work and domain events
-
-- `IUnitOfWork` is the port a module implements over its own `DbContext`: `Track`, `SaveChangesAsync`
-  and `InTransactionAsync`. Its save hands the raised events to `DomainEventDispatcher.DispatchAsync`
-  before it writes.
-- `IDomainEventHandler<TEvent>` reacts inside the command's save; a `Failure` refuses the save.
-- A handler marked `[Durable]` is not run in the save but added to the module's `IOutbox`; its unit of
-  work is then an `IOutboxUnitOfWork`. `AddEventHandlers` starts a background dispatcher that claims each
-  due row, runs the handler at least once and completes or retries it.
-
-The rules, the unit of work shell and the outbox's table live in the
+The unit of work a command handler saves, its domain event handlers and the outbox are
+[`JSdotNet.UnitOfWork`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.UnitOfWork/README.md).
+The pipeline's rules live in the
 [Handler Pipeline building block](https://github.com/JSdotNet/app-defaults/blob/main/defaults/arc42/building-blocks/handler-pipeline.md).

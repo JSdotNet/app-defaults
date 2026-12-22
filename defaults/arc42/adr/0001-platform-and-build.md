@@ -51,7 +51,7 @@ C# 15. The repository moves within three months of GA. `global.json` pins the SD
   exhaustive match on [`Result<T>`](../building-blocks/results.md) ([ADR 0007](0007-application-layer.md)).
 - The [pull request pipeline](../building-blocks/ci-cd-pipeline.md) builds with this same policy.
 - Aspire's analyzers are part of the build like any other; an obsolete Aspire API fails it
-  (ADR 0004).
+  (ADR 0003).
 
 ### Further reading
 

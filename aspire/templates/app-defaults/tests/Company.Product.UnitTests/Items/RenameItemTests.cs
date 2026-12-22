@@ -1,5 +1,6 @@
 using Company.Product;
 using Company.Product.Items;
+using Company.Product.Items.Commands;
 using Company.Product.Items.Domain;
 using JSdotNet.Results;
 using NSubstitute;

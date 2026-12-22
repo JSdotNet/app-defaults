@@ -11,13 +11,13 @@ One page on how an application meets its goals. The parts are drawn in the
 
 | Goal | Approach | Source |
 |---|---|---|
-| Every app reads the same way | One shape: a modular monolith with feature slices per module; a small app has one module | ADR 0003 |
-| A change touches one place | One file per use case: command or query, response, handler and endpoint together | ADR 0003, 0009 |
+| Every app reads the same way | One shape: a modular monolith with feature slices per module; a small app has one module | ADR 0004 |
+| A change touches one place | One file per use case: command or query, response, handler and endpoint together | ADR 0004, 0009 |
 | Business rules cannot be bypassed | A rich domain model guards its invariants; handlers orchestrate and never decide | ADR 0006, [domain model](08-crosscutting-concepts.md#domain-model) |
 | Every use case is traced, validated and saved the same way | One pipeline of decorators around every handler, whoever calls it | ADR 0007, [handler pipeline](building-blocks/handler-pipeline.md) |
-| Modules evolve apart | A module owns its data and contract; others reach it only through `Contracts` or integration events | ADR 0003, 0008 |
+| Modules evolve apart | A module owns its data and contract; others reach it only through `Contracts` or integration events | ADR 0004, 0008 |
 | Expected outcomes are explicit | Handlers return `Result<T>`, matched exhaustively at the edge into Problem Details | ADR 0007, 0009 |
-| One model from laptop to Azure | The AppHost models every resource; ServiceDefaults wires telemetry, health and resilience | ADR 0004, 0012, 0013 |
+| One model from laptop to Azure | The AppHost models every resource; ServiceDefaults wires telemetry, health and resilience | ADR 0003, 0012, 0013 |
 
 ## Pragmatic domain-driven design
 
