@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Pipeline"
-date: 2026-12-15
+date: 2026-12-21
 status: Accepted
 tags: [building-blocks, pipeline, ci-cd, github-actions, dependabot, lock-files, auto-merge, rollback]
 ---
@@ -29,7 +29,8 @@ GitHub Actions, in three parts:
    and failure artifacts are published.
 2. **Main** — builds the images once and runs `aspire deploy` to each environment in order;
    a later environment deploys the same images, never a rebuild.
-3. **After deploy** — smoke checks against the health endpoints and the critical journeys;
+3. **After deploy** — the last job of `deploy.yml`: smoke checks against the health endpoints and
+   the critical journeys;
    a hard failure triggers the [rollback](#rollback).
 
 - A failing main-branch workflow opens one GitHub issue with a stable title, skipped when an
@@ -40,7 +41,8 @@ GitHub Actions, in three parts:
 
 ## Dependency updates
 
-Dependabot runs **weekly** for NuGet, npm and GitHub Actions:
+Dependabot runs **weekly** for NuGet and GitHub Actions, and for npm when the app has a
+`package.json`:
 
 - minor and patch updates are **grouped** into one pull request per ecosystem;
 - an **Aspire group** (`Aspire.*`) moves every Aspire package together, majors included, so

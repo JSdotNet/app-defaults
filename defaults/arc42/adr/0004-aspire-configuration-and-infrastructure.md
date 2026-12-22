@@ -1,6 +1,6 @@
 ---
 title: "ADR 0004: Aspire, Configuration and Infrastructure"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, azure-container-apps, deployment, adr, orchestration]
 ---
@@ -56,7 +56,7 @@ Aspire 17; a newer one is checked against this page.
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
-builder.AddDotnetProject("orders-api", "../Orders/Company.Product.Orders.Api/Company.Product.Orders.Api.csproj");
+builder.AddDotnetProject("orders-api", "../../Orders/Company.Product.Orders.Api/Company.Product.Orders.Api.csproj");
 builder.Build().Run();
 ```
 

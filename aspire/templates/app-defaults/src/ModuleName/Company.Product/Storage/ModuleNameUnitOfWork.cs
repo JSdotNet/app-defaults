@@ -3,7 +3,7 @@ using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
 using Microsoft.EntityFrameworkCore;
 
-namespace Company.Product.Items.Storage;
+namespace Company.Product.Storage;
 
 /// <summary>The work of one command over the module's DbContext; the handler saves it (ADR 0005).</summary>
 internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDispatcher events) : IModuleNameUnitOfWork

@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [arc42, adr, index, numbering]
 ---
@@ -8,7 +8,7 @@ tags: [arc42, adr, index, numbering]
 
 The decisions every application starts from, one ADR per concern in [adr/](adr/). A
 project links them and records only its own choices — database, broker, identity provider and
-frontend framework — as its own ADRs.
+host pattern of the UI — as its own ADRs.
 
 The numbers follow the reading order, in four groups: how the solution is set up, one use case from
 storage to screen, the concerns that cut across it, and the rest. A record proposed beside an accepted

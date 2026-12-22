@@ -1,8 +1,8 @@
 ---
 title: "Backend Technologies"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
-tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, scalar, service-discovery, azure-identity, kiota, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain, jsdotnet-validation]
+tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, scalar, service-discovery, azure-identity, kiota, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain, jsdotnet-validation, jsdotnet-handlers, signalr, blob-storage]
 ---
 # Backend Technologies
 
@@ -53,7 +53,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.Results
 
-- **Rating:** adopted · **Version:** 1.0.23 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Results/1.0.23),
+- **Rating:** adopted · **Version:** 1.0.29 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Results/1.0.29),
   [source](../../src/JSdotNet.Results/README.md))
 - **Depends on:** [.NET](shared.md#net), [C#](shared.md#c)
 - **Used for:** the `Result` union every handler and domain behaviour returns, with the analyzers
@@ -63,18 +63,19 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.Domain
 
-- **Rating:** adopted · **Version:** 1.0.23 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Domain/1.0.23),
+- **Rating:** adopted · **Version:** 1.0.29 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Domain/1.0.29),
   [source](../../src/JSdotNet.Domain/README.md))
 - **Depends on:** [JSdotNet.Results](#jsdotnetresults)
 - **Used for:** the aggregate and entity bases, the domain markers, and named `Guard` and `Effect`
-  rules, with the `JSDOM` analyzers. `JSdotNet.Domain.Testing` proves each rule in the test run.
-- **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
+  rules, with the `JSDOM` analyzers and the generator of the rule catalog.
+  `JSdotNet.Domain.Testing` proves each rule in the test run.
+- **Why:** [ADR 0006](../arc42/adr/0006-domain-layer.md),
   [ADR 0014](../arc42/adr/0014-testing.md),
   [08 Domain model](../arc42/08-crosscutting-concepts.md#domain-model).
 
 ## JSdotNet.Validation
 
-- **Rating:** adopted · **Version:** 1.0.23 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Validation/1.0.23),
+- **Rating:** adopted · **Version:** 1.0.29 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Validation/1.0.29),
   [source](../../src/JSdotNet.Validation/README.md))
 - **Depends on:** [JSdotNet.Domain](#jsdotnetdomain),
   [Microsoft.Extensions.Validation](#microsoftextensionsvalidation)
@@ -85,7 +86,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.Handlers
 
-- **Rating:** adopted · **Version:** first release pending ([source](../../src/JSdotNet.Handlers/README.md))
+- **Rating:** adopted · **Version:** 1.0.29 ([nuget.org](https://www.nuget.org/packages/JSdotNet.Handlers/1.0.29),
+  [source](../../src/JSdotNet.Handlers/README.md))
 - **Depends on:** [JSdotNet.Validation](#jsdotnetvalidation)
 - **Used for:** the command and query handler interfaces, `AddHandlers` with its tracing, validation and
   errors decorators, the unit of work and domain event handler contracts, and the outbox dispatcher of a
@@ -126,6 +128,14 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   a key or connection secret.
 - **Why:** [ADR 0004](../arc42/adr/0004-aspire-configuration-and-infrastructure.md).
 
+## Azure Blob Storage
+
+- **Rating:** adopted
+- **Depends on:** [Azure.Identity](#azureidentity)
+- **Used for:** the bytes behind an app's `IFileStorage` port, from an adapter in the module's `Storage/`
+  folder; Azurite runs it locally.
+- **Why:** [08 File storage](../arc42/08-crosscutting-concepts.md#file-storage).
+
 ## JWT bearer and OpenID Connect handlers
 
 - **Rating:** adopted · **Version:** 11.0.0
@@ -133,6 +143,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   [OpenID Connect and OAuth 2.1](shared.md#openid-connect-and-oauth-21)
 - **Used for:** full token validation. `Microsoft.Identity.Web` for Entra ID;
   `Microsoft.AspNetCore.Authentication.JwtBearer` and `.OpenIdConnect` for other providers.
+  Keycloak runs locally through `Aspire.Hosting.Keycloak` (preview).
 - **Why:** [ADR 0011](../arc42/adr/0011-security.md).
 
 ## MCP C# SDK
@@ -154,7 +165,7 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 - **Rating:** adopted · **Version:** 1.x
 - **Depends on:** [Microsoft.Extensions.AI](#microsoftextensionsai)
 - **Used for:** agents and agent workflows inside an app, models from Microsoft Foundry behind
-  one adapter.
+  one adapter, through `Aspire.Azure.AI.Projects` and `Aspire.Azure.AI.Extensions.OpenAI`.
 - **Why:** [ADR 0017](../arc42/adr/0017-agents-in-applications.md).
 
 ## Aspire.Azure.AI.OpenAI and Aspire.Azure.AI.Inference

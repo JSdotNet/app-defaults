@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Handler Pipeline"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation, rules, tracing, errors, unit-of-work, domain-events, outbox, dependency-injection, jsdotnet-validation, jsdotnet-handlers, nuget]
 ---
@@ -71,7 +71,7 @@ handler of one kind in that kind's decorators, from the registration's own type,
 registers the `DomainEventDispatcher`.
 
 - Each module declares its own unit of work port, `I{Module}UnitOfWork : IUnitOfWork`, because one
-  transaction changes one module ([04](../04-solution-strategy.md#pragmatic-domain-driven-design)) and a
+  transaction changes one module ([ADR 0005](../adr/0005-persistence.md#how-to-apply)) and a
   host may hold several.
 - The container does not check a factory registration at startup. The test under [Tests](#tests)
   finds a handler with a missing dependency.
@@ -255,6 +255,9 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, DomainEventDispatcher
         [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
 }
 ```
+
+The shell leaves out the [change notices](../adr/0008-messaging.md#to-the-frontend) it raises after the
+commit.
 
 A command handler saves once, after its last change, and maps a conflict to its aggregate's own error:
 

@@ -1,6 +1,6 @@
 ---
 title: "ADR 0017: Agents in Applications"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [agents, ai, agent-framework, microsoft-extensions-ai, foundry, a2a, human-in-the-loop, evaluation, red-team, opentelemetry, genai, aspire, adr]
 ---
@@ -34,7 +34,7 @@ adapter, and acts only through the app's own tools and handlers.
 
 **Framework and models.** Agents use Microsoft Agent Framework on `Microsoft.Extensions.AI`.
 Application code depends on `IChatClient` and `AIAgent`, never on a model SDK. Models come
-from Microsoft Foundry behind one adapter project, `{Product}.Infrastructure.Foundry`, with a
+from Microsoft Foundry behind one adapter project, `Company.Product.Foundry`, with a
 stub chat client for tests.
 
 **Hosting.** An agent runs in-process in the Api host of the module that owns its data, and

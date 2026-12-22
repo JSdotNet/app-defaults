@@ -1,14 +1,14 @@
 ---
 title: "02 Constraints"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [arc42, constraints, dotnet, aspire, ef-core, azure]
 ---
 # 02 Constraints
 
 The fixed givens every application starts from. A project does not revisit them; it
-records only the choices these leave open (database, broker, identity provider, frontend
-framework) in its own ADRs.
+records only the choices these leave open (database, broker, identity provider, host
+pattern of the UI) in its own ADRs.
 
 | Constraint | What it fixes | Source |
 |---|---|---|

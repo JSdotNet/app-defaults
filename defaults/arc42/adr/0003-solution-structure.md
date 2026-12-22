@@ -1,6 +1,6 @@
 ---
 title: "ADR 0003: Solution Structure"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, contracts, use-case, spec-interface, storage, c4, csproj, naming]
 ---
@@ -79,7 +79,7 @@ Company.Product/
 │       └── Company.Product.{Module}.Api/       # ADR 0009
 ├── tests/                                      # tests live here only (ADR 0014)
 │   ├── Company.Product.{Module}.UnitTests/
-│   ├── Company.Product.{Module}.IntegrationTests/
+│   ├── Company.Product.IntegrationTests/       # one for every module (08 Testing)
 │   ├── Company.Product.ArchitectureTests/
 │   └── Company.Product.E2ETests/               # Playwright, when there is a UI
 ├── .github/                                    # building-blocks/pipeline.md

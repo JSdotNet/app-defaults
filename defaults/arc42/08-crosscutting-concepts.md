@@ -1,6 +1,6 @@
 ---
 title: "08 Crosscutting Concepts"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [arc42, crosscutting-concepts, handler-pipeline, caching, feature-flags, idempotency, api-versioning, logging, audit, background-jobs, testing, code-style, domain, time, concurrency, real-time, secrets, validation, ddd, domain-model, aggregates, value-objects, domain-events, invariants, rules, proof-fact, rule-knockout, blazor-forms, markers, c4, notifications, push, retries, outbox, file-storage, blob-storage, azure, ports-and-adapters, aspire]
 ---
@@ -238,7 +238,7 @@ handlers follow them where they fit, while commands, responses, configuration an
 - A collection that carries behaviour is a first-class collection type; collections are
   exposed as `IReadOnlyList<T>`.
 - A value object wraps a primitive only when it carries a rule or groups fields; a lone `Guid`,
-  name or number stays a primitive ([04](04-solution-strategy.md)).
+  name or number stays a primitive ([ADR 0006](adr/0006-domain-layer.md)).
 - Small classes: about ten methods and fifty lines. At most two injected collaborators besides
   the logger; more means a missing facade.
 - One dot per line in a chain that walks across objects.

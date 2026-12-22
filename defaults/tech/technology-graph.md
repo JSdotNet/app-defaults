@@ -1,6 +1,6 @@
 ---
 title: "Technology Graph"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [tech, technology-graph, ratings, adopted, reviewing, hold, packages, tech-radar]
 ---
@@ -67,6 +67,7 @@ graph LR
     resilience[Microsoft.Extensions.Http.Resilience]
     discovery[Microsoft.Extensions.ServiceDiscovery]
     identity[Azure.Identity]
+    blob[Azure Blob Storage] --> identity
     jwt[JwtBearer / Microsoft.Identity.Web]
     mcp[MCP C# SDK]
     meai[Microsoft.Extensions.AI]

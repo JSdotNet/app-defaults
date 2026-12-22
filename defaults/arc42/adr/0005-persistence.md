@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005: Persistence"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, read-model, data, repository, storage, adr]
 ---
@@ -170,7 +170,7 @@ aggregate it tracks.
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
 model can hold as a number, such as SQL Server, maps `Version` with `IsConcurrencyToken()` and
-increments it in the repository on save, because behaviour never moves the `Version` of an
+increments it in the unit of work before the save, because behaviour never moves the `Version` of an
 `AggregateRoot<TId>`. The golden-setup template's `Item`, not on that base yet, increments an
 `int Version` itself.
 

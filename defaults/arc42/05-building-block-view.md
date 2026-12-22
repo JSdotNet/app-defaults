@@ -1,8 +1,8 @@
 ---
 title: "05 Building Block View"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
-tags: [arc42, building-blocks, jsdotnet-appdefaults-hosting, jsdotnet-domain, jsdotnet-results, jsdotnet-validation, modular-monolith]
+tags: [arc42, building-blocks, jsdotnet-appdefaults-hosting, jsdotnet-domain, jsdotnet-handlers, jsdotnet-results, jsdotnet-validation, modular-monolith]
 ---
 # 05 Building Block View
 

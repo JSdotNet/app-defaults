@@ -1,6 +1,6 @@
 ---
 title: "ADR 0010: Frontend"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [frontend, ui, blazor, blazor-server, blazor-webassembly, static-ssr, static-site, maui, blazor-hybrid, razor-class-library, render-modes, interactive-auto, design-tokens, css-variables, openapi, component-catalog, aspire, adr]
 ---
@@ -92,8 +92,9 @@ interfaces the components declare. A page or component in a host project is a de
 - The MAUI host references `Company.Product.MauiServiceDefaults`, created with
   `dotnet new maui-aspire-servicedefaults`, so it gets service discovery, resilience and
   telemetry like every other resource (ADR 0012).
-- Forms check a domain rule with `[Rule<T>]` of `JSdotNet.Validation.Blazor`, the same rule the
-  command carries ([Validation](../building-blocks/validation.md)), so a form never copies one.
+- Forms check a domain rule with `[Rule<T>]` of `JSdotNet.Validation`, the same rule the
+  command carries, and `JSdotNet.Validation.Blazor` shows its error on the field
+  ([Validation](../building-blocks/validation.md)), so a form never copies one.
 - Components call the API only through the client generated from the API's OpenAPI document
   (ADR 0009), registered by each host with the service-discovery address.
 - Components take colours, typography, spacing and motion from the project's design tokens, kept in

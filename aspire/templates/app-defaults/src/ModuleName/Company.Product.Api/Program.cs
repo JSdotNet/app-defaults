@@ -1,6 +1,6 @@
 using Company.Product;
 using Company.Product.Api;
-using Company.Product.Items.Storage;
+using Company.Product.Storage;
 using Microsoft.AspNetCore.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);

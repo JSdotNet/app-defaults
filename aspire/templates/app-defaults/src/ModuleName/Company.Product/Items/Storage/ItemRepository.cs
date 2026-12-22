@@ -1,4 +1,5 @@
 using Company.Product.Items.Domain;
+using Company.Product.Storage;
 using Microsoft.EntityFrameworkCore;
 
 namespace Company.Product.Items.Storage;

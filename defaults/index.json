@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-21T12:00:00Z",
+  "generated": "2026-12-21T18:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -498,6 +498,7 @@
         "building-blocks",
         "jsdotnet-appdefaults-hosting",
         "jsdotnet-domain",
+        "jsdotnet-handlers",
         "jsdotnet-results",
         "jsdotnet-validation",
         "modular-monolith"
@@ -506,7 +507,7 @@
     {
       "id": "pipeline",
       "title": "Building Block: Pipeline",
-      "description": "Prescribes GitHub Actions pull-request, deploy and after-deploy workflows, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
+      "description": "Prescribes GitHub Actions pull-request and deploy workflows with smoke checks after the deploy, weekly grouped Dependabot updates with an Aspire group and a workflow that regenerates every lock file on NuGet updates, auto-merge gated by required checks, and the rule to roll back only while the schema is unchanged.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/pipeline.md",
       "tags": [
@@ -784,7 +785,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, the standard resilience handler, service discovery, Azure.Identity, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, the standard resilience handler, SignalR, service discovery, Azure.Identity, Azure Blob Storage, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [
@@ -806,7 +807,10 @@
         "microsoft-extensions-validation",
         "jsdotnet-results",
         "jsdotnet-domain",
-        "jsdotnet-validation"
+        "jsdotnet-validation",
+        "jsdotnet-handlers",
+        "signalr",
+        "blob-storage"
       ]
     },
     {

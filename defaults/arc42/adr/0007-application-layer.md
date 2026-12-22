@@ -42,7 +42,8 @@ A handler only orchestrates; the rules are in the [domain layer](0006-domain-lay
 - The decorators are applied at run time: a handler registered outside the pipeline compiles, so a
   test checks every registration.
 - A command without `[ValidatableType]` is skipped without a word.
-- The app carries its own copy of the pipeline code.
+- The pipeline is a package the app pins: a change to it reaches the app through a version bump, not
+  an edit in the app.
 - A command handler that forgets `SaveChangesAsync` changes nothing; its integration test finds that.
 - An existing class-based `Result` is migrated to the union, which touches every handler and endpoint
   that uses it.

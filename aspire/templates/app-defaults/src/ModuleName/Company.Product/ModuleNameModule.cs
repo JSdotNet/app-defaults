@@ -1,6 +1,7 @@
 using JSdotNet.Handlers;
 using Company.Product.Items;
 using Company.Product.Items.Storage;
+using Company.Product.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
