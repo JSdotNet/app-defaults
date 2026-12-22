@@ -9,7 +9,7 @@ tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, prob
 `JSdotNet.Results`: the outcome of an operation that can fail, as a C# 15 union. Handlers,
 domain behaviour and endpoints all speak it ([ADR 0007](../adr/0007-application-layer.md)).
 Part of the [building-block view](../05-building-block-view.md); the source is
-[src/JSdotNet.Results](../../../src/JSdotNet.Results/README.md).
+[JSdotNet.Results](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Results/README.md).
 
 ## Cases
 

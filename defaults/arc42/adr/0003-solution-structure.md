@@ -82,7 +82,7 @@ Company.Product/
 │   ├── Company.Product.IntegrationTests/       # one for every module (08 Testing)
 │   ├── Company.Product.ArchitectureTests/
 │   └── Company.Product.E2ETests/               # Playwright, when there is a UI
-├── .github/                                    # building-blocks/pipeline.md
+├── .github/                                    # building-blocks/ci-cd-pipeline.md
 ├── Directory.Build.props
 ├── Directory.Packages.props
 ├── global.json

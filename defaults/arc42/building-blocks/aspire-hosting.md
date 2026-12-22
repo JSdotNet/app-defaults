@@ -9,7 +9,7 @@ tags: [building-blocks, aspire, apphost, hosting-integration, jsdotnet-appdefaul
 `JSdotNet.AppDefaults.Hosting`: the Aspire hosting integration with the resource definitions every
 AppHost shares, so an app writes each default once instead of per resource. Part of the
 [building-block view](../05-building-block-view.md); the source is
-[aspire/integrations/JSdotNet.AppDefaults.Hosting](../../../aspire/integrations/JSdotNet.AppDefaults.Hosting/README.md).
+[JSdotNet.AppDefaults.Hosting](https://github.com/JSdotNet/app-defaults/blob/main/aspire/integrations/JSdotNet.AppDefaults.Hosting/README.md).
 
 ## Interfaces
 
@@ -28,7 +28,7 @@ The members live in the `Aspire.Hosting` namespace, so an AppHost needs no extra
   and adds its database and projects through these members.
 - `aspire new` with the team's config source puts the package in a new app, and `aspire add
   JSdotNet.AppDefaults.Hosting` adds it to an existing one
-  ([aspire/README.md](../../../aspire/README.md)).
+  ([the config source's README](https://github.com/JSdotNet/app-defaults/blob/main/aspire/README.md)).
 - `WithDefaultsHealthCheck` relies on the `/health` endpoint
   [ServiceDefaults](../adr/0012-observability.md#servicedefaults) maps; `WaitFor` on such a project
   waits until the service is ready, not only started.

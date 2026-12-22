@@ -10,8 +10,8 @@ tags: [building-blocks, domain-rules, jsdotnet-domain, aggregates, rules, invari
 that refuse a change as a `Result`, and tests that prove each rule does its work. A rule carries the id of
 the devbook chapter that states it, so the chapter, the code and the proof can be matched
 ([ADR 0006](../adr/0006-domain-layer.md)). Part of the [building-block view](../05-building-block-view.md);
-the sources are [src/JSdotNet.Domain](../../../src/JSdotNet.Domain/README.md) and
-[src/JSdotNet.Domain.Testing](../../../src/JSdotNet.Domain.Testing/README.md).
+the sources are [JSdotNet.Domain](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain/README.md) and
+[JSdotNet.Domain.Testing](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain.Testing/README.md).
 
 ## Which project takes it
 
@@ -66,7 +66,7 @@ A rule id is `<context>.<aggregate>.<rule>` in kebab case. The code is in
 - The unit test project keeps `xunit.v3` on the version `JSdotNet.Domain.Testing` was built against.
 - The rules of an aggregate sit together in `Domain/`, as `static readonly` fields of `<Aggregate>Rules`.
 - How the proofs are written is [08 Testing](../08-crosscutting-concepts.md#testing). The
-  [proof recipe](../../../src/JSdotNet.Domain.Testing/proof-recipe.md) turns their verdicts into evidence.
+  [proof recipe](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain.Testing/proof-recipe.md) turns their verdicts into evidence.
 
 ## Dependencies
 

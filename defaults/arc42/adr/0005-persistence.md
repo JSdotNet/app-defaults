@@ -57,7 +57,7 @@ transaction, and a query reads through a port without loading an aggregate.
 - Migrations run through a migration-runner resource in the AppHost that the API waits for;
   the API never migrates on startup.
 - Roll back a deployment only while the schema is unchanged. After a migration has run, fix
-  forward ([Pipeline: rollback](../building-blocks/pipeline.md#rollback)).
+  forward ([Pipeline: rollback](../building-blocks/ci-cd-pipeline.md#rollback)).
 
 **Unit of work.**
 

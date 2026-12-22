@@ -1,10 +1,10 @@
 ---
-title: "Building Block: Pipeline"
-date: 2026-12-21
+title: "Building Block: CI/CD Pipeline"
+date: 2026-12-22
 status: Accepted
-tags: [building-blocks, pipeline, ci-cd, github-actions, dependabot, lock-files, auto-merge, rollback]
+tags: [building-blocks, ci-cd-pipeline, pipeline, ci-cd, nightly, c4, github-actions, dependabot, lock-files, auto-merge, rollback]
 ---
-# Building Block: Pipeline
+# Building Block: CI/CD Pipeline
 
 The workflows that take a change from a pull request to every environment of the
 [deployment view](../07-deployment-view.md). Part of the
@@ -16,22 +16,33 @@ The workflows that take a change from a pull request to every environment of the
 └── workflows/
     ├── pull-request.yml          # the required checks
     ├── deploy.yml                # main: build the images once, aspire deploy per environment
+    ├── nightly.yml               # timings, evidence and the slow checks, once a night on main
     └── dependabot-lockfiles.yml  # regenerates lock files on Dependabot NuGet updates
 ```
 
 ## Workflows
 
-GitHub Actions, in three parts:
+GitHub Actions, in four parts:
 
 1. **Pull request** — the required checks: locked restore, build (warnings are errors,
    [ADR 0001](../adr/0001-platform-and-build.md)), unit, architecture and integration tests, E2E
-   when there is a UI ([ADR 0014](../adr/0014-testing.md)), CodeQL and dependency review. Results
-   and failure artifacts are published.
+   when there is a UI ([ADR 0014](../adr/0014-testing.md)), `jsdotnet-c4 components --check` and
+   `jsdotnet-c4 code --check` ([C4 Generator](c4-generator.md)), CodeQL and dependency review.
+   Results and failure artifacts are published. The C4 container level starts the AppHost, so it
+   stays out of CI and runs with devbook's `c4-update` ([ADR 0019](../adr/0019-generated-c4-model.md)).
 2. **Main** — builds the images once and runs `aspire deploy` to each environment in order;
    a later environment deploys the same images, never a rebuild.
 3. **After deploy** — the last job of `deploy.yml`: smoke checks against the health endpoints and
    the critical journeys;
    a hard failure triggers the [rollback](#rollback).
+4. **Nightly** — `nightly.yml`, on a schedule against `main`
+   ([ADR 0014](../adr/0014-testing.md)):
+   - measures wall-clock time against a baseline and opens an issue on a regression; a timing
+     never fails a merge;
+   - publishes the run's evidence to `evidence/main`, which keeps only the latest run, so the
+     workflow needs push rights to that branch;
+   - at testing level 4, runs the journeys, budgets and benchmarks too slow for a pull request,
+     and shows every proof fails without its claim.
 
 - A failing main-branch workflow opens one GitHub issue with a stable title, skipped when an
   open one for that workflow exists; pull-request workflows report through their checks.

@@ -106,7 +106,7 @@ Company.Product/
 - CI restores with `--locked-mode`, so a lock file that does not match fails the build.
 - A Dependabot NuGet pull request regenerates every lock file before its checks run, because
   Dependabot rewrites only the direct consumers' and leaves the transitive pins stale (NU1004):
-  [Pipeline: lock files on NuGet updates](../building-blocks/pipeline.md#lock-files-on-nuget-updates).
+  [Pipeline: lock files on NuGet updates](../building-blocks/ci-cd-pipeline.md#lock-files-on-nuget-updates).
 
 ### Further reading
 
