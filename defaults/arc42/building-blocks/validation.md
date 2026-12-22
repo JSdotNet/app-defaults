@@ -9,8 +9,8 @@ tags: [building-blocks, validation, jsdotnet-validation, rules, blazor-forms, co
 `JSdotNet.Validation` and `JSdotNet.Validation.Blazor`: they put a [domain rule](domain-rules.md) on a
 command or a form, so the caller gets the aggregate's own error before anything loads, without a second
 copy of the rule. Part of the [building-block view](../05-building-block-view.md); the sources are
-[src/JSdotNet.Validation](../../../src/JSdotNet.Validation/README.md) and
-[src/JSdotNet.Validation.Blazor](../../../src/JSdotNet.Validation.Blazor/README.md).
+[JSdotNet.Validation](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Validation/README.md) and
+[JSdotNet.Validation.Blazor](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Validation.Blazor/README.md).
 
 ## Which project takes it
 

@@ -49,7 +49,7 @@ C# 15. The repository moves within three months of GA. `global.json` pins the SD
 - `TreatWarningsAsErrors` is always on, in every configuration. A non-exhaustive `switch`
   (CS8509) is listed by name, because it is the one warning another decision depends on: the
   exhaustive match on [`Result<T>`](../building-blocks/results.md) ([ADR 0007](0007-application-layer.md)).
-- The [pull request pipeline](../building-blocks/pipeline.md) builds with this same policy.
+- The [pull request pipeline](../building-blocks/ci-cd-pipeline.md) builds with this same policy.
 - Aspire's analyzers are part of the build like any other; an obsolete Aspire API fails it
   (ADR 0004).
 

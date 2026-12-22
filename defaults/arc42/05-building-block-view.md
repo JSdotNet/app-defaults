@@ -19,7 +19,7 @@ its folders, dependency rules and names, is in [ADR 0003](adr/0003-solution-stru
 | [Aspire Hosting](building-blocks/aspire-hosting.md) | `JSdotNet.AppDefaults.Hosting` | Databases with a persistent volume and the `/health` check for every AppHost resource |
 | [Handler Pipeline](building-blocks/handler-pipeline.md) | `JSdotNet.Handlers` | Tracing, validation and errors around every handler; the unit of work a command handler saves, with its domain events |
 | [C4 Generator](building-blocks/c4-generator.md) | `JSdotNet.Generators.C4`, run through `dnx` | The C4 containers, components and code, from the code itself |
-| [Pipeline](building-blocks/pipeline.md) | GitHub Actions workflows copied into `.github/` | The way of a change to every environment |
+| [CI/CD Pipeline](building-blocks/ci-cd-pipeline.md) | GitHub Actions workflows copied into `.github/` | The way of a change to every environment |
 
 ```mermaid
 flowchart LR

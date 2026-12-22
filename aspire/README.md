@@ -95,7 +95,7 @@ own ADR (ADR 0005).
   with a first migration (ADR 0005), so a scaffolded app has no schema until one is added; Scalar
   (ADR 0009); Azure Container Apps (ADR 0004); alert rules (ADR 0012); change notices (ADR 0008); an
   E2E project (ADR 0014); and the workflows of the
-  [pipeline](../defaults/arc42/building-blocks/pipeline.md).
+  [pipeline](../defaults/arc42/building-blocks/ci-cd-pipeline.md).
 - **Lock files are not shipped.** The template excludes `packages.lock.json`; the app's first
   `dotnet restore` writes one per project from the template's exact pins, and the app commits
   them with its first change, after which CI restores with `--locked-mode`. Shipping them would

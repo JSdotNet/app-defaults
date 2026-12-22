@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Handler Pipeline"
-date: 2026-12-21
+date: 2026-12-22
 status: Accepted
 tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation, rules, tracing, errors, unit-of-work, domain-events, outbox, dependency-injection, jsdotnet-validation, jsdotnet-handlers, nuget]
 ---
@@ -8,10 +8,10 @@ tags: [building-blocks, handler-pipeline, handlers, decorators, cqrs, validation
 
 The decorators around every command and query handler
 ([ADR 0007](../adr/0007-application-layer.md)), shipped as the
-[`JSdotNet.Handlers`](../../../src/JSdotNet.Handlers/README.md) package. `Company.Product.Core`
+[`JSdotNet.Handlers`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Handlers/README.md) package. `Company.Product.Core`
 references it and passes it to every module; a module only registers its handlers through it and
 implements its own unit of work. Part of the [building-block view](../05-building-block-view.md). The
-CI/CD workflows are another block, [Pipeline](pipeline.md).
+CI/CD workflows are another block, [CI/CD Pipeline](ci-cd-pipeline.md).
 
 ```mermaid
 flowchart LR
@@ -94,7 +94,7 @@ the log line `{UseCase} failed with {ErrorIds}`. A refusal is an expected outcom
 ## Validation
 
 The decorator calls `CommandValidator.ValidateAsync` and returns its `Failure` before the handler
-runs. `CommandValidator` comes from [`JSdotNet.Validation`](../../../src/JSdotNet.Validation/README.md) and
+runs. `CommandValidator` comes from [`JSdotNet.Validation`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Validation/README.md) and
 runs .NET's `Microsoft.Extensions.Validation`. The command carries `[ValidatableType]`, and a domain
 rule reaches it through `[Rule<TAdapter>]`. The adapter maps the command onto the same
 [`Guard`](../08-crosscutting-concepts.md#rules-and-results) the aggregate enforces:
@@ -320,11 +320,10 @@ internal sealed class Handler(
 - A caller outside the module never opens one: it cannot see the module's unit of work, and the step is
   the module's to name.
 
-### Rules
+### Command rules
 
 - A command handler saves through its module's unit of work, once, as its last step. A repository loads
   and adds; it never calls `SaveChanges`, opens a transaction or dispatches an event.
-- A query handler takes no unit of work and saves nothing.
 - The execution strategy retries a single `SaveChanges` by itself. A command handler and an in-process
   event handler therefore make no remote call and write no file
   ([ADR 0005](../adr/0005-persistence.md#inside-the-transaction)).
@@ -341,6 +340,16 @@ internal sealed class Handler(
 - Once its save has committed, the unit of work raises a
   [change notice](../adr/0008-messaging.md#to-the-frontend) per tracked aggregate; inside
   `InTransactionAsync` it holds them until the outer commit.
+
+### Query rules
+
+A query only reads ([ADR 0005: read side](../adr/0005-persistence.md#read-side)):
+
+- A query handler takes a read port, never a repository, a unit of work or a `DbContext`; an
+  architecture test holds it.
+- It saves nothing, raises no event and calls no other handler.
+- The read port loads no aggregate and changes nothing: it projects straight to the use case's
+  `Response`.
 
 ## Durable event handlers
 
@@ -433,7 +442,7 @@ Every caller injects the handler's interface, so every caller gets the pipeline:
 - A module with a durable handler has an integration test that round-trips each of its events through the
   outbox, and one that lets the handler fail once and finds it retried.
 - Each `RuleAdapter` has a `[ProofFact]` that names it as `Adapter` and validates the command with
-  `CommandValidator` ([`JSdotNet.Domain.Testing`](../../../src/JSdotNet.Domain.Testing/README.md)).
+  `CommandValidator` ([`JSdotNet.Domain.Testing`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain.Testing/README.md)).
 - An [app seam test](../adr/0014-testing.md) calls the handler itself and skips the pipeline. An
   integration test goes through it.
 

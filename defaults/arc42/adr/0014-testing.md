@@ -73,7 +73,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
   fails on it. `Microsoft.Testing.Extensions.CodeCoverage` collects it, the collector made for
   Microsoft Testing Platform.
 - **Counts may gate, timings never.** A deterministic count (SQL statements per request,
-  allocations, payload size) is asserted in the [pull request build](../building-blocks/pipeline.md). Wall-clock time is
+  allocations, payload size) is asserted in the [pull request build](../building-blocks/ci-cd-pipeline.md). Wall-clock time is
   measured nightly against a baseline and in production against an SLO; it opens an issue,
   never fails a merge.
 

@@ -54,21 +54,21 @@ layers: [technology-graph.md](technology-graph.md).
 
 - **Rating:** adopted
 - **Used for:** the pull request checks, the deployment and the checks after it.
-- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+- **Why:** [the pipeline](../arc42/building-blocks/ci-cd-pipeline.md).
 
 ## Dependabot
 
 - **Rating:** adopted
 - **Depends on:** [GitHub Actions](#github-actions)
 - **Used for:** weekly dependency updates, as grouped pull requests.
-- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+- **Why:** [the pipeline](../arc42/building-blocks/ci-cd-pipeline.md).
 
 ## CodeQL
 
 - **Rating:** adopted
 - **Depends on:** [GitHub Actions](#github-actions)
 - **Used for:** security analysis of the code, a required check on every pull request.
-- **Why:** [the pipeline](../arc42/building-blocks/pipeline.md).
+- **Why:** [the pipeline](../arc42/building-blocks/ci-cd-pipeline.md).
 
 ## JSdotNet.Generators.C4
 

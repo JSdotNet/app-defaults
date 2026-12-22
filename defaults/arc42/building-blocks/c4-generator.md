@@ -9,7 +9,7 @@ tags: [building-blocks, c4, structurizr, jsdotnet-c4, aspire-map, aspire, csproj
 `JSdotNet.Generators.C4`: the `jsdotnet-c4` tool that writes the container, component and code levels of
 an app's C4 model from its code ([ADR 0019](../adr/0019-generated-c4-model.md)). Part of the
 [building-block view](../05-building-block-view.md); the source is
-[src/JSdotNet.Generators.C4](../../../src/JSdotNet.Generators.C4/README.md).
+[JSdotNet.Generators.C4](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Generators.C4/README.md).
 
 ## Interfaces
 
