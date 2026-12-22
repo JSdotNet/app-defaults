@@ -16,6 +16,7 @@ public static class FailureProblems
             ErrorType.Validation => TypedResults.ValidationProblem(failure.Errors
                 .GroupBy(error => error.Code)
                 .ToDictionary(errors => errors.Key, errors => errors.Select(error => error.Message).ToArray())),
+            ErrorType.Forbidden => Problem(failure.Error, StatusCodes.Status403Forbidden),
             ErrorType.NotFound => Problem(failure.Error, StatusCodes.Status404NotFound),
             ErrorType.Conflict => Problem(failure.Error, StatusCodes.Status409Conflict),
             _ => Problem(failure.Error, StatusCodes.Status500InternalServerError),
