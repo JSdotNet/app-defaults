@@ -22,7 +22,7 @@ one keeps that one's number with a letter.
 | [0003](adr/0003-aspire-configuration-and-infrastructure.md) | Aspire, Configuration and Infrastructure | Accepted | Aspire is mandatory; its parameters hold settings and secrets; the AppHost is the infrastructure code |
 | [0004](adr/0004-solution-structure.md) | Solution Structure | Accepted | A modular monolith with one file per use case, a `Contracts` project per module, storage inside the module, root `tests/` |
 | **Persistence to frontend** | | | |
-| [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries through a read port |
+| [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries that project from `IReadOnly<T>` over a read-only context |
 | [0005a](adr/0005a-shared-transaction-across-modules.md) | Shared Transaction Across Modules | Proposed | Modules in one database, a schema each, commit a cross-module step in one transaction; queries read through a read-only context |
 | [0006](adr/0006-domain-layer.md) | Domain Layer | Accepted | Rich aggregates on `JSdotNet.Domain` that check named rules and return a `Result` |
 | [0006a](adr/0006a-immutable-domain-layer.md) | Immutable Domain Layer | Proposed | A trial for new apps: behaviours return the next state of an immutable aggregate |
@@ -38,6 +38,5 @@ one keeps that one's number with a letter.
 | **Remaining** | | | |
 | [0015](adr/0015-scripts.md) | Scripts | Accepted | PowerShell 7 to run commands, a C# file-based app for logic |
 | [0016](adr/0016-setting-up-mcp.md) | Setting Up MCP | Accepted | C# SDK 2.x, stateless Streamable HTTP in the Api host, OAuth 2.1, audited |
-| [0017](adr/0017-agents-in-applications.md) | Agents in Applications | Accepted | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
-| [0018](adr/0018-agent-ready-repository.md) | Agent-Ready Repository | Accepted | One `AGENTS.md` wrapped per host, path-scoped rules, this server through `dnx` |
+| [0017](adr/0017-agents-in-applications.md) | Agents in Applications | Proposed | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0019](adr/0019-generated-c4-model.md) | Generated C4 Model | Accepted | The C4 containers, components and code levels generated from the code by `jsdotnet-c4` |

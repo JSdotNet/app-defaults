@@ -7,7 +7,7 @@ namespace Aspire.Hosting;
 
 /// <summary>
 /// Application Insights the way every JSdotNet application sets it up (ADR 0012): a Log Analytics workspace with
-/// its retention and daily cap, Application Insights on it, and the default alert rules. Under <c>aspire run</c>
+/// its retention and daily cap, Application Insights on it with the same daily cap, and the default alert rules. Under <c>aspire run</c>
 /// it adds nothing, since the dashboard shows the telemetry, unless
 /// <see cref="MonitoringOptions.ProvisionWhenRunning"/> is set.
 /// </summary>
@@ -41,7 +41,8 @@ public static class AppDefaultsMonitoringExtensions
         var alerts = builder.AddAlerts($"{name}-alerts", insights)
             .WithParameter("failedRequestPercent", Text(options.FailedRequestPercent))
             .WithParameter("exceptionCount", Text(options.ExceptionCount))
-            .WithParameter("p95LatencyMs", Text(options.P95LatencyMs));
+            .WithParameter("p95LatencyMs", Text(options.P95LatencyMs))
+            .WithParameter("dailyCapGb", options.DailyCapGb.ToString(CultureInfo.InvariantCulture));
         if (options.HealthUrls.Count > 0)
         {
             alerts.WithHealthChecks([.. options.HealthUrls]);

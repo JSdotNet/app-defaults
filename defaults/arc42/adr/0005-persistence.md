@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005: Persistence"
-date: 2026-12-21
+date: 2026-12-23
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, read-model, data, repository, storage, adr]
 ---
@@ -28,6 +28,8 @@ transaction, and a query reads through a port without loading an aggregate.
 | A repository that saves and commits by itself | A command that touches two repositories can half succeed |
 | Migrations at Api startup | Every instance tries, and a failure takes the Api down |
 | Queries that load an aggregate and map it | They read columns the response does not hold |
+| A read port per aggregate (`IOrderReads` with its `OrderReads`) | One interface and one class per aggregate for what a generic `IReadOnly<T>` and the query's own projection do |
+| `AsNoTracking()` per query instead of a read-only context | A forgotten call tracks, and nothing stops a query from saving |
 | A data project per module by default | Worth its cost only when two hosts use different storage |
 
 ## Consequences
@@ -37,7 +39,10 @@ transaction, and a query reads through a port without loading an aggregate.
 - A hot path uses EF Core raw SQL.
 - Nothing remote fits inside a command, so a use case that calls another system is split around the
   transaction.
-- A read port repeats what the aggregate computes, such as a total.
+- A query's projection repeats what the aggregate computes, such as a total.
+- Each module carries two `DbContext` types over one model: one that writes and one that only reads.
+- A query uses EF Core's query operators, so it lives in the module's project like `Storage/`, never in
+  `Domain/`.
 - Fix-forward needs migrations that are safe to run before the code that uses them.
 
 ## How to apply
@@ -70,7 +75,7 @@ transaction, and a query reads through a port without loading an aggregate.
 - A repository hands the unit of work each aggregate it loads or adds, so the aggregate's events are
   taken before the save.
 - A query opens no transaction. Its handler projects columns straight into its own `Response`
-  through a [read port](#read-side) and loads no aggregate.
+  from [`IReadOnly<T>`](#read-side) and loads no aggregate.
 
 Domain events, the outbox and integration events are in [ADR 0008](0008-messaging.md).
 
@@ -87,15 +92,15 @@ Company.Product.Orders/
 └── Storage/
     ├── Migrations/
     ├── OrderConfiguration.cs     # IEntityTypeConfiguration<Order>
-    ├── OrderReads.cs             # implements IOrderReads, for queries
     ├── OrderRepository.cs        # implements IOrderRepository, for commands
     ├── OrdersDbContext.cs
+    ├── OrdersReadDbContext.cs    # ReadOnlyDbContext over the same model, for queries
     ├── OrdersOutbox.cs           # only in a module with a [Durable] handler
     └── OrdersUnitOfWork.cs       # implements IOrdersUnitOfWork: the save a command handler ends with
 ```
 
-In a module with several areas, each aggregate's configuration, repository and reads live in
-`<Area>/Storage/`. The `DbContext`, its migrations, the unit of work and the outbox belong to the
+In a module with several areas, each aggregate's configuration and repository live in
+`<Area>/Storage/`. The `DbContext` types, migrations, the unit of work and the outbox belong to the
 whole module and stay in `Storage/` at its root.
 
 #### When storage is a project of its own
@@ -107,7 +112,7 @@ technology, named after its database (`SqlServer`, `Postgres`):
 
 - It holds what `Storage/` held, and registers the repositories with `Add{Module}Data()` instead of
   `Add{Module}Module()`.
-- It implements the module's repository and read ports, its unit of work and its outbox. The module references neither the project nor any
+- It implements the module's repository ports, its unit of work and its outbox, and holds its read-only context. The module references neither the project nor any
   storage package.
 - It implements the module's unit of work port, `IOrdersUnitOfWork`, and `Add{Module}Data()` registers
   it.
@@ -176,16 +181,10 @@ increments it in the unit of work before the save, because behaviour never moves
 
 #### Read side
 
-A query loads no aggregate. The read port sits beside the repository port, one per aggregate, and
-returns the `Response` of the use case that asks:
+A query loads no aggregate. Its handler takes `IReadOnly<T>` from `JSdotNet.UnitOfWork`, an untracked
+`IQueryable<T>` over the module's read-only context, and projects to its own `Response`:
 
 ```csharp
-// Company.Product.Orders/IOrderReads.cs
-public interface IOrderReads
-{
-    Task<GetOrderById.Response?> GetByIdAsync(Guid orderId, CancellationToken ct);
-}
-
 // Company.Product.Orders/Queries/GetOrderById.cs, its endpoint left out
 public static class GetOrderById
 {
@@ -194,29 +193,35 @@ public static class GetOrderById
 
     public sealed record Response(Guid Id, string Status, int Lines, decimal Total, uint Version);
 
-    internal sealed class Handler(IOrderReads orders) : IQueryHandler<Query, Response>
+    internal sealed class Handler(IReadOnly<Order> orders) : IQueryHandler<Query, Response>
     {
         private static readonly Error NotFound = Error.NotFound("orders.order.not-found", "The order does not exist.");
 
         public async Task<Result<Response>> Handle(Query query, CancellationToken ct) =>
-            await orders.GetByIdAsync(query.OrderId, ct) is { } response ? response : NotFound;
+            await orders.Query
+                .Where(o => o.Id == query.OrderId)
+                .Select(o => new Response(
+                    o.Id, o.Status.ToString(), o.Lines.Count, o.Lines.Sum(l => l.UnitPrice * l.Quantity), o.Version))
+                .SingleOrDefaultAsync(ct) is { } response ? response : NotFound;
     }
 }
 
-// Company.Product.Orders/Storage/OrderReads.cs
-internal sealed class OrderReads(OrdersDbContext db) : IOrderReads
+// Company.Product.Orders/Storage/OrdersReadDbContext.cs
+internal sealed class OrdersReadDbContext(DbContextOptions<OrdersReadDbContext> options)
+    : ReadOnlyDbContext(options) // JSdotNet.UnitOfWork: tracks nothing, throws on every save
 {
-    public Task<GetOrderById.Response?> GetByIdAsync(Guid orderId, CancellationToken ct) =>
-        db.Orders
-            .Where(o => o.Id == orderId)
-            .Select(o => new GetOrderById.Response(
-                o.Id, o.Status.ToString(), o.Lines.Count, o.Lines.Sum(l => l.UnitPrice * l.Quantity), o.Version))
-            .SingleOrDefaultAsync(ct);
+    protected override void OnModelCreating(ModelBuilder model) => OrdersModel.Configure(model); // one model, two contexts
 }
+
+// Company.Product.Orders/OrdersModule.cs
+services.AddDbContext<OrdersReadDbContext>(...).AddReadOnly<OrdersReadDbContext>(); // IReadOnly<T> for each type it maps
 ```
 
 - The projection runs in the database, so it reads only the columns the response holds and tracks
-  nothing.
+  nothing. A query that several use cases share becomes an extension method on `IQueryable<T>` beside
+  them, not a port.
+- `IReadOnly<T>` answers for the one read-only context that maps `T`, so each module reads only its own
+  types; migrations come from the writing `DbContext` only.
 - A value the aggregate computes, such as `Order.Total`, is written out in the projection, because
   EF Core cannot translate a property without a column. An integration test compares the two.
 
@@ -250,8 +255,8 @@ Both ways can write twice, so the write is idempotent.
   work catches `DbUpdateConcurrencyException`; it never reaches the Api.
 - A repository saves nothing, opens no connection or transaction and dispatches no event. It hands
   each aggregate it loads or adds to the unit of work.
-- A query handler takes a read port, never a repository, a unit of work or a `DbContext`. A read port
-  changes nothing.
+- A query handler takes `IReadOnly<T>`, never a repository, a unit of work or a `DbContext`; it changes
+  nothing.
 - Architecture tests hold two of these: no query handler takes a repository, and no type in
   `Storage/` but the unit of work begins a transaction.
 - Migrations live here and run through the `MigrationRunner` resource in the

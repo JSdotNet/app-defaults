@@ -257,6 +257,9 @@ public interface IOutbox
   module only by sending a command, never through a repository.
 - An event with a durable handler survives a round trip through JSON, so it holds plain values and no
   aggregate.
+- **Correlated.** The outbox stores `Activity.Current?.Id` in the row's `TraceParent`; the dispatcher
+  starts each attempt as a new trace linked to it, so the request that caused a failure is one click away
+  ([ADR 0013](../adr/0013-resilience.md#across-the-network)).
 - The dispatcher polls. A retry and a restart need that anyway, and a second of delay is no harm to work
   that is already asynchronous.
 - The order, the retries and giving up are the outbox's, in

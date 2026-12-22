@@ -20,6 +20,9 @@ param exceptionCount string = '10' // a string, because an Aspire parameter is o
 @description('The 95th percentile of request time, in milliseconds, above which Latency fires.')
 param p95LatencyMs string = '1000' // a string, because an Aspire parameter is one
 
+@description('The GB a day Application Insights ingests before it stops, so a flood of telemetry cannot run up the bill.')
+param dailyCapGb string = '1' // a string, because an Aspire parameter is one
+
 @description('The public /health URL of every service Availability checks.')
 param healthUrls array = []
 
@@ -32,6 +35,19 @@ var dispatchEvent = 'azure-alert'
 
 resource insights 'Microsoft.Insights/components@2020-02-02' existing = {
   name: applicationInsightsName
+}
+
+// The Application Insights daily cap, beside the workspace's: whichever is reached first stops ingestion,
+// and the Telemetry rule reports it.
+resource dailyCap 'Microsoft.Insights/components/pricingPlans@2017-10-01' = {
+  parent: insights
+  name: 'current'
+  properties: {
+    planType: 'Basic'
+    cap: json(dailyCapGb)
+    warningThreshold: 90
+    stopSendNotificationWhenHitCap: false
+  }
 }
 
 // An action group's webhook cannot carry a GitHub token, so this relay holds it.

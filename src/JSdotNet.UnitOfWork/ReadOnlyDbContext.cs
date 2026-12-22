@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JSdotNet.UnitOfWork;
 
 /// <summary>
-/// The DbContext a module's read ports query through (ADR 0005a): it tracks nothing and refuses to save. A
+/// The DbContext a module's queries read through IReadOnly{T} (ADR 0005): it tracks nothing and refuses to save. A
 /// module derives <c>{Module}ReadDbContext</c> from it and applies the same model as its writing DbContext;
 /// migrations come from the writing one only.
 /// </summary>

@@ -53,15 +53,18 @@ join and throws: that module takes part through a `[Durable]` handler instead.
 ```csharp
 internal sealed class OrdersReadDbContext(DbContextOptions<OrdersReadDbContext> options) : ReadOnlyDbContext(options)
 {
-    public IQueryable<Order> Orders => Set<Order>();
-
     protected override void OnModelCreating(ModelBuilder model) => OrdersModel.Configure(model);
 }
+
+services.AddDbContext<OrdersReadDbContext>(...).AddReadOnly<OrdersReadDbContext>();
+
+internal sealed class Handler(IReadOnly<Order> orders) : IQueryHandler<Query, Response> // orders.Query.Where(...).Select(...)
 ```
 
-`ReadOnlyDbContext` tracks nothing and throws on every save. A read port queries through it; migrations
-come from the writing `DbContext`.
+`ReadOnlyDbContext` tracks nothing and throws on every save. `IReadOnly<T>` is an untracked `IQueryable<T>`
+from the one registered read-only context that maps `T`; migrations come from the writing `DbContext`.
 
 The rules live in the
 [Unit of Work and Outbox building block](https://github.com/JSdotNet/app-defaults/blob/main/defaults/arc42/building-blocks/unit-of-work-and-outbox.md)
+[ADR 0005](https://github.com/JSdotNet/app-defaults/blob/main/defaults/arc42/adr/0005-persistence.md#read-side)
 and [ADR 0005a](https://github.com/JSdotNet/app-defaults/blob/main/defaults/arc42/adr/0005a-shared-transaction-across-modules.md).

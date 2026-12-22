@@ -29,6 +29,12 @@ public sealed record OutboxMessage
 
     /// <summary>The error id of the last failed attempt.</summary>
     public string? LastError { get; init; }
+
+    /// <summary>
+    /// The W3C trace id of the command that wrote the row (<c>Activity.Current?.Id</c>), so the durable handler's
+    /// trace links back to it; empty when nothing traced the command.
+    /// </summary>
+    public string? TraceParent { get; init; }
 }
 
 /// <summary>A module's outbox, implemented over its own DbContext (ADR 0008).</summary>
@@ -172,7 +178,12 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
             return false;
         }
 
-        using var activity = UnitOfWorkTelemetry.ActivitySource.StartActivity(handler.Implementation.Name);
+        // A new trace per attempt, linked to the command that wrote the row: the two are correlated, not nested.
+        IEnumerable<ActivityLink>? links = ActivityContext.TryParse(message.TraceParent, null, out var written)
+            ? [new ActivityLink(written)]
+            : null;
+        using var activity = UnitOfWorkTelemetry.ActivitySource.StartActivity(
+            ActivityKind.Consumer, parentContext: default, links: links, name: handler.Implementation.Name);
         if (await HandleAsync(handler, message, ct) is not { } error)
         {
             await outbox.CompleteAsync(message, ct);

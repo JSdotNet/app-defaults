@@ -48,7 +48,10 @@ public sealed class MonitoringOptions
     /// <summary>The days the Log Analytics workspace keeps telemetry.</summary>
     public int RetentionDays { get; set; } = 30;
 
-    /// <summary>The GB a day the workspace ingests before it stops, which the Telemetry rule reports.</summary>
+    /// <summary>
+    /// The GB a day Application Insights and its workspace each ingest before they stop, so telemetry cannot run up
+    /// the bill; the Telemetry rule reports a cap reached.
+    /// </summary>
     public double DailyCapGb { get; set; } = 1;
 
     /// <summary>The share of 5xx responses, in percent, above which Failed requests fires.</summary>

@@ -36,8 +36,8 @@ error as Problem Details.
 
 ## How to apply
 
-**Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0004): each
-maps its route and calls one handler (ADR 0007). Native OpenAPI
+**Endpoints.** Minimal APIs, mapped in the file of the use case they expose ([ADR 0004](0004-solution-structure.md)): each
+maps its route and calls one handler ([ADR 0007](0007-application-layer.md)). Native OpenAPI
 generates an OpenAPI 3.2 document and Scalar renders it in development.
 
 **Validation.** The edge only binds. The attributes on the command or query are checked in the
@@ -66,9 +66,9 @@ failure chooses the status:
 |---|---|
 | Validation failure | 400, with an `errors` extension |
 | Unauthenticated, answered by the authentication middleware, never a result | 401 |
-| Forbidden: `Error.Forbidden`, after a failed resource-based authorization check (ADR 0011) | 403 |
+| Forbidden: `Error.Forbidden`, after a failed resource-based authorization check ([ADR 0011](0011-security.md)) | 403 |
 | Not found | 404 |
-| Conflict, including a stale concurrency version (ADR 0005) | 409 |
+| Conflict, including a stale concurrency version ([ADR 0005](0005-persistence.md)) | 409 |
 
 An unexpected exception in a handler comes back as a `Failure` with `ErrorType.Unexpected`
 ([handler pipeline](../building-blocks/handler-pipeline.md#errors)); one outside a handler reaches the
@@ -153,15 +153,15 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
 
 - Endpoints stay thin: bind, call the handler, map the result. No business logic.
 - Every non-success response is Problem Details; the `Result<T>` switch is exhaustive
-  (ADR 0007).
+  ([ADR 0007](0007-application-layer.md)).
 - Authorization, rate limiting, tags and `DisableValidation()` are set on the route group; the fallback policy
-  requires an authenticated user (ADR 0011).
+  requires an authenticated user ([ADR 0011](0011-security.md)).
 - `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
   nothing more. A module with a separate
   [data project](0005-persistence.md#when-storage-is-a-project-of-its-own) adds that,
   and a host whose module sends another module's commands adds that module.
 - Background services of the module run here, as hosted services.
-- Integration tests host this project in-process with `WebApplicationFactory` (ADR 0014).
+- Integration tests host this project in-process with `WebApplicationFactory` ([ADR 0014](0014-testing.md)).
 
 ### Further reading
 

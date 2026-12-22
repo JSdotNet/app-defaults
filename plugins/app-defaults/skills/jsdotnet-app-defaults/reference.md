@@ -47,7 +47,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Aspire, configuration, secrets, IaC | `get_guide("0003-aspire-configuration-and-infrastructure")` |
 | Logging, tracing, alerts | `get_guide("0012-observability")` |
 | Retries, timeouts, circuit breakers | `get_guide("0013-resilience")` |
-| EF Core, migrations, transactions, read ports | `get_guide("0005-persistence")` |
+| EF Core, migrations, transactions, `IReadOnly<T>` queries | `get_guide("0005-persistence")` |
 | Domain and integration events, the optional outbox, change notices to screens | `get_guide("0008-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0007-application-layer")` |
 | Decorators, validating a command, command and query rules | `get_guide("handler-pipeline")` |
@@ -60,7 +60,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Test stack | `get_guide("0014-testing")` |
 | An MCP server in an app | `get_guide("0016-setting-up-mcp")` |
 | Agents inside an app | `get_guide("0017-agents-in-applications")` |
-| Instruction files, `.mcp.json` | `get_guide("0018-agent-ready-repository")` |
+| Instruction files, `.mcp.json` | `get_guide("copilot-instruction-file-setup")` |
 | Caching, flags, idempotency, code style | `get_guide("08-crosscutting-concepts")` |
 
 ## Common tags

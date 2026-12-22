@@ -106,6 +106,7 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
             Handler = handler.FullName!,
             Payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType()),
             DueAt = time.GetUtcNow(),
+            TraceParent = Activity.Current?.Id, // the handler's trace links back to this command
         });
 
     public async Task<OutboxMessage?> ClaimAsync(Type handler, TimeSpan lease, CancellationToken ct)

@@ -50,7 +50,7 @@ A handler only orchestrates; the rules are in the [domain layer](0006-domain-lay
 
 ## How to apply
 
-**Handlers.** Each use case is a command or query record handled by a hand-written handler class, in
+**[Handlers](../building-blocks/handler-pipeline.md).** Each use case is a command or query record handled by a hand-written handler class, in
 one file with its response and endpoint ([ADR 0004](0004-solution-structure.md#a-use-case)). The
 handler is registered under `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`,
 and every caller injects that interface. Handlers carry no HTTP types and return their use case's own

@@ -18,7 +18,7 @@ work, its domain events and the outbox are the block beside it,
 flowchart LR
     Caller["Endpoint, screen, MCP tool, background job"] --> Tracing --> Validation --> Errors --> Handler
     Handler -->|command| Save["Unit of work"]
-    Handler -->|query| Reads["Read port"]
+    Handler -->|query| Reads["IReadOnly&lt;T&gt;"]
 ```
 
 | Decorator, outer to inner | Does | Returns a `Failure` |
@@ -57,7 +57,7 @@ A module registers its handlers inside `AddHandlers`, which wraps each one:
 public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
     .AddValidation() // generated per assembly, so every module makes its own call
     .AddScoped<IOrderRepository, OrderRepository>()
-    .AddScoped<IOrderReads, OrderReads>()
+    .AddReadOnly<OrdersReadDbContext>() // IReadOnly<T> for the types it maps
     .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
     .AddEventHandlers<IOrdersUnitOfWork>(handlers => handlers // an event handler is not decorated
         .AddScoped<IDomainEventHandler<OrderSubmitted>, CountOrder>()             // in the same save
@@ -168,14 +168,11 @@ exception.
 
 A query only reads ([ADR 0005: read side](../adr/0005-persistence.md#read-side)):
 
-- A query handler takes a read port, never a repository, a unit of work or a `DbContext`; an
+- A query handler takes `IReadOnly<T>`, never a repository, a unit of work or a `DbContext`; an
   architecture test holds it.
 - It saves nothing, raises no event and calls no other handler.
-- The read port loads no aggregate and changes nothing: it projects straight to the use case's
-  `Response`, in the database, and tracks nothing.
-- [ADR 0005a](../adr/0005a-shared-transaction-across-modules.md#read-side) proposes a read-only
-  `{Module}ReadDbContext` for every read port, with `QueryTrackingBehavior.NoTracking` and a
-  `SaveChanges` that throws.
+- It loads no aggregate and changes nothing: it projects straight to the use case's `Response`, in the
+  database, over the module's read-only `{Module}ReadDbContext`, which tracks nothing and throws on save.
 
 ## Callers
 

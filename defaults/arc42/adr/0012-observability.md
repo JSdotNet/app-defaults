@@ -91,7 +91,7 @@ per second, a maximum item size, and truncated messages and property values. The
 | Limit | The default |
 |---|---|
 | Volume | Traces are sampled at the source by the Azure Monitor exporter, rate-limited per environment; metrics are never sampled, and logs follow the sampling of their trace |
-| Daily cap | Set on the Log Analytics workspace by `AddMonitoring`, per environment, above the normal volume; a cap reached is an alert, because the rest of that day is blind |
+| Daily cap | **The cost guard.** `AddMonitoring` sets the same daily cap on Application Insights and on its Log Analytics workspace, per environment, above the normal volume, so a flood of telemetry stops ingesting instead of running up the bill. A cap reached is an alert, because the rest of that day is blind |
 | Logs | `Information` and up in production; `Debug` is never exported from a deployed app |
 | Item size | No request or response body and no large payload in a log or span attribute; an id points to it |
 | Retention | Set on the workspace per environment; what must outlive it is exported, not kept by raising it |

@@ -29,7 +29,7 @@ source, so `aspire new` scaffolds an app that already follows them.
 | Tests | xUnit v3 on Microsoft Testing Platform with NSubstitute and Bogus; integration tests on `WebApplicationFactory` with throwaway containers; Playwright E2E in C# through `Aspire.Hosting.Testing` | [0014](defaults/arc42/adr/0014-testing.md) |
 | MCP in an app | C# SDK 2.x, stateless Streamable HTTP in the Api host, its own skill, OAuth 2.1 with agent and user identities checked on every call, audited | [0016](defaults/arc42/adr/0016-setting-up-mcp.md) |
 | Agents in an app | Microsoft Agent Framework on `Microsoft.Extensions.AI`, models from Foundry behind one adapter, tools only from the app's own MCP tools or handlers | [0017](defaults/arc42/adr/0017-agents-in-applications.md) |
-| Agent-ready repository | One `AGENTS.md` wrapped per host, path-scoped rules, Aspire skills CLI first, this server through `dnx` | [0018](defaults/arc42/adr/0018-agent-ready-repository.md) |
+| Agent-ready repository | One `AGENTS.md` wrapped per host, path-scoped rules, Aspire skills CLI first, this server through `dnx` | [Instruction-File Setup](defaults/ai/copilot-instruction-file-setup.md) |
 
 The arc42 chapters around the ADRs — [constraints](defaults/arc42/02-constraints.md),
 [solution strategy](defaults/arc42/04-solution-strategy.md),

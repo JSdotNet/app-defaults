@@ -259,7 +259,7 @@ public interface IOrderRepository
 | The packages `JSdotNet.Domain` and `JSdotNet.Results` | Base types, markers, `Result<T>` | `ImmutableAggregateRoot<TSelf, TId>` instead of `AggregateRoot<TId>` |
 | Module `Domain/` | Pure records: aggregates, entities, value objects, events | No setters, immutable collections and `PendingEvents`, no clock |
 | The use case's `Handler` (ADR 0007) | Load, call one behaviour, stage with expected version, save | Holds both states; passes `now` and new ids |
-| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the unit of work, the read ports | Stages a new instance, not one EF Core tracks; the unit of work takes the events of the last version staged, whose `PendingEvents` holds the earlier ones too |
+| Module `Storage/` (ADR 0005) | Mapping, the concurrency check, the unit of work, the read-only context | Stages a new instance, not one EF Core tracks; the unit of work takes the events of the last version staged, whose `PendingEvents` holds the earlier ones too |
 | Endpoints, frontend | Unchanged | Still commands, queries and responses only |
 
 **Persistence.** EF Core tracks instances, and an immutable aggregate is replaced rather than
@@ -276,7 +276,7 @@ changed, so the repository decides per aggregate:
 
 Either way the repository stages `next` on the unit of work's `DbContext` and calls `Track(next)`; the
 handler's `SaveChangesAsync` writes it.
-Queries rehydrate nothing: they project through a read port, as with a mutable model.
+Queries rehydrate nothing: they project from `IReadOnly<T>`, as with a mutable model.
 
 **A discarded result is a silent bug**: `order.Submit(now);` compiles and changes nothing. The
 exhaustive `switch` (CS8509 as an error, ADR 0001) catches an unhandled outcome but not a

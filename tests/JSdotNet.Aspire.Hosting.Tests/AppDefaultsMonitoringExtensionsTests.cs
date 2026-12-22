@@ -45,6 +45,7 @@ public sealed class AppDefaultsMonitoringExtensionsTests
         Assert.Equal("5", alerts.Parameters["failedRequestPercent"]);
         Assert.Equal("10", alerts.Parameters["exceptionCount"]);
         Assert.Equal("1000", alerts.Parameters["p95LatencyMs"]);
+        Assert.Equal("1", alerts.Parameters["dailyCapGb"]);
         Assert.False(alerts.Parameters.ContainsKey("healthUrls"));
     }
 

@@ -1,6 +1,6 @@
 ---
 title: "ADR 0014: Testing"
-date: 2026-12-21
+date: 2026-12-23
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
@@ -60,7 +60,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 | Component | grey | One Blazor component rendered in memory by bUnit | What it shows per state, the events it raises, where a form shows an error |
 | App seam | grey | A use case through its handler, without the pipeline, its ports faked | Requirements and their scenarios |
 | Integration | grey | HTTP through `WebApplicationFactory`, real dependencies in containers | Contracts, adapters, persistence, the [handler pipeline](../building-blocks/handler-pipeline.md), query counts |
-| E2E | black | The UI, against the whole app started by Aspire | The few journeys the app lives by, and the wiring |
+| E2E | black | The UI, against the whole app started by Aspire testing (`Aspire.Hosting.Testing`'s `DistributedApplicationTestingBuilder`, see E2E tests below) | The few journeys the app lives by, and the wiring |
 | Exploratory | black | A person or the QA agent on a running environment | What nobody wrote down yet; a finding becomes a claim |
 
 - **A requirement is proved at the app seam**: one test per scenario, named after it, in the
