@@ -45,13 +45,13 @@ transaction, and a query reads through a port without loading an aggregate.
 **Persistence.**
 
 - EF Core is used only under a module's `Storage/` folder
-  (ADR 0003), or in the [data project](#when-storage-is-a-project-of-its-own) that replaces it,
+  (ADR 0004), or in the [data project](#when-storage-is-a-project-of-its-own) that replaces it,
   never under `Domain/` or in a use case, and mapping is configured outside the entities. The Api
   only registers the `DbContext`.
 - Each module owns its schema, migrations and repositories, and never touches another
   module's tables.
 - The database is chosen in an ADR of its own; Aspire hosts it
-  locally (ADR 0004).
+  locally (ADR 0003).
 - Every aggregate has a concurrency token. A stale write returns 409 Problem Details
   (ADR 0009), and clients send back the version they read.
 - Migrations run through a migration-runner resource in the AppHost that the API waits for;
@@ -61,7 +61,7 @@ transaction, and a query reads through a port without loading an aggregate.
 
 **Unit of work.**
 
-- A command handler saves its module's [unit of work](../building-blocks/handler-pipeline.md#unit-of-work-and-events)
+- A command handler saves its module's [unit of work](../building-blocks/unit-of-work-and-outbox.md#unit-of-work-and-events)
   once, as its last step (ADR 0007): its domain events are handled, then every change is written in
   one `SaveChanges`, one transaction. Commands of one module that must commit together share a
   transaction through `InTransactionAsync`; modules never share one.
@@ -78,7 +78,7 @@ Domain events, the outbox and integration events are in [ADR 0008](0008-messagin
 
 A module's `Storage/` folder is the only place it touches its database. It sits inside the
 module's own project; folder rules, not a project, keep it out of `Domain/`
-([ADR 0003](0003-solution-structure.md#module)).
+([ADR 0004](0004-solution-structure.md#module)).
 
 #### Layout
 
@@ -165,7 +165,7 @@ The repository and the unit of work share the `DbContext` of the command's scope
 root as modified before it saves, so the concurrency token guards the whole aggregate and not only the
 root's own columns; a stale token comes back as `Conflict`, which the handler maps to its aggregate's
 error. The repository never calls `DequeueEvents()`; the
-[unit of work](../building-blocks/handler-pipeline.md#unit-of-work-and-events) does, for every
+[unit of work](../building-blocks/unit-of-work-and-outbox.md#unit-of-work-and-events) does, for every
 aggregate it tracks.
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
@@ -186,7 +186,7 @@ public interface IOrderReads
     Task<GetOrderById.Response?> GetByIdAsync(Guid orderId, CancellationToken ct);
 }
 
-// Company.Product.Orders/GetOrderById.cs, its endpoint left out
+// Company.Product.Orders/Queries/GetOrderById.cs, its endpoint left out
 public static class GetOrderById
 {
     [ValidatableType]
@@ -255,7 +255,7 @@ Both ways can write twice, so the write is idempotent.
 - Architecture tests hold two of these: no query handler takes a repository, and no type in
   `Storage/` but the unit of work begins a transaction.
 - Migrations live here and run through the `MigrationRunner` resource in the
-  [AppHost](0004-aspire-configuration-and-infrastructure.md#apphost), in every environment, local included; the Api never migrates on
+  [AppHost](0003-aspire-configuration-and-infrastructure.md#apphost), in every environment, local included; the Api never migrates on
   startup.
 - A migration is generated in the same change as the model change, named for its business
   intent and reviewed like code; an operation that loses data is called out in the pull

@@ -81,7 +81,7 @@ flowchart LR
 
 Only a module with a `[Durable]` handler has this part. The attribute, the registration and the
 dispatcher are in the
-[handler pipeline](../building-blocks/handler-pipeline.md#durable-event-handlers). The module adds the
+[handler pipeline](../building-blocks/unit-of-work-and-outbox.md#durable-event-handlers). The module adds the
 table and the outbox over its own `DbContext`:
 
 ```csharp

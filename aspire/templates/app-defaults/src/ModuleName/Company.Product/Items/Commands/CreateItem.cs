@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Validation;
 
-namespace Company.Product.Items;
+namespace Company.Product.Items.Commands;
 
 public static class CreateItem
 {

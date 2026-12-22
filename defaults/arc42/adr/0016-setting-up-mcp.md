@@ -41,7 +41,7 @@ checked for both the user and the agent.
 - C# SDK 2.x (`ModelContextProtocol`), stateless Streamable HTTP, hosted inside the app's Api
   host and run and tested through Aspire like any endpoint.
 - A tool sits in the file of the use case it exposes, as a nested `Tool` class that maps its
-  arguments to the command and calls that one handler ([ADR 0003](0003-solution-structure.md#a-use-case)).
+  arguments to the command and calls that one handler ([ADR 0004](0004-solution-structure.md#a-use-case)).
   The [handler pipeline](../building-blocks/handler-pipeline.md) traces and validates the call like any
   other.
 - Tools for actions, resources for read-only data, prompts for workflows.

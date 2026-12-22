@@ -51,7 +51,7 @@ A handler only orchestrates; the rules are in the [domain layer](0006-domain-lay
 ## How to apply
 
 **Handlers.** Each use case is a command or query record handled by a hand-written handler class, in
-one file with its response and endpoint ([ADR 0003](0003-solution-structure.md#a-use-case)). The
+one file with its response and endpoint ([ADR 0004](0004-solution-structure.md#a-use-case)). The
 handler is registered under `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`,
 and every caller injects that interface. Handlers carry no HTTP types and return their use case's own
 `Response`, never a domain entity. The interfaces, the decorators and their registration are the
@@ -73,7 +73,7 @@ aggregates and ends with `unitOfWork.SaveChangesAsync(ct)` on its module's unit 
 hands the raised domain events to their in-process handlers and writes every change in one
 `SaveChanges`, one transaction ([ADR 0008](0008-messaging.md)). Commands of one module that must
 commit together run inside `unitOfWork.InTransactionAsync`, from a command handler that names the
-whole step ([transaction across handlers](../building-blocks/handler-pipeline.md#a-transaction-across-handlers));
+whole step ([transaction across handlers](../building-blocks/unit-of-work-and-outbox.md#a-transaction-across-handlers));
 modules never share a transaction. A query handler saves nothing.
 
 **Validation.** A command or query is a `[ValidatableType]`, checked by .NET's

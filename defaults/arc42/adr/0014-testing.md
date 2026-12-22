@@ -46,7 +46,7 @@ Only end-to-end tests start the app through Aspire.
 
 ## How to apply
 
-**One test set per app**, all under the root `tests/` folder (ADR 0003): unit, architecture
+**One test set per app**, all under the root `tests/` folder (ADR 0004): unit, architecture
 and integration tests always, and E2E tests when the app has a UI.
 
 **Every test proves one claim at the lowest level that shows it.** A claim is a requirement,
@@ -80,7 +80,7 @@ no claim names is not added. The levels, and how much each knows of the code (it
 **Unit and architecture tests.** xUnit v3 on Microsoft Testing Platform. NSubstitute for test
 doubles and Bogus builders for test data. `FakeTimeProvider` stands in for
 time. `NSubstitute.Analyzers.CSharp` is referenced wherever NSubstitute is, so a wrong substitute
-call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0003.
+call fails the build. Architecture tests enforce the module and folder boundaries of ADR 0004.
 
 **Component tests** render one Blazor component with bUnit, on the same runner and without a
 browser or a running app. They are unit tests, in `Company.Product.App.Components.UnitTests`, and exist

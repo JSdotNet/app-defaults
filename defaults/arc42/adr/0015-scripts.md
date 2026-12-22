@@ -44,9 +44,9 @@ file-based app when it holds logic.
 - One file per task, named `verb-noun`, flat in `scripts/`. A task never has a version in each language.
 - A script takes parameters, never edits to its source, and returns a non-zero exit code on failure.
 - It runs the same on a laptop and in CI. A workflow step longer than a few lines calls a script.
-- It holds no secret ([ADR 0004](0004-aspire-configuration-and-infrastructure.md)).
+- It holds no secret ([ADR 0003](0003-aspire-configuration-and-infrastructure.md)).
 - A routine development action on a running app, such as a database reset, is an AppHost command
-  ([AppHost](0004-aspire-configuration-and-infrastructure.md#apphost)), not a script.
+  ([AppHost](0003-aspire-configuration-and-infrastructure.md#apphost)), not a script.
 
 **PowerShell** targets PowerShell 7, never Windows PowerShell 5.1, and stops at the first error, also one
 from a native command:

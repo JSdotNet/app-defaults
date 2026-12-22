@@ -12,7 +12,7 @@ using Xunit;
 namespace Company.Product.ArchitectureTests;
 
 /// <summary>
-/// The dependency rules of a module (ADR 0003, ADR 0005), checked by namespace because it follows the
+/// The dependency rules of a module (ADR 0004, ADR 0005), checked by namespace because it follows the
 /// folder, and the pipeline around its handlers (ADR 0007).
 /// </summary>
 public sealed class ModuleBoundaryTests
@@ -51,7 +51,22 @@ public sealed class ModuleBoundaryTests
             _handlers.Where(handler => HandlerKind(handler) == typeof(IQueryHandler<,>))
                 .SelectMany(handler => handler.GetConstructors().SelectMany(constructor => constructor.GetParameters())),
             parameter => parameter.ParameterType.Name.EndsWith("Repository", StringComparison.Ordinal)
+                || parameter.ParameterType.IsAssignableTo(typeof(IUnitOfWork))
                 || parameter.ParameterType.IsAssignableTo(typeof(DbContext)));
+
+    /// <summary>A use case sits in its kind's folder: <c>Commands/</c> or <c>Queries/</c> (ADR 0004).</summary>
+    [Fact]
+    public void UseCases_SitInTheirKindsFolder() =>
+        Assert.All(_handlers, handler => Assert.EndsWith(
+            HandlerKind(handler) == typeof(ICommandHandler<,>) ? ".Commands" : ".Queries",
+            handler.Namespace,
+            StringComparison.Ordinal));
+
+    [Fact]
+    public void Queries_UseNoRepositoryAndNoUnitOfWork() =>
+        AssertNoDependency(
+            InFolder(Folder("Queries")),
+            [typeof(IUnitOfWork).FullName!, .. _module.GetTypes().Where(IsWritePort).Select(type => type.FullName!)]);
 
     [Fact]
     public void Contracts_ReferenceNoOtherProject() => AssertReferencesNoProject(typeof(IRenameItemSpec).Assembly);
@@ -109,6 +124,10 @@ public sealed class ModuleBoundaryTests
             .Select(field => field.GetValue(outer))
             .FirstOrDefault(value => value is not null && HandlerInterface(value.GetType()) is not null);
     }
+
+    private static bool IsWritePort(Type type) =>
+        (type.IsInterface && (type.Name.EndsWith("Repository", StringComparison.Ordinal) || type.IsAssignableTo(typeof(IUnitOfWork))))
+        || type.IsAssignableTo(typeof(DbContext));
 
     private static Type? HandlerKind(Type type) => HandlerInterface(type)?.GetGenericTypeDefinition();
 

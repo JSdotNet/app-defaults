@@ -12,8 +12,8 @@ c4: [system]
 | MCP server | `src/JSdotNet.AppDefaults.Mcp/` | The `jsdotnet-app-defaults` stdio host, packed as a .NET tool and run with `dnx`. |
 | Server library | `src/JSdotNet.MCP.Shared/` | The document catalogs (file system and GitHub), the tools, prompts, resources, served skills and usage log. |
 | C4 generator | `src/JSdotNet.Generators.C4/` | The `jsdotnet-c4` tool: one command per C4 level, with `--check` for drift. |
-| Domain packages | `src/JSdotNet.Results*/`, `src/JSdotNet.Domain*/`, `src/JSdotNet.Validation*/`, `src/JSdotNet.Handlers/` | Six libraries an application references: results, entities and named rules, rule proofs, rules on forms, and the handler pipeline. The three analyzer and generator projects ship inside `JSdotNet.Results` and `JSdotNet.Domain`. |
-| Aspire config source | `aspire/` | `aspire.config.json`, the golden-setup template and the `JSdotNet.AppDefaults.Hosting` integration. |
+| Domain packages | `src/JSdotNet.Results*/`, `src/JSdotNet.Domain*/`, `src/JSdotNet.Validation*/`, `src/JSdotNet.Handlers/`, `src/JSdotNet.UnitOfWork/` | Seven libraries an application references: results, entities and named rules, rule proofs, rules on forms, the handler pipeline, and the unit of work. The three analyzer and generator projects ship inside `JSdotNet.Results` and `JSdotNet.Domain`. |
+| Aspire config source | `aspire/` | `aspire.config.json`, the golden-setup template and the `JSdotNet.Aspire.Hosting` integration. |
 | Agent plugin | `plugins/app-defaults/` | The skills, listed in `.claude-plugin/marketplace.json` for both hosts. |
 
 ## Shared Rules

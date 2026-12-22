@@ -1,6 +1,6 @@
 namespace Company.Product.Contracts.Items;
 
-/// <summary>The input of renaming an item; the use case's command implements it (ADR 0003).</summary>
+/// <summary>The input of renaming an item; the use case's command implements it (ADR 0004).</summary>
 public interface IRenameItemSpec
 {
     string Name { get; }

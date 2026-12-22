@@ -1,4 +1,5 @@
-using Company.Product.Items;
+using Company.Product.Items.Commands;
+using Company.Product.Items.Queries;
 
 namespace Company.Product.Api;
 

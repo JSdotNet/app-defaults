@@ -2,7 +2,7 @@ using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace JSdotNet.Handlers;
+namespace JSdotNet.UnitOfWork;
 
 /// <summary>What every event handler shares; a handler implements <see cref="IDomainEventHandler{TEvent}"/>.</summary>
 public interface IDomainEventHandler

@@ -3,7 +3,7 @@
  * Copy into the project's .devbook/arc42/ and replace Company.Product with the app's names.
  * Level 1 is written here; levels 2 to 4 are generated into c4/generated/ by the
  * c4-containers, c4-components and c4-code skills and never edited (ADR 0019).
- * The deployment follows ADR 0004.
+ * The deployment follows ADR 0003.
  */
 workspace "Company.Product" "C4 seed from the application defaults." {
 

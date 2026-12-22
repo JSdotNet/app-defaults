@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The save every command handler ends with (building block Unit of Work and Outbox, ADR 0005, 0005a):
+    the unit of work and domain event handler contracts, the event dispatcher, the outbox dispatcher of a
+    [Durable] event handler, the transaction modules in one database share, and the read-only DbContext
+    a query reads through. The unit of work itself stays in each module, over its own DbContext.
+  -->
+  <PropertyGroup>
+    <RootNamespace>JSdotNet.UnitOfWork</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- NuGet Package Metadata -->
+    <IsPackable>true</IsPackable>
+    <PackageId>JSdotNet.UnitOfWork</PackageId>
+    <Title>JSdotNet Unit of Work</Title>
+    <Authors>Job Schepers</Authors>
+    <Company>JSdotNet</Company>
+    <Description>The unit of work a command handler saves once: the unit of work and domain event handler contracts, an outbox dispatcher for durable event handlers, a transaction shared by the modules of one database, and a read-only DbContext for queries.</Description>
+    <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>unit-of-work;transactions;domain-events;outbox;ef-core;ddd;dotnet;csharp</PackageTags>
+    <Copyright>Copyright © Job Schepers 2026</Copyright>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="JSdotNet.UnitOfWork.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The analyzers asset stays out of PrivateAssets, so the packed dependency passes JSDOM and JSRES on. -->
+    <ProjectReference Include="..\JSdotNet.Domain\JSdotNet.Domain.csproj"
+                      PrivateAssets="contentfiles;build" />
+    <ProjectReference Include="..\JSdotNet.Results.Analyzers\JSdotNet.Results.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+
+</Project>

@@ -1,10 +1,10 @@
 ---
-title: "ADR 0003: Solution Structure"
-date: 2026-12-21
+title: "ADR 0004: Solution Structure"
+date: 2026-12-22
 status: Accepted
 tags: [modular-monolith, feature-slices, vertical-slices, solution-structure, slnx, tests, modules, adr, module, cqrs, contracts, use-case, spec-interface, storage, c4, csproj, naming]
 ---
-# ADR 0003: Solution Structure
+# ADR 0004: Solution Structure
 
 The app is a modular monolith with feature slices per module: one file per use case, storage inside
 the module, and one public contract project.
@@ -41,6 +41,8 @@ the module, and one public contract project.
   through those contracts or integration events (ADR 0008), never each other's internals.
 - Inside a module, code is organized by feature slice: one file per use case, holding its
   command or query, response, handler and endpoint. Code that changes together stays together.
+- A use case sits in its kind's folder, `Commands/` or `Queries/`, so the namespace says which one it
+  is and the architecture tests check a query's rules by folder.
 - A small app is the same shape with one module. There is no second, "simple" profile.
 - A module's storage lives inside the module, in `Storage/`. Folder rules, checked by the
   architecture tests, keep technology out of `Domain/`; a project boundary does that only in the
@@ -63,17 +65,17 @@ Company.Product/
 │   │   ├── Company.Product.App.Web/            # Blazor Web App host
 │   │   └── Company.Product.App.Maui/           # MAUI Blazor Hybrid host, for desktop and phone
 │   ├── Aspire/
-│   │   ├── Company.Product.AppHost/            # ADR 0004
+│   │   ├── Company.Product.AppHost/            # ADR 0003
 │   │   ├── Company.Product.MauiServiceDefaults/  # with App.Maui only
 │   │   ├── Company.Product.MigrationRunner/    # applies every module's migrations, then exits
 │   │   └── Company.Product.ServiceDefaults/    # ADR 0012
 │   ├── Core/
-│   │   └── Company.Product.Core/               # references JSdotNet.Handlers for every module
+│   │   └── Company.Product.Core/               # references JSdotNet.Handlers and JSdotNet.UnitOfWork for every module
 │   ├── Harness/                                # ADR 0014
 │   │   └── Company.Product.Harness.{Service}/
 │   ├── Shared/
 │   │   └── Company.Product.IntegrationEvents/  # cross-module event contracts (ADR 0008)
-│   └── {Module}/                               # one folder per module: ADR 0003
+│   └── {Module}/                               # one folder per module: ADR 0004
 │       ├── Company.Product.{Module}/           # Domain/, Storage/ and one file per use case
 │       ├── Company.Product.{Module}.Contracts/ # what other code sends, and the specs
 │       └── Company.Product.{Module}.Api/       # ADR 0009
@@ -123,10 +125,10 @@ flowchart TD
 | Project | `{Company}.{Product}[.{Module}][.{Part}]` | `Company.Product.Orders.Contracts` |
 | Module folder | The module name alone | `Orders/` |
 | Area folder | The aggregate's plural; left out when the module has one area of its own name | `Work/Tasks/` |
-| Use case | A static class and its file, verb first | `SubmitOrder` in `SubmitOrder.cs` |
+| Use case | A static class and its file, verb first, in `Commands/` or `Queries/` | `SubmitOrder` in `Commands/SubmitOrder.cs` |
 | Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
 | Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
-| Spec interface | `I{Behaviour}Spec` in `Contracts` | `IAddOrderLineSpec` |
+| Spec interface | `I{Verb}{Aggregate}{Rest}Spec` in `Contracts`, from the member that takes it | `Order.AddLine` takes `IAddOrderLineSpec` |
 | Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries, `I{Module}UnitOfWork` for the save | `IOrderRepository`, `IOrderReads`, `IOrdersUnitOfWork` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
 | Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
@@ -159,9 +161,11 @@ src/Orders/
 │   │   ├── OrderLine.cs
 │   │   └── OrderRules.cs
 │   ├── Storage/                      # ADR 0005 Data provider
-│   ├── AddOrderLine.cs               # one file per use case
-│   ├── GetOrderById.cs
-│   ├── SubmitOrder.cs
+│   ├── Commands/                     # one file per use case that changes state
+│   │   ├── AddOrderLine.cs
+│   │   └── SubmitOrder.cs
+│   ├── Queries/                      # one file per use case that only reads
+│   │   └── GetOrderById.cs
 │   ├── IOrderReads.cs                # port for queries, implemented in Storage/
 │   ├── IOrderRepository.cs           # port for commands, implemented in Storage/
 │   ├── IOrdersUnitOfWork.cs          # the save a command handler ends with, implemented in Storage/
@@ -172,7 +176,7 @@ src/Orders/
 ```
 
 An **area** is one aggregate with its use cases. A module with several areas gives each a folder
-with its own `Domain/`, `Storage/` and use cases (`Company.Product.Work/Tasks/Domain/`,
+with its own `Domain/`, `Storage/`, `Commands/` and `Queries/` (`Company.Product.Work/Tasks/Domain/`,
 `Company.Product.Work/Goals/Domain/`).
 `Orders` has one area, named like the module, so that folder is left out.
 
@@ -184,7 +188,7 @@ its `Response`, its `Handler` ([ADR 0007](0007-application-layer.md)) and its en
 nested `Tool` class ([ADR 0016](0016-setting-up-mcp.md)).
 
 ```csharp
-namespace Company.Product.Orders;
+namespace Company.Product.Orders.Commands;
 
 public static class SubmitOrder
 {
@@ -254,7 +258,7 @@ public interface IAddOrderLineSpec
     decimal UnitPrice { get; }
 }
 
-// Company.Product.Orders/AddOrderLine.cs
+// Company.Product.Orders/Commands/AddOrderLine.cs
 [ValidatableType]
 public sealed record Command(
     Guid OrderId, Guid ProductId, [Range(1, 1000)] [Rule<QuantityIsPositive>] int Quantity,
@@ -266,6 +270,17 @@ if (order.AddLine(command) is Failure refused)
     return refused;
 ```
 
+- The spec is named after the member that takes it: the member's verb, the aggregate, then the rest
+  of the member's name. A factory's verb is `Create`. Renaming the member renames its spec.
+
+  | Member | Spec |
+  |---|---|
+  | `Order.AddLine` | `IAddOrderLineSpec` |
+  | `Order.Create` | `ICreateOrderSpec` |
+  | `Order.ChangeShippingAddress` | `IChangeOrderShippingAddressSpec` |
+
+- One spec per member: two members never share one, and a command implements the spec of the one
+  member its handler calls.
 - The clock, ids and services stay separate parameters and do not count as data:
   `Submit(DateTimeOffset now)` and `Create(Guid customerId, Address shippingAddress)` need no spec.
   Once there is a spec, an id that belongs to its data, such as `ProductId`, travels in it.
@@ -373,8 +388,10 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
   `<C4Tags>` (ADR 0019).
 - Create a new module for a distinct capability with its own data and rules, not for a
   technical layer.
-- The architecture tests check each dependency rule by namespace, which follows the folder. Use
-  cases share the module's root namespace, so the rule against them names their classes.
+- A use case sits in `Commands/` or `Queries/` after its kind; nothing under `Queries/` takes a
+  repository or a unit of work.
+- The architecture tests check each dependency rule by namespace, which follows the folder, the
+  `Commands/` and `Queries/` rules included.
 
 ### Anti-patterns
 

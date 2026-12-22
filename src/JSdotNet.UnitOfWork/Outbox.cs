@@ -3,10 +3,11 @@ using System.Text.Json;
 using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace JSdotNet.Handlers;
+namespace JSdotNet.UnitOfWork;
 
 /// <summary>One durable handler's run of one domain event, as the outbox stores it (ADR 0008).</summary>
 public sealed record OutboxMessage
@@ -86,6 +87,8 @@ public static class EventHandlers
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(register);
 
+        services.TryAddScoped<DomainEventDispatcher>(); // the unit of work hands its events to it
+
         var handlers = new ServiceCollection();
         register(handlers);
         foreach (var handler in handlers)
@@ -147,7 +150,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
                 }
                 catch (Exception exception) when (!ct.IsCancellationRequested)
                 {
-                    HandlerTelemetry.Failed(logger, exception); // the database is away; the next tick tries again
+                    UnitOfWorkTelemetry.Failed(logger, exception); // the database is away; the next tick tries again
                 }
             }
             while (await timer.WaitForNextTickAsync(ct));
@@ -169,7 +172,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
             return false;
         }
 
-        using var activity = HandlerTelemetry.ActivitySource.StartActivity(handler.Implementation.Name);
+        using var activity = UnitOfWorkTelemetry.ActivitySource.StartActivity(handler.Implementation.Name);
         if (await HandleAsync(handler, message, ct) is not { } error)
         {
             await outbox.CompleteAsync(message, ct);
@@ -179,7 +182,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
         activity?.SetStatus(ActivityStatusCode.Error, error);
         if (!await outbox.RetryAsync(message, error, ct))
         {
-            HandlerTelemetry.GaveUp(logger, handler.Implementation.Name, message.Id, error);
+            UnitOfWorkTelemetry.GaveUp(logger, handler.Implementation.Name, message.Id, error);
         }
 
         return false;
@@ -200,7 +203,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
         }
         catch (Exception exception) when (!ct.IsCancellationRequested)
         {
-            HandlerTelemetry.Failed(logger, exception);
+            UnitOfWorkTelemetry.Failed(logger, exception);
             return exception.GetType().Name;
         }
     }

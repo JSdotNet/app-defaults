@@ -10,7 +10,7 @@
   "integrationSources": {
     "jsdotnet-app-defaults": {
       "source": "https://api.nuget.org/v3/index.json",
-      "patterns": ["JSdotNet.AppDefaults.Hosting"]
+      "patterns": ["JSdotNet.Aspire.Hosting"]
     }
   },
   "templateSources": {

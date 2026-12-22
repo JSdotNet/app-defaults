@@ -1,5 +1,6 @@
 using Company.Product.Storage;
 using Microsoft.EntityFrameworkCore;
+using Company.Product.Items.Queries;
 
 namespace Company.Product.Items.Storage;
 

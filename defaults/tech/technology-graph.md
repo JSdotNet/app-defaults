@@ -64,6 +64,8 @@ graph LR
     jsvalidation[JSdotNet.Validation] --> domain
     jsvalidation --> validation
     handlers[JSdotNet.Handlers] --> jsvalidation
+    unitofwork[JSdotNet.UnitOfWork]:::reviewing --> domain
+    unitofwork --> efcore
     resilience[Microsoft.Extensions.Http.Resilience]
     discovery[Microsoft.Extensions.ServiceDiscovery]
     identity[Azure.Identity]

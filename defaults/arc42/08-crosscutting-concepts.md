@@ -28,7 +28,7 @@ Decided by [ADR 0005](adr/0005-persistence.md) (the source of truth) and
 
 ## Feature flags
 
-Decided by [ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md) (flags are
+Decided by [ADR 0003](adr/0003-aspire-configuration-and-infrastructure.md) (flags are
 validated options) and [ADR 0012](adr/0012-observability.md) (a risky rollout
 is watched).
 
@@ -165,7 +165,7 @@ Decided by [ADR 0014](adr/0014-testing.md); the harness services are a
 | Unit | One behaviour in isolation | Concrete domain objects; NSubstitute only for ports |
 | Component (with a UI) | What one Blazor component shows per state and the events it raises | bUnit, in memory, without a browser |
 | App seam | A requirement scenario, one test each | A use case through its handler, without the pipeline, in the module's unit test project, ports faked |
-| Architecture | Module and folder boundaries (ADR 0003) | Compiled assemblies |
+| Architecture | Module and folder boundaries (ADR 0004) | Compiled assemblies |
 | Integration | One module's Api, adapters and persistence | `WebApplicationFactory` with real dependencies in throwaway containers, `Fake*` adapters for services the app does not own |
 | E2E (with a UI) | The critical business journeys | The app started by Aspire, driven by `Microsoft.Playwright` from xUnit (ADR 0014) |
 
@@ -222,7 +222,7 @@ aggregate shape is in [domain model](#domain-model).
 plus:
 
 - File-scoped namespaces, `using` directives outside them, one type per file. A use case is the
-  exception: its types nest in one class, in one file ([ADR 0003](adr/0003-solution-structure.md#a-use-case)).
+  exception: its types nest in one class, in one file ([ADR 0004](adr/0004-solution-structure.md#a-use-case)).
 - Classes are `sealed` unless inheritance is designed.
 - Guard clauses at the top of public methods (`ArgumentNullException.ThrowIfNull`), with
   `nameof` for parameter names.
@@ -247,7 +247,7 @@ handlers follow them where they fit, while commands, responses, configuration an
   invariant is a named [`Guard` rule](#rules-and-results) instead. A specification is named in
   the ubiquitous language, lives in `Domain/` beside the aggregate that uses it, and is tested on
   its own. An `I…Spec` interface is something else: the [input of a
-  behaviour](adr/0003-solution-structure.md#spec-interfaces).
+  behaviour](adr/0004-solution-structure.md#spec-interfaces).
 
 ## Time
 
@@ -291,7 +291,7 @@ Decided by [ADR 0008](adr/0008-messaging.md#to-the-frontend) (change notices to 
 
 ## Secrets at rest
 
-Decided by [ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md) and
+Decided by [ADR 0003](adr/0003-aspire-configuration-and-infrastructure.md) and
 [ADR 0011](adr/0011-security.md).
 
 - Managed identity wherever the target supports it, so there is no secret to keep.
@@ -305,7 +305,7 @@ Decided by [ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md) and
 
 ## Domain model
 
-The `Domain/` folder of a [module](adr/0003-solution-structure.md#module): the aggregates, entities and value
+The `Domain/` folder of a [module](adr/0004-solution-structure.md#module): the aggregates, entities and value
 objects that hold the module's state and guard its invariants. The choice and its approach are in
 [ADR 0006](adr/0006-domain-layer.md).
 
@@ -416,7 +416,7 @@ public sealed class OrderLine : Entity<Guid>
   collections are `IReadOnlyList<T>`.
 - A `Create` factory builds the root when construction needs a rule.
 - A behaviour or factory with more than one data input takes one `I…Spec` interface, which the
-  command implements ([ADR 0003](adr/0003-solution-structure.md#spec-interfaces)).
+  command implements ([ADR 0004](adr/0004-solution-structure.md#spec-interfaces)).
 - An aggregate references another aggregate by id, never by navigation property.
 - Aggregate methods never call a repository, clock or other infrastructure; the handler
   passes in what they need (the time from `TimeProvider`).
@@ -449,9 +449,9 @@ public sealed record Address(string Street, string City, string PostalCode, stri
 
 A domain event records something the business cares about, as a past-tense record the aggregate
 raises with `Raise`. The repository hands each aggregate it saves to the unit of work, and the
-[handler pipeline](building-blocks/handler-pipeline.md#unit-of-work-and-events) passes its events to
+[handler pipeline](building-blocks/unit-of-work-and-outbox.md#unit-of-work-and-events) passes its events to
 their handlers inside the same transaction, so a reaction commits with the command. Only a handler
-marked [`[Durable]`](building-blocks/handler-pipeline.md#durable-event-handlers) runs after the commit,
+marked [`[Durable]`](building-blocks/unit-of-work-and-outbox.md#durable-event-handlers) runs after the commit,
 from an outbox row; a module without one has no outbox
 ([ADR 0008](adr/0008-messaging.md)).
 
@@ -604,5 +604,5 @@ api.WithReference(blobs);
 - Blob names are generated (a `Guid`), never the uploaded file name.
 - Clients download through the Api, or through a short-lived read-only SAS the Api issues
   after its authorization check (ADR 0011); containers are never public.
-- The adapter authenticates with managed identity (ADR 0004).
+- The adapter authenticates with managed identity (ADR 0003).
 - Upload size and content type are validated at the edge before the stream is read.

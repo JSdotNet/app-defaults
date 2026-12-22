@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-22T20:59:59Z",
+  "generated": "2026-12-22T23:00:25Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -37,11 +37,34 @@
       ]
     },
     {
-      "id": "0003-solution-structure",
-      "title": "ADR 0003: Solution Structure",
-      "description": "Prescribes one solution shape: a modular monolith with one file per use case, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces and wire records, .slnx and root tests/. It carries the src/ and tests/ tree, the dependency rules, the naming conventions and the module shell.",
+      "id": "0003-aspire-configuration-and-infrastructure",
+      "title": "ADR 0003: Aspire, Configuration and Infrastructure",
+      "description": "Makes Aspire mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity through Azure.Identity for configuration and secrets, lets local resource MCP servers write and makes Aspire the only infrastructure code. It carries the AppHost shell: its project and a Program.cs that declares the app's MCP server.",
       "category": "adrs",
-      "relativePath": "arc42/adr/0003-solution-structure.md",
+      "relativePath": "arc42/adr/0003-aspire-configuration-and-infrastructure.md",
+      "tags": [
+        "aspire",
+        "apphost",
+        "configuration",
+        "options",
+        "secrets",
+        "managed-identity",
+        "data-protection",
+        "infrastructure-as-code",
+        "bicep",
+        "azure-identity",
+        "deployment",
+        "mcp",
+        "adr",
+        "orchestration"
+      ]
+    },
+    {
+      "id": "0004-solution-structure",
+      "title": "ADR 0004: Solution Structure",
+      "description": "Prescribes one solution shape: a modular monolith with one file per use case in a Commands/ or Queries/ folder, a Domain/ and Storage/ folder per area, a {Module}.Contracts project with commands, I…Spec interfaces named after the member that takes them, and wire records, .slnx and root tests/. It carries the src/ and tests/ tree, the dependency rules, the naming conventions and the module shell.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0004-solution-structure.md",
       "tags": [
         "modular-monolith",
         "feature-slices",
@@ -63,29 +86,6 @@
       ]
     },
     {
-      "id": "0004-aspire-configuration-and-infrastructure",
-      "title": "ADR 0004: Aspire, Configuration and Infrastructure",
-      "description": "Makes Aspire mandatory with a Microsoft.NET.Sdk AppHost using AddDotnetProject, sets validated options, Aspire parameters and managed identity through Azure.Identity for configuration and secrets, lets local resource MCP servers write, and makes Aspire the only infrastructure code and Azure Container Apps the host. It carries the AppHost shell: its project and Program.cs.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0004-aspire-configuration-and-infrastructure.md",
-      "tags": [
-        "aspire",
-        "apphost",
-        "configuration",
-        "options",
-        "secrets",
-        "managed-identity",
-        "data-protection",
-        "infrastructure-as-code",
-        "bicep",
-        "azure-identity",
-        "azure-container-apps",
-        "deployment",
-        "adr",
-        "orchestration"
-      ]
-    },
-    {
       "id": "0005-persistence",
       "title": "ADR 0005: Persistence",
       "description": "Prescribes EF Core under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, repositories that load and add while the command handler saves its unit of work in one transaction, and queries that project through a read port. It carries the storage shell: layout, mapping, repository and read port.",
@@ -102,6 +102,27 @@
         "data",
         "repository",
         "storage",
+        "adr"
+      ]
+    },
+    {
+      "id": "0005a-shared-transaction-across-modules",
+      "title": "ADR 0005a: Shared Transaction Across Modules",
+      "description": "Proposes that modules in the host's database, a schema each, commit a step across them in one shared transaction from JSdotNet.UnitOfWork, while a module with a database of its own keeps the durable handler, and that queries read through a read-only, no-tracking DbContext.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0005a-shared-transaction-across-modules.md",
+      "tags": [
+        "persistence",
+        "ef-core",
+        "transactions",
+        "unit-of-work",
+        "modules",
+        "schema-per-module",
+        "cross-module",
+        "read-model",
+        "no-tracking",
+        "read-only",
+        "jsdotnet-unitofwork",
         "adr"
       ]
     },
@@ -255,7 +276,7 @@
     {
       "id": "0012-observability",
       "title": "ADR 0012: Observability",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, sampling, daily caps and retention against Application Insights limits, and six Azure Monitor alert rules deployed as Bicep from the AppHost that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, sampling, daily caps and retention against Application Insights limits, and Application Insights with its caps and six Azure Monitor alert rules added by AddMonitoring from the shared hosting integration that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
       "relativePath": "arc42/adr/0012-observability.md",
       "tags": [
@@ -496,9 +517,10 @@
       "tags": [
         "arc42",
         "building-blocks",
-        "jsdotnet-appdefaults-hosting",
+        "jsdotnet-aspire-hosting",
         "jsdotnet-domain",
         "jsdotnet-handlers",
+        "jsdotnet-unitofwork",
         "jsdotnet-results",
         "jsdotnet-validation",
         "modular-monolith"
@@ -580,7 +602,7 @@
     {
       "id": "aspire-hosting",
       "title": "Building Block: Aspire Hosting",
-      "description": "Describes JSdotNet.AppDefaults.Hosting: the Aspire hosting integration with AddDefaultsSqlServer, AddDefaultsPostgres and WithDefaultsHealthCheck, the resource defaults every AppHost shares.",
+      "description": "Describes JSdotNet.Aspire.Hosting, the team's hosting choices as an Aspire integration: AddSqlServerDatabase and AddPostgresDatabase on Azure when deployed and in a persistent container or a local instance when run, AddMonitoring with the Log Analytics caps, retention and default alert rules, WithHealthCheck, and the AppDefaults options that set them per machine or environment.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/aspire-hosting.md",
       "tags": [
@@ -588,10 +610,15 @@
         "aspire",
         "apphost",
         "hosting-integration",
-        "jsdotnet-appdefaults-hosting",
+        "jsdotnet-aspire-hosting",
         "health-checks",
         "sql-server",
-        "postgresql"
+        "postgresql",
+        "azure-sql",
+        "application-insights",
+        "alerts",
+        "azure-monitor",
+        "options"
       ]
     },
     {
@@ -614,7 +641,7 @@
     {
       "id": "handler-pipeline",
       "title": "Building Block: Handler Pipeline",
-      "description": "Carries the decorators around every command and query handler — tracing, validation, errors, unit of work, events — shipped as the JSdotNet.Handlers package with AddHandlers registering them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, [Durable] event handlers with their outbox dispatcher, and how endpoints, tools and jobs call through it.",
+      "description": "Carries the decorators around every command and query handler — tracing, validation, errors — shipped as the JSdotNet.Handlers package with AddHandlers registering them, the failures they return, [ValidatableType] commands with [Rule<T>] domain rules, the separate command and query rules, and how endpoints, tools and jobs call through it.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/handler-pipeline.md",
       "tags": [
@@ -627,12 +654,30 @@
         "rules",
         "tracing",
         "errors",
-        "unit-of-work",
-        "domain-events",
-        "outbox",
         "dependency-injection",
         "jsdotnet-validation",
         "jsdotnet-handlers",
+        "nuget",
+        "queries",
+        "commands"
+      ]
+    },
+    {
+      "id": "unit-of-work-and-outbox",
+      "title": "Building Block: Unit of Work and Outbox",
+      "description": "Describes the JSdotNet.UnitOfWork package: the unit of work a command handler saves once, the transaction across handlers of one module and the proposed shared transaction across modules, the in-process domain event handlers and their rules, and the outbox with its background dispatcher for [Durable] handlers.",
+      "category": "structures",
+      "relativePath": "arc42/building-blocks/unit-of-work-and-outbox.md",
+      "tags": [
+        "building-blocks",
+        "unit-of-work",
+        "transactions",
+        "domain-events",
+        "event-handlers",
+        "outbox",
+        "durable",
+        "dispatcher",
+        "jsdotnet-unitofwork",
         "nuget"
       ]
     },
@@ -788,7 +833,7 @@
     {
       "id": "backend",
       "title": "Backend Technologies",
-      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, the standard resilience handler, SignalR, service discovery, Azure.Identity, Azure Blob Storage, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; Kiota under review; the discontinued Aspire Azure AI clients on hold.",
+      "description": "Rates the backend stack: Minimal APIs, Scalar, EF Core, Microsoft.Extensions.Validation, JSdotNet.Results, JSdotNet.Domain, JSdotNet.Validation, JSdotNet.Handlers, the standard resilience handler, SignalR, service discovery, Azure.Identity, Azure Blob Storage, JWT and OIDC handlers, the MCP C# SDK, Microsoft.Extensions.AI and Agent Framework adopted; JSdotNet.UnitOfWork and Kiota under review; the discontinued Aspire Azure AI clients on hold.",
       "category": "tech",
       "relativePath": "tech/backend.md",
       "tags": [

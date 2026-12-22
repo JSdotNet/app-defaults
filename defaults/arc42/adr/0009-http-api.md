@@ -36,7 +36,7 @@ error as Problem Details.
 
 ## How to apply
 
-**Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0003): each
+**Endpoints.** Minimal APIs, mapped in the file of the use case they expose (ADR 0004): each
 maps its route and calls one handler (ADR 0007). Native OpenAPI
 generates an OpenAPI 3.2 document and Scalar renders it in development.
 
@@ -97,7 +97,7 @@ Company.Product.Orders.Api/
 
 The endpoint lives in the vertical slice: the use case's static class maps its own route on the
 module's group, with a `Map{UseCase}` extension method and a private `Endpoint` method, beside its
-`Command`, `Response` and `Handler` ([ADR 0003](0003-solution-structure.md#a-use-case)). The Api only
+`Command`, `Response` and `Handler` ([ADR 0004](0004-solution-structure.md#a-use-case)). The Api only
 calls `Map{UseCase}` on its group:
 
 ```csharp

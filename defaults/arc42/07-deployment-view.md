@@ -7,8 +7,8 @@ tags: [arc42, deployment, aspire, aspire-deploy, azure-container-apps, bicep, en
 # 07 Deployment View
 
 The infrastructure an application runs on and which part runs where. Aspire
-is the infrastructure code ([ADR 0004](adr/0004-aspire-configuration-and-infrastructure.md));
-the resources it models are the [AppHost](adr/0004-aspire-configuration-and-infrastructure.md#apphost)'s. How a change gets
+is the infrastructure code ([ADR 0003](adr/0003-aspire-configuration-and-infrastructure.md));
+the resources it models are the [AppHost](adr/0003-aspire-configuration-and-infrastructure.md#apphost)'s. How a change gets
 there is the [pipeline](building-blocks/ci-cd-pipeline.md); how secrets are kept is
 [08 Secrets at rest](08-crosscutting-concepts.md#secrets-at-rest). A project's own
 `07-deployment-view.md` links this page and adds only its environments and anything Aspire

@@ -1,7 +1,7 @@
 using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
 
-namespace JSdotNet.Handlers;
+namespace JSdotNet.UnitOfWork;
 
 /// <summary>
 /// The work of one command; a module declares its own port, <c>I{Module}UnitOfWork : IUnitOfWork</c>, and

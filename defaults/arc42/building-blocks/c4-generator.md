@@ -31,7 +31,7 @@ nothing. What the app keeps for that to work:
   resources the container view leaves out ([below](#the-container-map)).
 - **`<Description>` on every production `.csproj`** but a module's `Contracts`, one line,
   and **`<C4Tags>`** on a module's main project with its subdomain class: `Core`,
-  `Supporting` or `Generic` ([Module](../adr/0003-solution-structure.md#module)).
+  `Supporting` or `Generic` ([Module](../adr/0004-solution-structure.md#module)).
 - **One chapter per component**: each module is a bounded context whose
   `.devbook/domain/<context>/context.md` names its component in `c4`
   (`<system>.<container>.<component>`) and its source folders in `code`. A part pulled in from
@@ -75,5 +75,5 @@ only hand-written input of the generated container level ([ADR 0019](../adr/0019
 |---|---|---|
 | Uses it | The app's `.devbook/arc42/workspace.dsl` | `!include` of the generated files |
 | Uses it | CI | `--check` on the components and code levels |
-| It needs | The AppHost ([ADR 0004](../adr/0004-aspire-configuration-and-infrastructure.md#apphost)) | An isolated run, for the container level |
+| It needs | The AppHost ([ADR 0003](../adr/0003-aspire-configuration-and-infrastructure.md#apphost)) | An isolated run, for the container level |
 | It needs | [Domain Rules](domain-rules.md) | The domain markers, for the code level |

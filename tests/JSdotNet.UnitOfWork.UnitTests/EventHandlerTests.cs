@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace JSdotNet.Handlers.UnitTests;
+namespace JSdotNet.UnitOfWork.UnitTests;
 
 public sealed class EventHandlerTests
 {
@@ -17,7 +17,6 @@ public sealed class EventHandlerTests
         .AddSingleton<Recorder>()
         .AddSingleton(outbox ?? new FakeOutbox())
         .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
-        .AddScoped<DomainEventDispatcher>()
         .AddEventHandlers<IOrdersUnitOfWork>(register)
         .BuildServiceProvider();
 

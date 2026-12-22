@@ -1,10 +1,10 @@
 ---
-title: "ADR 0004: Aspire, Configuration and Infrastructure"
-date: 2026-12-21
+title: "ADR 0003: Aspire, Configuration and Infrastructure"
+date: 2026-12-23
 status: Accepted
-tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, azure-container-apps, deployment, adr, orchestration]
+tags: [aspire, apphost, configuration, options, secrets, managed-identity, data-protection, infrastructure-as-code, bicep, azure-identity, deployment, mcp, adr, orchestration]
 ---
-# ADR 0004: Aspire, Configuration and Infrastructure
+# ADR 0003: Aspire, Configuration and Infrastructure
 
 Aspire is mandatory: the AppHost is the one model of its resources, from a local run to
 deployment, and the only infrastructure code.
@@ -32,7 +32,6 @@ deployment, and the only infrastructure code.
 - The app carries an AppHost, however small it is.
 - Existing AppHosts migrate `AddProject` calls by hand; `aspire update` does not rewrite them.
 - Infrastructure limited to what Aspire models or its hooks allow.
-- The hosting default ties a deployed app to Azure.
 - A resource MCP server that writes can spoil local data; the reset command restores it.
 
 ## How to apply
@@ -43,7 +42,7 @@ Aspire 17; a newer one is checked against this page.
 - The AppHost is a `Microsoft.NET.Sdk` project that references `Aspire.Hosting.AppHost` and
   `Aspire.Hosting.Dotnet`, and adds projects by path with `AddDotnetProject`.
   `Aspire.AppHost.Sdk`, `AddProject` and `AddCSharpApp` are obsolete; their diagnostics are
-  never suppressed (ADR 0001).
+  never suppressed ([ADR 0001](0001-platform-and-build.md)).
 - Hot reload uses `dotnet watch` until `aspire run --watch` supports `AddDotnetProject`.
 - Every frontend resource calls `.WithBrowserLogs()`.
 - Routine development actions (reset or seed a database, clear a cache) are AppHost resource
@@ -52,7 +51,9 @@ Aspire 17; a newer one is checked against this page.
   One may write, so an agent that verifies a change can set up its test case in the local database. It
   connects only to a resource the AppHost started for that run, never to a shared or deployed one.
 - Shared templates, hosting integrations and agent skills come from this repository as the
-  team's Aspire config source; there is no per-solution `Aspire.Extensions` project.
+  team's Aspire config source. Its resource defaults are `JSdotNet.Aspire.Hosting`
+  ([Aspire Hosting](../building-blocks/aspire-hosting.md)); a solution adds no `Aspire.Extensions`
+  project of its own.
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
@@ -77,9 +78,6 @@ and no portal change; a resource Aspire cannot model yet is added through the Ap
 customization hooks. Alert rules are modelled in the AppHost and deploy with it
 ([ADR 0012](0012-observability.md#alerts)).
 
-**Hosting.** The deployed app runs on Azure Container Apps, modelled in the AppHost with
-`Aspire.Hosting.Azure.AppContainers`.
-
 ### AppHost
 
 `Company.Product.AppHost` is the one model of every resource the app needs, from `aspire run`
@@ -95,13 +93,13 @@ on a laptop to `aspire deploy` in Azure.
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Dotnet" />
-    <PackageReference Include="JSdotNet.AppDefaults.Hosting" />
+    <PackageReference Include="JSdotNet.Aspire.Hosting" />
     <!-- plus one Aspire.Hosting.* integration per resource the app chose -->
   </ItemGroup>
 </Project>
 ```
 
-The first three packages are in every AppHost; `JSdotNet.AppDefaults.Hosting` is the
+The first three packages are in every AppHost; `JSdotNet.Aspire.Hosting` is the
 [Aspire Hosting](../building-blocks/aspire-hosting.md) building block with the team's resource defaults. The rest follow from the app's own choices: its database
 ([ADR 0005](0005-persistence.md)), a broker ([ADR 0008](0008-messaging.md)), or the desktop and phone
 host ([ADR 0010](0010-frontend.md#the-maui-host-in-the-apphost)). Versions come from
@@ -110,11 +108,14 @@ host ([ADR 0010](0010-frontend.md#the-maui-host-in-the-apphost)). Versions come 
 #### Program.cs
 
 PostgreSQL stands for the database the app chose; another one changes the first statement only.
+Every resource comes from [Aspire Hosting](../building-blocks/aspire-hosting.md), so each app sets
+up its database and monitoring the same way.
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
 
-var db = builder.AddDefaultsPostgres("postgres").AddDatabase("orders-db");
+var db = builder.AddPostgresDatabase("postgres", "orders-db"); // Azure deployed; a container or a local instance run
+var monitoring = builder.AddMonitoring("insights");            // workspace, caps and alerts deployed; the dashboard run
 
 var migrations = builder
     .AddDotnetProject("orders-migrations", "../Company.Product.MigrationRunner/Company.Product.MigrationRunner.csproj")
@@ -123,7 +124,9 @@ var migrations = builder
 var api = builder
     .AddDotnetProject("orders-api", "../../Orders/Company.Product.Orders.Api/Company.Product.Orders.Api.csproj")
     .WithReference(db).WaitForCompletion(migrations)
-    .WithDefaultsHealthCheck()
+    .WithHealthCheck()
+    .WithMonitoring(monitoring)
+    .WithMcpServer("/mcp") // the app's MCP server (ADR 0016), found by local agents through the AppHost
     .WithCommand("reset-db", "Reset database", ResetDatabaseAsync);
 
 builder.AddDotnetProject("app", "../../App/Company.Product.App.Web/Company.Product.App.Web.csproj")
@@ -139,16 +142,19 @@ builder.Build().Run();
   `.WithBrowserLogs()`. The MAUI host is
   [added its own way](0010-frontend.md#the-maui-host-in-the-apphost).
 - Migrations run in `Company.Product.MigrationRunner`, a worker that applies every module's
-  migrations and exits; each Api waits for its completion (ADR 0005).
+  migrations and exits; each Api waits for its completion ([ADR 0005](0005-persistence.md)).
+- A resource the package covers is added through it, never configured by hand in one app. What
+  differs per machine or environment is an option in the AppHost's `AppDefaults` configuration
+  section, such as `LocalDatabase: Instance` for a SQL Server on the developer's machine.
 - Settings and secrets are Aspire parameters; nothing secret is committed.
 - Routine development actions are resource commands (`WithCommand`), not scripts.
-- A [harness](0014-testing.md#test-harness) service can be started in place of an external one for local
-  runs.
+- The Api that hosts the app's MCP server ([ADR 0016](0016-setting-up-mcp.md)) declares it with
+  `WithMcpServer`, so agents reach it through the AppHost.
 - Resources Aspire cannot model are added through its customization hooks, never a second IaC
   tool; alert rules are modelled here too.
 - Hot reload uses `dotnet watch` until `aspire run --watch` supports `AddDotnetProject`.
 - The E2E suite starts this host on its own ports per worktree, never a hard-coded one
-  (ADR 0014).
+  ([ADR 0014](0014-testing.md)).
 - A resource added, renamed or removed changes its entry in the
   [container map](../building-blocks/c4-generator.md#the-container-map) in the same pull request.
 

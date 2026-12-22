@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Aspire.Hosting</RootNamespace>
+    <IsAspireHostingIntegration>true</IsAspireHostingIntegration>
+
+    <PackageId>JSdotNet.Aspire.Hosting</PackageId>
+    <Title>JSdotNet Application Defaults Aspire Hosting Integration</Title>
+    <Authors>JSdotNet</Authors>
+    <Company>JSdotNet</Company>
+    <Description>Aspire 17 hosting integration with the hosting choices every JSdotNet application shares: SQL Server and PostgreSQL on Azure when deployed and in a persistent container or a local instance when run, Application Insights with its workspace caps, retention and default alert rules, and the standard health check for every project. Options come from the AppHost configuration.</Description>
+    <PackageProjectUrl>https://github.com/JSdotNet/app-defaults</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JSdotNet/app-defaults</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>aspire;integration;hosting;defaults</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting" />
+    <PackageReference Include="Aspire.Hosting.Azure" />
+    <PackageReference Include="Aspire.Hosting.Azure.ApplicationInsights" />
+    <PackageReference Include="Aspire.Hosting.Azure.OperationalInsights" />
+    <PackageReference Include="Aspire.Hosting.Azure.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.Azure.Sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JSdotNet.Aspire.Hosting.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <EmbeddedResource Include="Alerts\alerts.bicep" LogicalName="JSdotNet.Aspire.Hosting.alerts.bicep" />
+  </ItemGroup>
+
+</Project>

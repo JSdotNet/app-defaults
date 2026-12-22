@@ -16,7 +16,4 @@ public static partial class HandlerTelemetry
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The handler threw")]
     internal static partial void Failed(ILogger logger, Exception exception);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "{Handler} gave up on outbox message {MessageId}: {ErrorId}")]
-    internal static partial void GaveUp(ILogger logger, string handler, long messageId, string errorId);
 }
