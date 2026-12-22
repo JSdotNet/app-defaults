@@ -1,6 +1,6 @@
 ---
 title: "ADR 0014: Testing"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [testing, xunit, microsoft-testing-platform, nsubstitute, nsubstitute-analyzers, bogus, bunit, component-tests, code-coverage, integration-tests, webapplicationfactory, testcontainers, e2e, playwright, microsoft-playwright, aspire, aspire-hosting-testing, distributedapplicationtestingbuilder, architecture-tests, azure-app-testing, test-pyramid, app-seam, red-first, evidence, testing-levels, adr, harness, fakes, proof-fact, rule-knockout, mutation-testing]
 ---
@@ -108,8 +108,8 @@ install. The suite holds three guarantees:
 
 1. **Own ports per worktree.** The testing builder randomizes ports by default.
 2. **The URL Aspire assigned, never a hard-coded port.** The fixture waits for
-   `app.ResourceNotifications.WaitForResourceHealthyAsync("frontend")` and reads
-   `app.GetEndpoint("frontend")`.
+   `app.ResourceNotifications.WaitForResourceHealthyAsync("app")` and reads
+   `app.GetEndpoint("app")`.
 3. **A server-side or browser error fails the run.** The fixture sets
    `Logging__Console__LogToStandardErrorThreshold=Error` on every resource, so an error reaches
    the test host as an Error entry rather than stdout, collects those entries through a logger
@@ -138,8 +138,8 @@ public sealed class AppFixture : IAsyncLifetime
         builder.Services.AddLogging(logging => logging.AddProvider(_errors));
         _app = await builder.BuildAsync(timeout.Token);
         await _app.StartAsync(timeout.Token);
-        await _app.ResourceNotifications.WaitForResourceHealthyAsync("frontend", timeout.Token);
-        _frontend = _app.GetEndpoint("frontend");
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync("app", timeout.Token);
+        _frontend = _app.GetEndpoint("app");
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync();
     }
@@ -204,7 +204,7 @@ mail service, a partner API.
 ```text
 src/Harness/
 └── Company.Product.Harness.Payments/     # answers like the payment provider, from scripted cases
-tests/Company.Product.Orders.IntegrationTests/
+tests/Company.Product.IntegrationTests/
 └── Fakes/
     └── FakePaymentGateway.cs            # implements IPaymentGateway in memory
 ```

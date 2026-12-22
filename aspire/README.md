@@ -45,12 +45,13 @@ Contoso.Orders/
 ├── src/
 │   ├── Aspire/Contoso.Orders.AppHost/         # Microsoft.NET.Sdk, AddDotnetProject, SQL Server
 │   ├── Aspire/Contoso.Orders.ServiceDefaults/
-│   ├── Core/Contoso.Orders.Core/              # handler interfaces and pipeline, the JSdotNet packages
+│   ├── Core/Contoso.Orders.Core/              # references the JSdotNet packages, Handlers included
 │   └── Orders/                                # module name = last segment of the app name
 │       ├── Contoso.Orders/                    # OrdersModule.cs and the sample area
+│       │   ├── Storage/                       # EF Core: DbContext and unit of work
 │       │   └── Items/                         # one file per use case, and the ports
 │       │       ├── Domain/
-│       │       └── Storage/                   # EF Core: DbContext, repository, reads, unit of work
+│       │       └── Storage/                   # EF Core: mapping, repository, reads
 │       ├── Contoso.Orders.Contracts/          # spec interfaces; commands other code sends
 │       └── Contoso.Orders.Api/                # Program.cs and the route group
 ├── tests/                                     # UnitTests, IntegrationTests, ArchitectureTests
@@ -86,10 +87,15 @@ own ADR (ADR 0005).
   Aspire accept: capitals are split and underscores become hyphens, so `Acme.Order_Management`
   and `Acme.OrderManagement` both give `order-management`, and `Acme.HRPortal` gives
   `hr-portal`. Routes, the schema and the meter keep the lower-cased name.
-- **Handler pipeline** — `Core` holds the
-  [Handler Pipeline](../defaults/arc42/building-blocks/handler-pipeline.md) block without
-  `AddEventHandlers` and the outbox, because the sample raises no event. The architecture tests check
+- **Handler pipeline** — `Core` references `JSdotNet.Handlers`, the
+  [Handler Pipeline](../defaults/arc42/building-blocks/handler-pipeline.md) block. The sample uses no
+  `AddEventHandlers` and no outbox, because it raises no event. The architecture tests check
   that every handler is wrapped in it, in order.
+- **Left to the app.** The defaults ask for these and the template has none yet: the `MigrationRunner`
+  with a first migration (ADR 0005), so a scaffolded app has no schema until one is added; Scalar
+  (ADR 0009); Azure Container Apps (ADR 0004); alert rules (ADR 0012); change notices (ADR 0008); an
+  E2E project (ADR 0014); and the workflows of the
+  [pipeline](../defaults/arc42/building-blocks/pipeline.md).
 - **Lock files are not shipped.** The template excludes `packages.lock.json`; the app's first
   `dotnet restore` writes one per project from the template's exact pins, and the app commits
   them with its first change, after which CI restores with `--locked-mode`. Shipping them would

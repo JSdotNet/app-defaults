@@ -22,7 +22,7 @@ The server's own skill (ADR 0016). Tools, categories, document ids and tags are 
    - `propose-adr` — draft an ADR for a decision no document covers.
 4. **Cite every default you apply** by doc id, in the answer and in code
    (`// ADR-0003: …`).
-5. **A choice the defaults leave to the application** (database, broker, frontend framework)
+5. **A choice the defaults leave to the application** (database, broker, UI host pattern)
    is recorded as the application's own ADR, never guessed.
 6. **Nothing covers it** → say so and use `propose-adr`; never answer from memory.
 

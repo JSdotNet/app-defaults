@@ -1,8 +1,8 @@
 {
   "drop": [],
   "resources": {
-    "modulecontext-api": { "element": "system.api", "name": "Company.Product.Api", "description": "Hosts the ModuleName module and its endpoints.", "technology": "ASP.NET Core Minimal APIs" },
-    "sql": { "element": "system.db", "name": "modulecontext-db", "description": "The ModuleName module's schema.", "technology": "SQL Server" },
-    "modulecontext-db": { "element": "system.db" }
+    "modulecontext-api": { "element": "modulecontext.api", "name": "Company.Product.Api", "description": "Hosts the ModuleName module and its endpoints.", "technology": "ASP.NET Core Minimal APIs" },
+    "sql": { "element": "modulecontext.db", "name": "modulecontext-db", "description": "The ModuleName module's schema.", "technology": "SQL Server" },
+    "modulecontext-db": { "element": "modulecontext.db" }
   }
 }

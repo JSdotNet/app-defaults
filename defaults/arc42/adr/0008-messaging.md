@@ -1,6 +1,6 @@
 ---
 title: "ADR 0008: Messaging"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [messaging, domain-events, integration-events, outbox, idempotency, durable-handlers, adr]
 ---
@@ -157,13 +157,13 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
 
 A screen learns that something it shows has changed through a **change notice**: the kind and id of an
 aggregate a command saved, and its new version, never its data. The screen then reads the current state
-through the query it already uses. This is the pattern of Backlog's change signal, lifted from one
-desktop process to every [host pattern](0010-frontend.md#host-patterns). Chapter 08 states the client's side as
+through the query it already uses. The same notice serves every
+[host pattern](0010-frontend.md#host-patterns). Chapter 08 states the client's side as
 [real-time updates](../08-crosscutting-concepts.md#real-time-updates).
 
 ```csharp
 // Company.Product.Core
-public sealed record ChangeNotice(string Kind, Guid Id, long Version); // Kind: "orders.order"
+public sealed record ChangeNotice(string Kind, Guid Id, uint Version); // Kind: "orders.order"
 
 public interface IChangeNotices
 {

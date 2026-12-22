@@ -28,5 +28,7 @@
     <PackageVersion Include="xunit.v3" Version="4.0.0" />
     <!-- JSdotNet.Domain.Testing extends xUnit v3; keep it on xunit.v3's version. -->
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.0" />
+    <!-- Transitive pin (Aspire.Hosting): GHSA-r5w3-c3gf-w53h fixed in 18.1.2. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

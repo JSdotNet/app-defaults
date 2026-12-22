@@ -1,3 +1,4 @@
+using Company.Product.Storage;
 using Microsoft.EntityFrameworkCore;
 
 namespace Company.Product.Items.Storage;

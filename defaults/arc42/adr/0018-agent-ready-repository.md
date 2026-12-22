@@ -1,6 +1,6 @@
 ---
 title: "ADR 0018: Agent-Ready Repository"
-date: 2026-12-20
+date: 2026-12-21
 status: Accepted
 tags: [agents, agents-md, instructions, rules, skills, aspire-cli, mcp, dnx, claude-code, copilot, adr]
 ---
@@ -48,6 +48,7 @@ these defaults through the `jsdotnet-app-defaults` server.
 {
   "mcpServers": {
     "jsdotnet-app-defaults": {
+      "type": "stdio",
       "command": "dnx",
       "args": ["JSdotNet.AppDefaults.Mcp", "--yes"]
     }

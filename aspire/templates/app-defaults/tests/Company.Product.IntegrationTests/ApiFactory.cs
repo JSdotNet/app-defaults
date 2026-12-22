@@ -1,4 +1,4 @@
-using Company.Product.Items.Storage;
+using Company.Product.Storage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +19,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await _database.StartAsync();
 
-        // Test-only schema setup; the app itself migrates through the AppHost's runner (ADR 0005).
+        // Test-only schema setup. An app migrates through the AppHost's MigrationRunner (ADR 0005),
+        // which the template leaves to the app (aspire/README.md).
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<ModuleNameDbContext>().Database.EnsureCreatedAsync();
     }

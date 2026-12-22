@@ -1,7 +1,7 @@
 using Company.Product.Items.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace Company.Product.Items.Storage;
+namespace Company.Product.Storage;
 
 /// <summary>The ModuleName module's own schema; no other module reads its tables (ADR 0005).</summary>
 public sealed class ModuleNameDbContext(DbContextOptions<ModuleNameDbContext> options) : DbContext(options)
