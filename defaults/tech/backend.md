@@ -28,10 +28,10 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 - **Rating:** reviewing (`Microsoft.OpenApi.Kiota`, `Microsoft.Kiota.Bundle`)
 - **Depends on:** [.NET](shared.md#net), [OpenAPI](shared.md#openapi)
-- **Used for:** generating the C# client of an Api from its OpenAPI document, as a build step. Not a
-  default yet: an app that picks it records that in its own ADR.
-- **Why:** [ADR 0009](../arc42/adr/0009-http-api.md) requires a generated client and leaves the
-  generator open.
+- **Used for:** generating a C# client for a consumer outside the app from the Api's OpenAPI document. A
+  client inside the app shares `.Contracts` instead. Not a default yet: an app that picks it records
+  that in its own ADR.
+- **Why:** [ADR 0009](../arc42/adr/0009-http-api.md#clients) leaves the generator for outside clients open.
 
 ## Entity Framework Core
 
@@ -57,7 +57,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
   [source](../../src/JSdotNet.Results/README.md))
 - **Depends on:** [.NET](shared.md#net), [C#](shared.md#c)
 - **Used for:** the `Result` union every handler and domain behaviour returns, with the analyzers
-  `JSRES001` and `JSRES002`.
+  `JSRES001` and `JSRES002`, and `ToResultAsync`, which reads an Api's answer back into one for a typed
+  client.
 - **Why:** [ADR 0007](../arc42/adr/0007-application-layer.md),
   [Building Block: Results](../arc42/building-blocks/results.md).
 

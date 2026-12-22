@@ -32,6 +32,13 @@ The compiler reports a switch that misses the `Failure` arm as CS8509. Make it a
 <WarningsAsErrors>$(WarningsAsErrors);CS8509</WarningsAsErrors>
 ```
 
+## Over HTTP
+
+A typed client over a module's `.Contracts` reads the Api's answer back into the same result:
+`await response.ToResultAsync<SubmitOrderResponse>(ct)` returns the body on success, one validation
+error per message of a 400, and the `code` and `detail` of a 403, 404 or 409 as their error type
+(ADR 0010). Only the BCL is used, so it runs in Blazor WebAssembly.
+
 ## Analyzers
 
 The package carries its Roslyn analyzers, so taking it, or [`JSdotNet.Domain`](https://github.com/JSdotNet/app-defaults/blob/main/src/JSdotNet.Domain/README.md), switches them on:

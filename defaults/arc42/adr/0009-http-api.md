@@ -1,8 +1,8 @@
 ---
 title: "ADR 0009: HTTP API"
-date: 2026-12-21
+date: 2026-12-23
 status: Accepted
-tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, client-generation, kiota, adr, api, endpoints]
+tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, contracts, typed-client, client-generation, kiota, adr, api, endpoints]
 ---
 # ADR 0009: HTTP API
 
@@ -14,7 +14,8 @@ error as Problem Details.
 - One endpoint style and one error shape make every module the same to call.
 - .NET generates OpenAPI and validates input itself, so fewer third-party packages sit on the request
   path.
-- A client generated from the contract breaks at build time, not at run time, when the contract changes.
+- A .NET client in the app shares the module's `.Contracts`, so it breaks at build time, not at run time,
+  when the contract changes. The OpenAPI document serves everyone outside the app.
 
 ## Rejected
 
@@ -23,7 +24,8 @@ error as Problem Details.
 | Controllers | A second endpoint style, with more ceremony per endpoint |
 | The built-in minimal-API validation | It refuses the request before the pipeline does, and loses the rule id |
 | Error bodies of our own | RFC 9457 already defines one that clients understand |
-| Hand-written HTTP clients | They repeat the contract and drift from it |
+| Hand-written models in a client | They repeat the contract and drift from it |
+| A client generated from OpenAPI inside the app | It copies records the client can reference, without their validation attributes |
 
 ## Consequences
 
@@ -74,9 +76,13 @@ An unexpected exception in a handler comes back as a `Failure` with `ErrorType.U
 ([handler pipeline](../building-blocks/handler-pipeline.md#errors)); one outside a handler reaches the
 exception handler. Both become a 500 Problem Details without internals.
 
-**Clients.** Every client, frontend and service-to-service, is generated from the OpenAPI
-document; no hand-written HTTP client duplicates a contract. The generator is the app's choice; the
-candidate under review for the default is rated in [tech/backend](../../tech/backend.md#kiota).
+#### Clients
+
+A .NET client inside the app, the UI or another host's module, calls through a thin typed client over
+the module's `.Contracts`: its records and route constants, with Problem Details read back as a
+`Failure` ([ADR 0010](0010-frontend.md#a-typed-client)). Nothing copies a contract. A client outside the
+app generates from the OpenAPI document; the generator is its choice, and the candidate under review is
+rated in [tech/backend](../../tech/backend.md#kiota).
 
 ### Api
 
@@ -147,7 +153,7 @@ app.Run();
 ```
 
 The schema id is set because OpenAPI names a schema after its type alone. Without it the
-`Command` of every use case becomes one schema, and the generated clients are wrong.
+`Command` of every use case becomes one schema, and a client generated outside the app is wrong.
 
 #### Rules
 

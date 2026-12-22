@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-22T23:16:44Z",
+  "generated": "2026-12-22T23:32:01Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -202,7 +202,7 @@
     {
       "id": "0009-http-api",
       "title": "ADR 0009: HTTP API",
-      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error, 403 for an Error.Forbidden failure and 401 left to the authentication middleware, and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error, 403 for an Error.Forbidden failure and 401 left to the authentication middleware, and clients: a typed client over the module's .Contracts inside the app, a client generated from OpenAPI outside it. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0009-http-api.md",
       "tags": [
@@ -213,6 +213,8 @@
         "problem-details",
         "http",
         "errors",
+        "contracts",
+        "typed-client",
         "client-generation",
         "kiota",
         "adr",
@@ -223,12 +225,14 @@
     {
       "id": "0010-frontend",
       "title": "ADR 0010: Frontend",
-      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog.",
+      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a typed client per module over its .Contracts, sharing the records and validation with the API, styled by the project's design tokens as CSS variables, with a component catalog.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-frontend.md",
       "tags": [
         "frontend",
         "ui",
+        "contracts",
+        "typed-client",
         "blazor",
         "blazor-server",
         "blazor-webassembly",

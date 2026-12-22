@@ -29,7 +29,7 @@ one keeps that one's number with a letter.
 | [0007](adr/0007-application-layer.md) | Application Layer | Accepted | Hand-written CQRS handlers returning a `Result<T>` union, a pipeline per kind of tracing, validation and errors, and a command handler that saves its own unit of work |
 | [0008](adr/0008-messaging.md) | Messaging | Accepted | Domain events handled inside the save; an outbox and integration events only for a `[Durable]` handler; change notices to the screens after the commit |
 | [0009](adr/0009-http-api.md) | HTTP API | Accepted | Minimal APIs mapped in the use case's file, native OpenAPI and Scalar, Problem Details for every error |
-| [0010](adr/0010-frontend.md) | Frontend | Accepted | Blazor components in one Razor Class Library, hosted as server, WebAssembly, static site or MAUI Blazor Hybrid, with a generated OpenAPI client |
+| [0010](adr/0010-frontend.md) | Frontend | Accepted | Blazor components in one Razor Class Library, hosted as server, WebAssembly, static site or MAUI Blazor Hybrid, with a typed client over each module's `.Contracts` |
 | **Cross-cutting concerns** | | | |
 | [0011](adr/0011-security.md) | Security | Accepted | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0012](adr/0012-observability.md) | Observability | Accepted | OpenTelemetry from ServiceDefaults, use cases logged by the pipeline, sampling and caps against the Application Insights limits, alerts from the AppHost that open a GitHub issue |

@@ -127,7 +127,7 @@ flowchart TD
 | Area folder | The aggregate's plural; left out when the module has one area of its own name | `Work/Tasks/` |
 | Use case | A static class and its file, verb first, in `Commands/` or `Queries/` | `SubmitOrder` in `Commands/SubmitOrder.cs` |
 | Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
-| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
+| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts`, with the route constants in `{Module}Routes` | `SubmitOrderCommand`, `OrdersRoutes.Submit` |
 | Spec interface | `I{Verb}{Aggregate}{Rest}Spec` in `Contracts`, from the member that takes it | `Order.AddLine` takes `IAddOrderLineSpec` |
 | Ports to storage | `I{Aggregate}Repository` for commands and `I{Module}UnitOfWork` for the save; a query takes `IReadOnly<T>` from `JSdotNet.UnitOfWork` | `IOrderRepository`, `IOrdersUnitOfWork`, `IReadOnly<Order>` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
@@ -299,9 +299,9 @@ injects `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`
 façade or service port sits in front of a handler.
 
 - A call to another module needs both modules registered in that host. Modules with a host each
-  use integration events or the generated client (ADR 0008, 0009).
-- The apps under `src/App/` run in their own process and use the generated client
-  ([ADR 0010](0010-frontend.md)).
+  use integration events or the typed client over the other module's `.Contracts` (ADR 0008, 0009).
+- The apps under `src/App/` run in their own process and use a typed client over each module's
+  `.Contracts` ([ADR 0010](0010-frontend.md#a-typed-client)).
 - Every one of them goes through the same [handler pipeline](../building-blocks/handler-pipeline.md),
   which checks the attributes on the command. No caller validates it first.
 
