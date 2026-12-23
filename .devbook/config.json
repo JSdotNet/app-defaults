@@ -3,7 +3,7 @@
   "components": {
     "devbook": {
       "pluginVersion": "1.49.0",
-      "contractVersion": 47,
+      "contractVersion": 48,
       "adopted": [
         "arc42",
         "tech",
@@ -21,32 +21,32 @@
       "materialized": {
         ".agents/rules/devbook-ai.md": {
           "from": "1.49.0",
-          "hash": "sha256:a7dda8b0251c96b0f54eba3b3e8ecf8e26cd5c916ddc10cf8029efd88e37aaad",
+          "hash": "sha256:ecd35f20172107fbbe9c987086614af462de07f5215af412de13e20c2c61cc8b",
           "managed": true
         },
         ".agents/rules/devbook-arc42.md": {
-          "from": "1.43.0",
-          "hash": "sha256:03cd594a30a8c08cbd4dfae405a298edc946585b1d90a7f87b1b34f7c128fa96",
+          "from": "1.49.0",
+          "hash": "sha256:4846f00b0d171d193c7feaaab6a42a830d6248b7236771adf6f0fe5177fd8aa3",
           "managed": true
         },
         ".agents/rules/devbook-chapter-metadata.md": {
           "from": "1.49.0",
-          "hash": "sha256:9ac2b7af86dadeacf2ece1280d9c9ac8b6262d0e5fde5546d3cd356545949096",
+          "hash": "sha256:d295f8879fb01c1825c1597ec3ff07f223eb1200c93551a13055500647b9f1f5",
           "managed": true
         },
         ".agents/rules/devbook-naming.md": {
-          "from": "1.41.0",
-          "hash": "sha256:d5c173366c77a20425822aeeeda3246727aca0240949e815d761693dcb99a47a",
+          "from": "1.49.0",
+          "hash": "sha256:40c6f9a087611718b577fbc5d3d738c02be03c1381b681add581eec49af9596b",
           "managed": true
         },
         ".agents/rules/devbook-tech.md": {
-          "from": "1.41.0",
-          "hash": "sha256:839862e4265b9489f394e98be558367d8e8fe8940713606934e05fd226c58b2f",
+          "from": "1.49.0",
+          "hash": "sha256:8ffdf42a7d9e13c4bb2bf69b922ed22664072ed1da7b75c81c8069acdb996e80",
           "managed": true
         },
         ".agents/rules/devbook-writing.md": {
-          "from": "1.43.0",
-          "hash": "sha256:7201f46cc9d457efee31644518c795c9afcc03000b55b85b3b710f9601e180e5",
+          "from": "1.49.0",
+          "hash": "sha256:6e172b30aab8ffb7187979e824ed80543273efe2a3cdcf1322d82d76e8d0f94d",
           "managed": true
         },
         ".agents/skills/c4-code.md": {
@@ -131,7 +131,7 @@
         },
         ".devbook/_tools/devbook-meta": {
           "from": "1.49.0",
-          "hash": "sha256:209f9621d4e942b5e03007b9072f538f219c3898de0e9b48e5f5da0f188de862",
+          "hash": "sha256:1020749282d3b547853c866c5a1a893883e9e8bb996249f6b4c11aa393e25be2",
           "managed": true
         },
         ".devbook/_tools/devbook-tech": {
@@ -205,8 +205,8 @@
           "managed": true
         },
         "AGENTS.md#devbook": {
-          "from": "1.41.0",
-          "hash": "sha256:5f1cc7a15bdd619b0c50c9f369106d28ffca68796d0a8cc44694db84d3f770f5",
+          "from": "1.49.0",
+          "hash": "sha256:d6c8f39c6edb5d0557240bfef0c89cb0c40f733eece086383f3d1859e31c7b2c",
           "managed": true
         },
         "CLAUDE.md": {
@@ -227,6 +227,36 @@
         ".github/instructions/devbook-code-comments.instructions.md": {
           "from": "1.49.0",
           "hash": "sha256:9a50f0345065450e7abb74ed1f4e5f398fc93fc0e6f302c85b3bb4b029ce70a0",
+          "managed": true
+        },
+        ".agents/rules/devbook-chapter-fields.md": {
+          "from": "1.49.0",
+          "hash": "sha256:3d59d683ec7401b73a77dc15295a2fe2f9ea2c630452c29eef85e122a79dd970",
+          "managed": true
+        },
+        ".agents/rules/devbook-chapter-tests.md": {
+          "from": "1.49.0",
+          "hash": "sha256:91a32313a31be27f8daadadad2f7509d8f23b814ed366c8855421bd0bf126192",
+          "managed": true
+        },
+        ".claude/rules/devbook-chapter-fields.md": {
+          "from": "1.49.0",
+          "hash": "sha256:0ba3ea87e5e29768e43ba1c64eb22d31ec2ff4b0fb339b81470175968f74f439",
+          "managed": true
+        },
+        ".claude/rules/devbook-chapter-tests.md": {
+          "from": "1.49.0",
+          "hash": "sha256:38974241bb1e4dfd8166410ba175bd9af2c34c9c07c0509d48c71db8c36cd217",
+          "managed": true
+        },
+        ".github/instructions/devbook-chapter-fields.instructions.md": {
+          "from": "1.49.0",
+          "hash": "sha256:a1de96cde01643151a71e5b6ad3a7da62137a6087a9a4b11c493a972c0b0459b",
+          "managed": true
+        },
+        ".github/instructions/devbook-chapter-tests.instructions.md": {
+          "from": "1.49.0",
+          "hash": "sha256:c830fe1480cffd317fd6311a0ce4b1d181fc27a0d9d9d87f98e08bae1cd6e800",
           "managed": true
         }
       },
@@ -338,6 +368,10 @@
         {
           "id": "047-evidence-folder",
           "applied": "2026-12-15"
+        },
+        {
+          "id": "048-update-is-init",
+          "applied": "2026-12-23"
         }
       ]
     },
