@@ -2,7 +2,7 @@
 title: "ADR 0012: Observability"
 date: 2026-12-23
 status: Accepted
-tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr]
+tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr, imetrics, meter-factory, custom-metrics]
 ---
 # ADR 0012: Observability
 
@@ -71,7 +71,8 @@ app.MapDefaultEndpoints();      // /health and /alive
 |---|---|
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
-| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork` |
+| Metrics classes | `IMetrics` and `AddMetrics<T>()`, below |
+| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork`, also as a meter for `OutboxMetrics` |
 | Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | The standard handler on every `HttpClient` ([ADR 0013](0013-resilience.md)) |
@@ -82,6 +83,44 @@ app.MapDefaultEndpoints();      // /health and /alive
 - Services never configure exporters, health endpoints or HTTP resilience themselves.
 - Nothing domain-specific goes in this project; it references no module.
 
+### Metrics
+
+A module's own measurements sit in one metrics class per area, never in the code that measures:
+
+```csharp
+// Company.Product.Identity/Sessions/SessionMetrics.cs
+public sealed class SessionMetrics : IMetrics
+{
+    public const string MeterName = "Company.Product.Identity.Sessions";
+
+    private readonly Counter<long> _signedIn;
+
+    public SessionMetrics(IMeterFactory meters, IServiceScopeFactory scopes)
+    {
+        var meter = meters.Create(MeterName);
+        _signedIn = meter.CreateCounter<long>("identity.sessions.signed_in", description: "Sign-ins");
+        meter.CreateObservableGauge("identity.sessions.active", () => ActiveSessions(scopes),
+            description: "Sessions not yet ended");   // read on each collection, in a scope of its own
+    }
+
+    public void SignedIn(string method) => _signedIn.Add(1, new KeyValuePair<string, object?>("method", method));
+}
+
+builder.Services.AddMetrics<SessionMetrics>();   // in AddIdentityModule
+```
+
+- The class creates its `Meter` from `IMeterFactory` and every instrument once, in its constructor; a
+  caller injects it and calls a method named for what happened, never an instrument.
+- `MeterName` starts with `Company.Product`, so ServiceDefaults exports it with no registration of its
+  own; an instrument is named `{module}.{area}.{measure}`, lowercase with dots.
+- `AddMetrics<T>()` registers the class as a singleton and creates it when the host starts, so an
+  observable instrument reports from the first collection, before anything injects it.
+- An observable instrument opens its own scope for what it reads; it never holds a scoped service.
+- The packages follow the same pattern: `OutboxMetrics` in `JSdotNet.UnitOfWork` measures the outbox
+  ([Unit of Work and Outbox](../building-blocks/unit-of-work-and-outbox.md#durable-event-handlers)).
+- A count that alerts or a dashboard reads is a metric, never a log line counted by a query: metrics are
+  never sampled.
+
 ### Limits
 
 Application Insights has [service limits](https://learn.microsoft.com/azure/azure-monitor/fundamentals/service-limits#application-insights)
@@ -91,7 +130,7 @@ per second, a maximum item size, and truncated messages and property values. The
 | Limit | The default |
 |---|---|
 | Volume | Traces are sampled at the source by the Azure Monitor exporter, rate-limited per environment; metrics are never sampled, and logs follow the sampling of their trace |
-| Daily cap | Set on the Log Analytics workspace by `AddMonitoring`, per environment, above the normal volume; a cap reached is an alert, because the rest of that day is blind |
+| Daily cap | **The cost guard.** `AddMonitoring` sets the same daily cap on Application Insights and on its Log Analytics workspace, per environment, above the normal volume, so a flood of telemetry stops ingesting instead of running up the bill. A cap reached is an alert, because the rest of that day is blind |
 | Logs | `Information` and up in production; `Debug` is never exported from a deployed app |
 | Item size | No request or response body and no large payload in a log or span attribute; an id points to it |
 | Retention | Set on the workspace per environment; what must outlive it is exported, not kept by raising it |

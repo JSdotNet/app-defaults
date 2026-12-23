@@ -1,8 +1,8 @@
 ---
 title: "ADR 0005a: Shared Transaction Across Modules"
-date: 2026-12-22
+date: 2026-12-23
 status: Proposed
-tags: [persistence, ef-core, transactions, unit-of-work, modules, schema-per-module, cross-module, read-model, no-tracking, read-only, jsdotnet-unitofwork, adr]
+tags: [persistence, ef-core, transactions, unit-of-work, modules, schema-per-module, cross-module, jsdotnet-unitofwork, adr]
 ---
 # ADR 0005a: Shared Transaction Across Modules
 
@@ -10,7 +10,7 @@ tags: [persistence, ef-core, transactions, unit-of-work, modules, schema-per-mod
 transaction.** Where a module keeps its data decides how another module changes it, and both ways exist
 in one app at once. Modules in the host's database, a schema each, commit a step across them in one
 transaction, with no outbox and no broker in between. A module with a database or host of its own keeps
-ADR 0005's way: a durable handler and its command. Queries read through a read-only `DbContext`.
+ADR 0005's way: a durable handler and its command.
 
 ## Why
 
@@ -21,7 +21,6 @@ ADR 0005's way: a durable handler and its command. Queries read through a read-o
 - A module that needs a database of its own still gets one; only that module pays for the durable way.
 - A schema per module keeps each module's tables its own, so the boundary ADR 0005 draws still holds
   in the database.
-- A read that cannot write, and tracks nothing, is cheaper and cannot change data by accident.
 
 ## Rejected
 
@@ -29,7 +28,6 @@ ADR 0005's way: a durable handler and its command. Queries read through a read-o
 |---|---|
 | A distributed transaction (`TransactionScope` across databases) | Needs a transaction coordinator that not every database or host offers, and hides the cost of a split |
 | One `DbContext` for every module | One model couples every module's mapping and migrations |
-| `AsNoTracking()` per query instead of a read-only context | A forgotten call tracks, and nothing stops a read port from saving |
 
 ## Consequences
 
@@ -39,13 +37,12 @@ ADR 0005's way: a durable handler and its command. Queries read through a read-o
   that module takes part through a durable handler.
 - A transaction across modules holds locks in several schemas, so it stays as short as a single
   module's: no remote call and no file write inside it ([ADR 0005](0005-persistence.md#inside-the-transaction)).
-- Each module carries two `DbContext` types, one that writes and one that only reads, over one model.
 - The unit of work and its transaction come from `JSdotNet.UnitOfWork`, beside the pipeline's
   `JSdotNet.Handlers`.
 
 ## How to apply
 
-When accepted, it replaces "modules never share one" transaction and the read port's `DbContext` in
+When accepted, it replaces "modules never share one" transaction in
 [ADR 0005](0005-persistence.md#how-to-apply); the durable way stays for the modules it names below. The
 [unit of work](../building-blocks/unit-of-work-and-outbox.md#a-transaction-across-handlers) and the
 [handler pipeline's query rules](../building-blocks/handler-pipeline.md#query-rules) change with it.
@@ -114,26 +111,6 @@ public async Task<Result> SaveChangesAsync(CancellationToken ct)
   did not commit leaves nothing tracked: every module that took part starts from a clean change tracker.
 - Change notices of every module wait for the outer commit.
 
-### Read side
-
-A command loads the whole aggregate through its repository. A query projects straight to its
-`Response` through a read port, over a read-only context:
-
-```csharp
-// Company.Product.Orders/Storage/OrdersReadDbContext.cs
-internal sealed class OrdersReadDbContext(DbContextOptions<OrdersReadDbContext> options)
-    : ReadOnlyDbContext(options) // JSdotNet.UnitOfWork: tracks nothing, throws on every save
-{
-    public IQueryable<Order> Orders => Set<Order>();
-
-    protected override void OnModelCreating(ModelBuilder model) => OrdersModel.Configure(model); // one model, two contexts
-}
-```
-
-- A read port takes the `{Module}ReadDbContext`, never the module's writing `DbContext`; an
-  architecture test holds it.
-- Migrations come from the writing `DbContext` only.
-
 ### Rules
 
 - A step across modules is a command handler of the module that owns it, inside its unit of work's
@@ -142,7 +119,6 @@ internal sealed class OrdersReadDbContext(DbContextOptions<OrdersReadDbContext> 
 - No module reads another module's schema; a step changes another module through its command.
 - A module with its own database or host takes part through a durable handler, never the shared
   transaction.
-- A query reads through a read port over `{Module}ReadDbContext`.
 - An integration test per step makes the last module refuse and finds nothing of the earlier ones.
 
 ### Further reading

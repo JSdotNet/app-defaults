@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Text.Json;
 using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
@@ -21,6 +22,9 @@ public sealed record OutboxMessage
     /// <summary>The domain event as JSON.</summary>
     public required string Payload { get; init; }
 
+    /// <summary>When the command's save wrote the row; the age of the oldest pending row is measured from it.</summary>
+    public DateTimeOffset WrittenAt { get; init; }
+
     /// <summary>When the next attempt is due; empty once the dispatcher gave up.</summary>
     public DateTimeOffset? DueAt { get; init; }
 
@@ -29,6 +33,12 @@ public sealed record OutboxMessage
 
     /// <summary>The error id of the last failed attempt.</summary>
     public string? LastError { get; init; }
+
+    /// <summary>
+    /// The W3C trace id of the command that wrote the row (<c>Activity.Current?.Id</c>), so the durable handler's
+    /// trace links back to it; empty when nothing traced the command.
+    /// </summary>
+    public string? TraceParent { get; init; }
 }
 
 /// <summary>A module's outbox, implemented over its own DbContext (ADR 0008).</summary>
@@ -56,6 +66,11 @@ public interface IOutbox
     /// <param name="ct">Cancels the call.</param>
     /// <returns>False when that was the last attempt.</returns>
     Task<bool> RetryAsync(OutboxMessage message, string error, CancellationToken ct);
+
+    /// <summary>The handler's rows not yet completed or given up on, for <see cref="OutboxMetrics"/>.</summary>
+    /// <param name="handler">The durable handler's type.</param>
+    /// <param name="ct">Cancels the read.</param>
+    Task<OutboxBacklog> BacklogAsync(Type handler, CancellationToken ct);
 }
 
 /// <summary>A registered <see cref="DurableAttribute"/> handler.</summary>
@@ -110,6 +125,7 @@ public static class EventHandlers
                 $"{typeof(TUnitOfWork).Name} needs an outbox for {durable[0].Implementation.Name}.");
         }
 
+        services.TryAddSingleton(provider => new OutboxMetrics(provider.GetService<IMeterFactory>()));
         services.AddHostedService(provider =>
             ActivatorUtilities.CreateInstance<OutboxDispatcher<TUnitOfWork>>(provider, [durable]));
         return services;
@@ -118,7 +134,7 @@ public static class EventHandlers
 
 /// <summary>Runs each durable handler on its outbox rows, one loop per handler, until the host stops.</summary>
 internal sealed class OutboxDispatcher<TUnitOfWork>(
-    DurableHandler[] handlers, IServiceScopeFactory scopes, TimeProvider time,
+    DurableHandler[] handlers, IServiceScopeFactory scopes, TimeProvider time, OutboxMetrics metrics,
     ILogger<OutboxDispatcher<TUnitOfWork>> logger)
     : BackgroundService
     where TUnitOfWork : class, IUnitOfWork
@@ -126,6 +142,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
     internal static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
     internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
     internal static readonly TimeSpan Lease = 2 * Timeout; // a handler is cancelled before its lease ends
+    internal static readonly TimeSpan BacklogInterval = TimeSpan.FromSeconds(15); // one count query per handler at most this often
 
     // One loop per handler, so a slow or failing one holds up no other.
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
@@ -134,6 +151,7 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
     private async Task RunAsync(DurableHandler handler, CancellationToken ct)
     {
         using var timer = new PeriodicTimer(Interval, time);
+        var backlogReadAt = DateTimeOffset.MinValue;
         try
         {
             do
@@ -147,6 +165,12 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
                         completed = await DispatchNextAsync(handler, ct);
                     }
                     while (completed);
+
+                    if (time.GetUtcNow() - backlogReadAt >= BacklogInterval)
+                    {
+                        await RecordBacklogAsync(handler, ct);
+                        backlogReadAt = time.GetUtcNow();
+                    }
                 }
                 catch (Exception exception) when (!ct.IsCancellationRequested)
                 {
@@ -161,6 +185,14 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
         }
     }
 
+    /// <summary>Records what the outbox still holds for the handler.</summary>
+    internal async Task RecordBacklogAsync(DurableHandler handler, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var outbox = ((IOutboxUnitOfWork)scope.ServiceProvider.GetRequiredService<TUnitOfWork>()).Outbox;
+        metrics.Backlog(handler.Implementation.Name, await outbox.BacklogAsync(handler.Implementation, ct), time.GetUtcNow());
+    }
+
     /// <summary>Claims and runs the handler's next due row.</summary>
     /// <returns>True when a row completed, so the next may be due at once.</returns>
     internal async Task<bool> DispatchNextAsync(DurableHandler handler, CancellationToken ct)
@@ -172,16 +204,30 @@ internal sealed class OutboxDispatcher<TUnitOfWork>(
             return false;
         }
 
-        using var activity = UnitOfWorkTelemetry.ActivitySource.StartActivity(handler.Implementation.Name);
-        if (await HandleAsync(handler, message, ct) is not { } error)
+        // A new trace per attempt, linked to the command that wrote the row: the two are correlated, not nested.
+        IEnumerable<ActivityLink>? links = ActivityContext.TryParse(message.TraceParent, null, out var written)
+            ? [new ActivityLink(written)]
+            : null;
+        using var activity = UnitOfWorkTelemetry.ActivitySource.StartActivity(
+            ActivityKind.Consumer, parentContext: default, links: links, name: handler.Implementation.Name);
+        var started = time.GetTimestamp();
+        var error = await HandleAsync(handler, message, ct);
+        var elapsed = time.GetElapsedTime(started);
+        if (error is null)
         {
             await outbox.CompleteAsync(message, ct);
+            metrics.Handled(handler.Implementation.Name, OutboxMetrics.Completed, elapsed);
             return true;
         }
 
         activity?.SetStatus(ActivityStatusCode.Error, error);
-        if (!await outbox.RetryAsync(message, error, ct))
+        if (await outbox.RetryAsync(message, error, ct))
         {
+            metrics.Handled(handler.Implementation.Name, OutboxMetrics.Retried, elapsed);
+        }
+        else
+        {
+            metrics.Handled(handler.Implementation.Name, OutboxMetrics.GaveUp, elapsed);
             UnitOfWorkTelemetry.GaveUp(logger, handler.Implementation.Name, message.Id, error);
         }
 

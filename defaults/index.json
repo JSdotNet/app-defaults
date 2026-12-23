@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-22T23:00:25Z",
+  "generated": "2026-12-23T00:58:53Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -88,7 +88,7 @@
     {
       "id": "0005-persistence",
       "title": "ADR 0005: Persistence",
-      "description": "Prescribes EF Core under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, repositories that load and add while the command handler saves its unit of work in one transaction, and queries that project through a read port. It carries the storage shell: layout, mapping, repository and read port.",
+      "description": "Prescribes EF Core under a module's Storage/ folder, a separate Data.{Provider} project only when two hosts with different technology share the domain, a concurrency token per aggregate, migrations through an AppHost runner, fix-forward after migration, repositories that load and add while the command handler saves its unit of work in one transaction, and queries that project from a generic IReadOnly<T> over a read-only, no-tracking DbContext. It carries the storage shell: layout, mapping, repository and the read side.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005-persistence.md",
       "tags": [
@@ -108,7 +108,7 @@
     {
       "id": "0005a-shared-transaction-across-modules",
       "title": "ADR 0005a: Shared Transaction Across Modules",
-      "description": "Proposes that modules in the host's database, a schema each, commit a step across them in one shared transaction from JSdotNet.UnitOfWork, while a module with a database of its own keeps the durable handler, and that queries read through a read-only, no-tracking DbContext.",
+      "description": "Proposes that modules in the host's database, a schema each, commit a step across them in one shared transaction from JSdotNet.UnitOfWork, while a module with a database of its own keeps the durable handler.",
       "category": "adrs",
       "relativePath": "arc42/adr/0005a-shared-transaction-across-modules.md",
       "tags": [
@@ -119,9 +119,6 @@
         "modules",
         "schema-per-module",
         "cross-module",
-        "read-model",
-        "no-tracking",
-        "read-only",
         "jsdotnet-unitofwork",
         "adr"
       ]
@@ -205,7 +202,7 @@
     {
       "id": "0009-http-api",
       "title": "ADR 0009: HTTP API",
-      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error, 403 for an Error.Forbidden failure and 401 left to the authentication middleware, and clients generated from OpenAPI. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
+      "description": "Prescribes Minimal APIs mapped in the file of their use case, OpenAPI 3.2 with Scalar, validation left to the handler pipeline, 200, 201, 204 or 202 for a success, Problem Details for every error, 403 for an Error.Forbidden failure and 401 left to the authentication middleware, and clients: a typed client over the module's .Contracts inside the app, a client generated from OpenAPI outside it. It carries the Api project shell: an endpoint, schema ids and Program.cs.",
       "category": "adrs",
       "relativePath": "arc42/adr/0009-http-api.md",
       "tags": [
@@ -216,6 +213,8 @@
         "problem-details",
         "http",
         "errors",
+        "contracts",
+        "typed-client",
         "client-generation",
         "kiota",
         "adr",
@@ -226,12 +225,14 @@
     {
       "id": "0010-frontend",
       "title": "ADR 0010: Frontend",
-      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a generated OpenAPI client, styled by the project's design tokens as CSS variables, with a component catalog.",
+      "description": "Builds the UI in Blazor: one Razor Class Library of components hosted in the pattern the users need — a Blazor Web App rendered on the server, in WebAssembly or in both (Auto), a static site, or .NET MAUI Blazor Hybrid for desktop and phone — each an Aspire resource, calling the API through a typed client per module over its .Contracts, sharing the records and validation with the API, styled by the project's design tokens as CSS variables, with a component catalog.",
       "category": "adrs",
       "relativePath": "arc42/adr/0010-frontend.md",
       "tags": [
         "frontend",
         "ui",
+        "contracts",
+        "typed-client",
         "blazor",
         "blazor-server",
         "blazor-webassembly",
@@ -276,7 +277,7 @@
     {
       "id": "0012-observability",
       "title": "ADR 0012: Observability",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, sampling, daily caps and retention against Application Insights limits, and Application Insights with its caps and six Azure Monitor alert rules added by AddMonitoring from the shared hosting integration that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, a module's own measurements in one IMetrics class per area registered with AddMetrics, sampling, retention and the Application Insights daily cap as the cost guard, and Application Insights with its caps and six Azure Monitor alert rules added by AddMonitoring from the shared hosting integration that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
       "relativePath": "arc42/adr/0012-observability.md",
       "tags": [
@@ -290,13 +291,16 @@
         "alerts",
         "health-checks",
         "aspire",
-        "adr"
+        "adr",
+        "imetrics",
+        "meter-factory",
+        "custom-metrics"
       ]
     },
     {
       "id": "0013-resilience",
       "title": "ADR 0013: Resilience",
-      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, and no retry loops in handlers or domain code.",
+      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, no retry loops in handlers or domain code, and the answer to each of the eight fallacies of distributed computing: delivery through the outbox and idempotency keys, and correlation through W3C trace context that an outbox row carries to its durable handler.",
       "category": "adrs",
       "relativePath": "arc42/adr/0013-resilience.md",
       "tags": [
@@ -306,6 +310,12 @@
         "retries",
         "circuit-breaker",
         "service-defaults",
+        "fallacies-of-distributed-computing",
+        "outbox",
+        "inbox",
+        "idempotency",
+        "correlation",
+        "trace-context",
         "adr"
       ]
     },
@@ -390,7 +400,7 @@
     {
       "id": "0017-agents-in-applications",
       "title": "ADR 0017: Agents in Applications",
-      "description": "Prescribes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",
+      "description": "Proposes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",
       "category": "adrs",
       "relativePath": "arc42/adr/0017-agents-in-applications.md",
       "tags": [
@@ -406,26 +416,6 @@
         "opentelemetry",
         "genai",
         "aspire",
-        "adr"
-      ]
-    },
-    {
-      "id": "0018-agent-ready-repository",
-      "title": "ADR 0018: Agent-Ready Repository",
-      "description": "Prescribes one AGENTS.md wrapped per host with path-scoped rules, Aspire skills from aspire agent init used CLI first, dotnet/skills, and an .mcp.json that runs the jsdotnet-app-defaults server through dnx.",
-      "category": "adrs",
-      "relativePath": "arc42/adr/0018-agent-ready-repository.md",
-      "tags": [
-        "agents",
-        "agents-md",
-        "instructions",
-        "rules",
-        "skills",
-        "aspire-cli",
-        "mcp",
-        "dnx",
-        "claude-code",
-        "copilot",
         "adr"
       ]
     },
@@ -665,7 +655,7 @@
     {
       "id": "unit-of-work-and-outbox",
       "title": "Building Block: Unit of Work and Outbox",
-      "description": "Describes the JSdotNet.UnitOfWork package: the unit of work a command handler saves once, the transaction across handlers of one module and the proposed shared transaction across modules, the in-process domain event handlers and their rules, and the outbox with its background dispatcher for [Durable] handlers.",
+      "description": "Describes the JSdotNet.UnitOfWork package: the unit of work a command handler saves once, the transaction across handlers of one module and the proposed shared transaction across modules, the in-process domain event handlers and their rules, and the outbox with its background dispatcher for [Durable] handlers, and OutboxMetrics: rows handled by outcome, their duration, and the backlog's size and oldest age.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/unit-of-work-and-outbox.md",
       "tags": [
@@ -678,7 +668,9 @@
         "durable",
         "dispatcher",
         "jsdotnet-unitofwork",
-        "nuget"
+        "nuget",
+        "metrics",
+        "outbox-metrics"
       ]
     },
     {
@@ -750,7 +742,7 @@
     {
       "id": "copilot-instruction-file-setup",
       "title": "Instruction-File Setup: One AGENTS.md, Wrapped per Host",
-      "description": "Prescribes one root AGENTS.md as the only authored instruction file, CLAUDE.md as an @AGENTS.md import and .github/copilot-instructions.md as a one-sentence pointer, path-scoped rules authored once under .agents/rules/ with a wrapper per host, MCP-first selection with disclosed fallback, and the migration from a Copilot-only file.",
+      "description": "Prescribes one root AGENTS.md as the only authored instruction file, CLAUDE.md as an @AGENTS.md import and .github/copilot-instructions.md as a one-sentence pointer, path-scoped rules authored once under .agents/rules/ with a wrapper per host, MCP-first selection with disclosed fallback, agent skills (devbook for the instruction files, Aspire CLI first, dotnet/skills installed, never copied), and the migration from a Copilot-only file.",
       "category": "ai",
       "relativePath": "ai/copilot-instruction-file-setup.md",
       "tags": [
@@ -761,7 +753,10 @@
         "path-scoped-rules",
         "mcp",
         "routing",
-        "recommendations"
+        "recommendations",
+        "aspire-cli",
+        "agent-skills",
+        "devbook"
       ]
     },
     {

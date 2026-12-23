@@ -127,9 +127,9 @@ flowchart TD
 | Area folder | The aggregate's plural; left out when the module has one area of its own name | `Work/Tasks/` |
 | Use case | A static class and its file, verb first, in `Commands/` or `Queries/` | `SubmitOrder` in `Commands/SubmitOrder.cs` |
 | Inside a use case | `Command` or `Query`, `Response`, `Handler`, `Tool` | `SubmitOrder.Command` |
-| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts` | `SubmitOrderCommand` |
+| Command sent by other code | `{UseCase}Command` and `{UseCase}Response` in `Contracts`, with the route constants in `{Module}Routes` | `SubmitOrderCommand`, `OrdersRoutes.Submit` |
 | Spec interface | `I{Verb}{Aggregate}{Rest}Spec` in `Contracts`, from the member that takes it | `Order.AddLine` takes `IAddOrderLineSpec` |
-| Ports to storage | `I{Aggregate}Repository` for commands, `I{Aggregate}Reads` for queries, `I{Module}UnitOfWork` for the save | `IOrderRepository`, `IOrderReads`, `IOrdersUnitOfWork` |
+| Ports to storage | `I{Aggregate}Repository` for commands and `I{Module}UnitOfWork` for the save; a query takes `IReadOnly<T>` from `JSdotNet.UnitOfWork` | `IOrderRepository`, `IOrdersUnitOfWork`, `IReadOnly<Order>` |
 | Module registration | `Add{Module}Module` | `AddOrdersModule` |
 | Endpoint mapping | `Map{UseCase}` on the use-case class | `MapSubmitOrder` |
 | Test project | `{Project}.UnitTests` / `.IntegrationTests` | `Company.Product.Orders.UnitTests` |
@@ -145,7 +145,7 @@ its storage and its public contract.
 
 | Project | Holds | References |
 |---|---|---|
-| `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository and read ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
+| `Company.Product.{Module}` | Domain model, use cases with their endpoints, repository ports, storage, module registration | `Contracts`, `Core`, `ServiceDefaults`, `IntegrationEvents`, other modules' `Contracts` |
 | `Company.Product.{Module}.Contracts` | The commands and queries other code sends, `I…Spec` interfaces and wire records, nothing else | Framework and `Microsoft.Extensions.Validation` only |
 
 The [Api](0009-http-api.md#api) hosts the module. The module is a class library that maps endpoints;
@@ -166,7 +166,6 @@ src/Orders/
 │   │   └── SubmitOrder.cs
 │   ├── Queries/                      # one file per use case that only reads
 │   │   └── GetOrderById.cs
-│   ├── IOrderReads.cs                # port for queries, implemented in Storage/
 │   ├── IOrderRepository.cs           # port for commands, implemented in Storage/
 │   ├── IOrdersUnitOfWork.cs          # the save a command handler ends with, implemented in Storage/
 │   ├── OrdersTelemetry.cs            # ActivitySource and Meter for the module
@@ -300,9 +299,9 @@ injects `ICommandHandler<TCommand, TResult>` or `IQueryHandler<TQuery, TResult>`
 façade or service port sits in front of a handler.
 
 - A call to another module needs both modules registered in that host. Modules with a host each
-  use integration events or the generated client (ADR 0008, 0009).
-- The apps under `src/App/` run in their own process and use the generated client
-  ([ADR 0010](0010-frontend.md)).
+  use integration events or the typed client over the other module's `.Contracts` (ADR 0008, 0009).
+- The apps under `src/App/` run in their own process and use a typed client over each module's
+  `.Contracts` ([ADR 0010](0010-frontend.md#a-typed-client)).
 - Every one of them goes through the same [handler pipeline](../building-blocks/handler-pipeline.md),
   which checks the attributes on the command. No caller validates it first.
 
@@ -328,7 +327,7 @@ public static class OrdersModule
     public static IServiceCollection AddOrdersModule(this IServiceCollection services) => services
         .AddValidation() // generated per assembly, so the module that holds the commands calls it
         .AddScoped<IOrderRepository, OrderRepository>()
-        .AddScoped<IOrderReads, OrderReads>()
+        .AddReadOnly<OrdersReadDbContext>() // IReadOnly<T> for the queries
         .AddScoped<IOrdersUnitOfWork, OrdersUnitOfWork>()
         .AddHandlers(handlers => handlers
             .AddScoped<ICommandHandler<AddOrderLine.Command, AddOrderLine.Response>, AddOrderLine.Handler>()
@@ -373,15 +372,16 @@ which is `Contracts`, so `Contracts` carries no `<Description>` of its own.
 - A use-case class holds one handler. Its endpoint and its tool call that handler and no
   other; no mediator.
 - A command handler loads and adds through a repository and saves through its module's unit of work.
-  A query handler reads through a read port
+  A query handler projects from `IReadOnly<T>`
   ([ADR 0005](0005-persistence.md#read-side)).
 - A `Response` never carries a domain or EF Core type, and no use case returns another's.
 - `.Contracts` holds commands, queries and their responses, specs and wire records; no service
   interface and no logic besides its `AddValidation()` call.
 - Nothing under `Domain/` uses EF Core, ASP.NET Core, MCP, `Storage/` or a use case. Only
-  `Storage/`, or the data project that replaces it, uses EF Core.
+  `Storage/`, or the data project that replaces it, configures or saves through EF Core; a query under
+  `Queries/` uses its query operators on `IReadOnly<T>` and nothing else of it.
 - One `Add{Module}Module` registers every handler of the module under its interface, inside
-  `AddHandlers`, with its repositories, read ports and unit of work.
+  `AddHandlers`, with its repositories, unit of work and read-only context.
 - The module emits its own traces and metrics through one `ActivitySource` and `Meter`
   named after it (ADR 0012).
 - Every production project except `Contracts` has a `<Description>`; the main project has

@@ -38,7 +38,7 @@ flowchart LR
 | Module | One business capability: its domain, use cases, storage and contract | [ADR 0004 Module](adr/0004-solution-structure.md#module) |
 | Domain model | Aggregates, entities and value objects that guard the invariants | [ADR 0006](adr/0006-domain-layer.md), [08 Domain model](08-crosscutting-concepts.md#domain-model) |
 | Api | The module's host: its route group, policies, Problem Details, OpenAPI | [ADR 0009 Api](adr/0009-http-api.md#api) |
-| Storage | EF Core persistence of one module: repositories, read ports, migrations and the unit of work | [ADR 0005 Data provider](adr/0005-persistence.md#data-provider) |
+| Storage | EF Core persistence of one module: repositories, the read-only context, migrations and the unit of work | [ADR 0005 Data provider](adr/0005-persistence.md#data-provider) |
 | Outbox | The module's outbox table, only with a `[Durable]` handler; the dispatcher comes from [Unit of Work and Outbox](building-blocks/unit-of-work-and-outbox.md#durable-event-handlers) | [ADR 0008 Outbox](adr/0008-messaging.md#outbox) |
 | AppHost | The Aspire model of every resource, locally and in Azure | [ADR 0003 AppHost](adr/0003-aspire-configuration-and-infrastructure.md#apphost) |
 | ServiceDefaults | Telemetry, health checks, service discovery and resilience for every service | [ADR 0012 ServiceDefaults](adr/0012-observability.md#servicedefaults) |

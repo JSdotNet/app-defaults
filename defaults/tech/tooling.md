@@ -17,7 +17,7 @@ layers: [technology-graph.md](technology-graph.md).
   `Aspire.Hosting.Dotnet`, projects added with `AddDotnetProject`), local orchestration, the
   dashboard, `aspire publish` and `aspire deploy`, and the agent skills from `aspire agent init`.
 - **Why:** [ADR 0003](../arc42/adr/0003-aspire-configuration-and-infrastructure.md),
-  [ADR 0018](../arc42/adr/0018-agent-ready-repository.md).
+  [Instruction-File Setup](../ai/copilot-instruction-file-setup.md#agent-skills).
 
 ## Aspire.AppHost.Sdk and AddProject
 

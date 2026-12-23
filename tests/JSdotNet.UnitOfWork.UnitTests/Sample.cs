@@ -61,6 +61,10 @@ public sealed class FakeOutbox : IOutbox
         Retried.Add((message, error));
         return Task.FromResult(RetryAgain);
     }
+
+    public OutboxBacklog Backlog { get; set; } = new(0, null);
+
+    public Task<OutboxBacklog> BacklogAsync(Type handler, CancellationToken ct) => Task.FromResult(Backlog);
 }
 
 public interface IOrdersUnitOfWork : IOutboxUnitOfWork;

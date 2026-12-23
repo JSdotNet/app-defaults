@@ -95,4 +95,4 @@ depends-on: [".devbook/tech/shared.md#model-context-protocol"]
 The second agent host, configured by `.github/copilot-instructions.md`, `.github/instructions/` and `.github/github-app.yml`.
 
 - **Used for** — the host every instruction file is wrapped for beside Claude Code.
-- **Why** — the defaults support both hosts, [ADR 0018](../../defaults/arc42/adr/0018-agent-ready-repository.md).
+- **Why** — the defaults support both hosts, [Instruction-File Setup](../../defaults/ai/copilot-instruction-file-setup.md).

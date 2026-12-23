@@ -22,14 +22,14 @@ one keeps that one's number with a letter.
 | [0003](adr/0003-aspire-configuration-and-infrastructure.md) | Aspire, Configuration and Infrastructure | Accepted | Aspire is mandatory; its parameters hold settings and secrets; the AppHost is the infrastructure code |
 | [0004](adr/0004-solution-structure.md) | Solution Structure | Accepted | A modular monolith with one file per use case, a `Contracts` project per module, storage inside the module, root `tests/` |
 | **Persistence to frontend** | | | |
-| [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries through a read port |
+| [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries that project from `IReadOnly<T>` over a read-only context |
 | [0005a](adr/0005a-shared-transaction-across-modules.md) | Shared Transaction Across Modules | Proposed | Modules in one database, a schema each, commit a cross-module step in one transaction; queries read through a read-only context |
 | [0006](adr/0006-domain-layer.md) | Domain Layer | Accepted | Rich aggregates on `JSdotNet.Domain` that check named rules and return a `Result` |
 | [0006a](adr/0006a-immutable-domain-layer.md) | Immutable Domain Layer | Proposed | A trial for new apps: behaviours return the next state of an immutable aggregate |
 | [0007](adr/0007-application-layer.md) | Application Layer | Accepted | Hand-written CQRS handlers returning a `Result<T>` union, a pipeline per kind of tracing, validation and errors, and a command handler that saves its own unit of work |
 | [0008](adr/0008-messaging.md) | Messaging | Accepted | Domain events handled inside the save; an outbox and integration events only for a `[Durable]` handler; change notices to the screens after the commit |
 | [0009](adr/0009-http-api.md) | HTTP API | Accepted | Minimal APIs mapped in the use case's file, native OpenAPI and Scalar, Problem Details for every error |
-| [0010](adr/0010-frontend.md) | Frontend | Accepted | Blazor components in one Razor Class Library, hosted as server, WebAssembly, static site or MAUI Blazor Hybrid, with a generated OpenAPI client |
+| [0010](adr/0010-frontend.md) | Frontend | Accepted | Blazor components in one Razor Class Library, hosted as server, WebAssembly, static site or MAUI Blazor Hybrid, with a typed client over each module's `.Contracts` |
 | **Cross-cutting concerns** | | | |
 | [0011](adr/0011-security.md) | Security | Accepted | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0012](adr/0012-observability.md) | Observability | Accepted | OpenTelemetry from ServiceDefaults, use cases logged by the pipeline, sampling and caps against the Application Insights limits, alerts from the AppHost that open a GitHub issue |
@@ -38,6 +38,5 @@ one keeps that one's number with a letter.
 | **Remaining** | | | |
 | [0015](adr/0015-scripts.md) | Scripts | Accepted | PowerShell 7 to run commands, a C# file-based app for logic |
 | [0016](adr/0016-setting-up-mcp.md) | Setting Up MCP | Accepted | C# SDK 2.x, stateless Streamable HTTP in the Api host, OAuth 2.1, audited |
-| [0017](adr/0017-agents-in-applications.md) | Agents in Applications | Accepted | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
-| [0018](adr/0018-agent-ready-repository.md) | Agent-Ready Repository | Accepted | One `AGENTS.md` wrapped per host, path-scoped rules, this server through `dnx` |
+| [0017](adr/0017-agents-in-applications.md) | Agents in Applications | Proposed | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0019](adr/0019-generated-c4-model.md) | Generated C4 Model | Accepted | The C4 containers, components and code levels generated from the code by `jsdotnet-c4` |

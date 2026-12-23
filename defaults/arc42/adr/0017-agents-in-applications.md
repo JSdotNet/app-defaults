@@ -1,7 +1,7 @@
 ---
 title: "ADR 0017: Agents in Applications"
-date: 2026-12-21
-status: Accepted
+date: 2026-12-23
+status: Proposed
 tags: [agents, ai, agent-framework, microsoft-extensions-ai, foundry, a2a, human-in-the-loop, evaluation, red-team, opentelemetry, genai, aspire, adr]
 ---
 # ADR 0017: Agents in Applications

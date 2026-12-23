@@ -65,8 +65,8 @@ Decided by [ADR 0009](adr/0009-http-api.md).
   old version stays supported for a documented transition period.
 - The Problem Details shape is the same in every version. A solution uses one versioning
   scheme throughout.
-- Generated clients ([ADR 0009](adr/0009-http-api.md)) are regenerated in the change that
-  alters the OpenAPI document.
+- Clients inside the app share `.Contracts` and break at build; a change that alters the OpenAPI
+  document is called out for clients outside the app ([ADR 0009](adr/0009-http-api.md#clients)).
 
 ## Logging and audit
 

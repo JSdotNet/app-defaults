@@ -1,8 +1,8 @@
 ---
 title: "Instruction-File Setup: One AGENTS.md, Wrapped per Host"
-date: 2026-11-25
+date: 2026-12-23
 status: Accepted
-tags: [instructions, agents-md, claude-code, copilot, path-scoped-rules, mcp, routing, recommendations]
+tags: [instructions, agents-md, claude-code, copilot, path-scoped-rules, mcp, routing, recommendations, aspire-cli, agent-skills, devbook]
 ---
 # Recommendation: Instruction-File Setup — One AGENTS.md, Wrapped per Host
 
@@ -143,6 +143,17 @@ If the repository MCP server is unavailable:
 1. Read the checked-in document index and the markdown files it references, when they are present.
 2. If those are unavailable too, state that the guidance could not be verified.
 3. Never invent repository policy from memory when the authoritative source cannot be reached.
+
+## Agent Skills
+
+- `devbook:init` writes the root `AGENTS.md` section, the host wrappers and the path-scoped rule wrappers
+  this page describes; a repository adopts devbook instead of writing them by hand.
+- **Aspire, CLI first.** `aspire agent init --skills aspire` installs the Aspire skills. An agent with a
+  shell uses the CLI (`aspire describe`, `aspire logs`, `aspire otel`, resource commands); the dashboard
+  MCP server is configured only for a host without one ([.mcp.json](config/.mcp.json.md)).
+- **.NET skills.** The [dotnet/skills](https://github.com/dotnet/skills) skills are installed beside them.
+- Skills are installed, never copied into the repository: a copy goes stale and overrides the installed
+  one.
 
 ## Agent and Flow Routing
 

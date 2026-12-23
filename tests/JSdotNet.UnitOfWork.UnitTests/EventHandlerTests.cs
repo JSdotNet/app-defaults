@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using JSdotNet.Domain.Entities;
 using JSdotNet.Results;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace JSdotNet.UnitOfWork.UnitTests;
 
+[Collection("Outbox dispatcher")] // listeners see every dispatch: never run beside each other
 public sealed class EventHandlerTests
 {
     private static readonly OrderPlaced _placed = new(Guid.NewGuid());
@@ -147,6 +149,29 @@ public sealed class EventHandlerTests
 
         await hosted.StopAsync(TestContext.Current.CancellationToken);
         Assert.Single(outbox.Completed);
+    }
+
+    [Fact]
+    public async Task The_handler_trace_links_to_the_command_that_wrote_the_row()
+    {
+        const string written = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+        var started = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "JSdotNet.UnitOfWork",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+            ActivityStarted = started.Add,
+        };
+        ActivitySource.AddActivityListener(listener);
+        var outbox = new FakeOutbox();
+        outbox.Due.Enqueue(Message(1) with { TraceParent = written });
+        using var services = Services(handlers => handlers.AddScoped<IDomainEventHandler<OrderPlaced>, PublishOrder>(), outbox);
+
+        await Dispatcher(services).DispatchNextAsync(Durable, TestContext.Current.CancellationToken);
+
+        var activity = Assert.Single(started, a => a.DisplayName == nameof(PublishOrder));
+        Assert.Equal("4bf92f3577b34da6a3ce929d0e0e4736", Assert.Single(activity.Links).Context.TraceId.ToString());
+        Assert.NotEqual("4bf92f3577b34da6a3ce929d0e0e4736", activity.TraceId.ToString());
     }
 
     [Fact]
