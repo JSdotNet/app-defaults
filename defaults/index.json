@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-23T00:55:05Z",
+  "generated": "2026-12-23T00:58:53Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -655,7 +655,7 @@
     {
       "id": "unit-of-work-and-outbox",
       "title": "Building Block: Unit of Work and Outbox",
-      "description": "Describes the JSdotNet.UnitOfWork package: the unit of work a command handler saves once, the transaction across handlers of one module and the proposed shared transaction across modules, the in-process domain event handlers and their rules, and the outbox with its background dispatcher for [Durable] handlers.",
+      "description": "Describes the JSdotNet.UnitOfWork package: the unit of work a command handler saves once, the transaction across handlers of one module and the proposed shared transaction across modules, the in-process domain event handlers and their rules, and the outbox with its background dispatcher for [Durable] handlers, and OutboxMetrics: rows handled by outcome, their duration, and the backlog's size and oldest age.",
       "category": "structures",
       "relativePath": "arc42/building-blocks/unit-of-work-and-outbox.md",
       "tags": [
@@ -668,7 +668,9 @@
         "durable",
         "dispatcher",
         "jsdotnet-unitofwork",
-        "nuget"
+        "nuget",
+        "metrics",
+        "outbox-metrics"
       ]
     },
     {

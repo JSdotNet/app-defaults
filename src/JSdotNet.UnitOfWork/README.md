@@ -26,7 +26,9 @@ public static IServiceCollection AddOrdersModule(this IServiceCollection service
 - A handler marked `[Durable]` is not run in the save but added to the module's `IOutbox`; its unit of
   work is then an `IOutboxUnitOfWork`. `AddEventHandlers` starts a background dispatcher that claims each
   due row, runs the handler at least once and completes or retries it. Add `UnitOfWorkTelemetry.Name` to
-  the tracing sources of the host's ServiceDefaults.
+  the tracing sources and the meters of the host's ServiceDefaults.
+- `OutboxMetrics` counts the rows each durable handler handled by outcome, times them, and records the
+  backlog (`jsdotnet.outbox.pending`, `jsdotnet.outbox.oldest_age`) that `IOutbox.BacklogAsync` reads.
 
 ## A transaction across modules
 

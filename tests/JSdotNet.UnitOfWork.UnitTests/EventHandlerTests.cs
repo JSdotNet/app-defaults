@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace JSdotNet.UnitOfWork.UnitTests;
 
+[Collection("Outbox dispatcher")] // listeners see every dispatch: never run beside each other
 public sealed class EventHandlerTests
 {
     private static readonly OrderPlaced _placed = new(Guid.NewGuid());

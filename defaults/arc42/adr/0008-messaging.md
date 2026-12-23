@@ -1,6 +1,6 @@
 ---
 title: "ADR 0008: Messaging"
-date: 2026-12-21
+date: 2026-12-23
 status: Accepted
 tags: [messaging, domain-events, integration-events, outbox, idempotency, durable-handlers, adr]
 ---
@@ -105,6 +105,7 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
         {
             Handler = handler.FullName!,
             Payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType()),
+            WrittenAt = time.GetUtcNow(),
             DueAt = time.GetUtcNow(),
             TraceParent = Activity.Current?.Id, // the handler's trace links back to this command
         });
@@ -136,6 +137,13 @@ internal sealed class OrdersOutbox(OrdersDbContext db, TimeProvider time) : IOut
             .SetProperty(m => m.DueAt, dueAt)
             .SetProperty(m => m.LastError, error), ct);
         return retry;
+    }
+
+    // Read by the dispatcher at most every 15 seconds per handler, for OutboxMetrics.
+    public async Task<OutboxBacklog> BacklogAsync(Type handler, CancellationToken ct)
+    {
+        var pending = db.Set<OutboxMessage>().Where(m => m.Handler == handler.FullName && m.DueAt != null);
+        return new(await pending.CountAsync(ct), await pending.MinAsync(m => (DateTimeOffset?)m.WrittenAt, ct));
     }
 
     // Every claim moves Attempts, so a host whose lease ran out no longer finds the row.

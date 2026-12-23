@@ -72,7 +72,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
 | Metrics classes | `IMetrics` and `AddMetrics<T>()`, below |
-| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork` |
+| Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork`, also as a meter for `OutboxMetrics` |
 | Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
 | Discovery | Service discovery for every `HttpClient` |
 | Resilience | The standard handler on every `HttpClient` ([ADR 0013](0013-resilience.md)) |
@@ -88,25 +88,25 @@ app.MapDefaultEndpoints();      // /health and /alive
 A module's own measurements sit in one metrics class per area, never in the code that measures:
 
 ```csharp
-// Company.Product.Orders/Outbox/OutboxMetrics.cs
-public sealed class OutboxMetrics : IMetrics
+// Company.Product.Identity/Sessions/SessionMetrics.cs
+public sealed class SessionMetrics : IMetrics
 {
-    public const string MeterName = "Company.Product.Orders.Outbox";
+    public const string MeterName = "Company.Product.Identity.Sessions";
 
-    private readonly Gauge<int> _pending;
+    private readonly Counter<long> _signedIn;
 
-    public OutboxMetrics(IMeterFactory meters, IServiceScopeFactory scopes)
+    public SessionMetrics(IMeterFactory meters, IServiceScopeFactory scopes)
     {
         var meter = meters.Create(MeterName);
-        _pending = meter.CreateGauge<int>("orders.outbox.pending", description: "Outbox rows not yet handled");
-        meter.CreateObservableGauge("orders.outbox.oldest_age", () => OldestAgeSeconds(scopes), unit: "s",
-            description: "Age of the oldest unhandled row");
+        _signedIn = meter.CreateCounter<long>("identity.sessions.signed_in", description: "Sign-ins");
+        meter.CreateObservableGauge("identity.sessions.active", () => ActiveSessions(scopes),
+            description: "Sessions not yet ended");   // read on each collection, in a scope of its own
     }
 
-    public void Dispatched(int pending) => _pending.Record(pending);   // named for what happened
+    public void SignedIn(string method) => _signedIn.Add(1, new KeyValuePair<string, object?>("method", method));
 }
 
-builder.Services.AddMetrics<OutboxMetrics>();   // in AddOrdersModule
+builder.Services.AddMetrics<SessionMetrics>();   // in AddIdentityModule
 ```
 
 - The class creates its `Meter` from `IMeterFactory` and every instrument once, in its constructor; a
@@ -116,6 +116,8 @@ builder.Services.AddMetrics<OutboxMetrics>();   // in AddOrdersModule
 - `AddMetrics<T>()` registers the class as a singleton and creates it when the host starts, so an
   observable instrument reports from the first collection, before anything injects it.
 - An observable instrument opens its own scope for what it reads; it never holds a scoped service.
+- The packages follow the same pattern: `OutboxMetrics` in `JSdotNet.UnitOfWork` measures the outbox
+  ([Unit of Work and Outbox](../building-blocks/unit-of-work-and-outbox.md#durable-event-handlers)).
 - A count that alerts or a dashboard reads is a metric, never a log line counted by a query: metrics are
   never sampled.
 

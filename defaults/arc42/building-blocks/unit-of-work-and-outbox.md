@@ -1,8 +1,8 @@
 ---
 title: "Building Block: Unit of Work and Outbox"
-date: 2026-12-22
+date: 2026-12-23
 status: Accepted
-tags: [building-blocks, unit-of-work, transactions, domain-events, event-handlers, outbox, durable, dispatcher, jsdotnet-unitofwork, nuget]
+tags: [building-blocks, unit-of-work, transactions, domain-events, event-handlers, outbox, durable, dispatcher, jsdotnet-unitofwork, nuget, metrics, outbox-metrics]
 ---
 # Building Block: Unit of Work and Outbox
 
@@ -248,6 +248,9 @@ public interface IOutbox
 
     // Plans the next attempt; false when that was the last one.
     Task<bool> RetryAsync(OutboxMessage message, string error, CancellationToken ct);
+
+    // The handler's rows not yet completed or given up on, and when the oldest was written.
+    Task<OutboxBacklog> BacklogAsync(Type handler, CancellationToken ct);
 }
 ```
 
@@ -260,6 +263,11 @@ public interface IOutbox
 - **Correlated.** The outbox stores `Activity.Current?.Id` in the row's `TraceParent`; the dispatcher
   starts each attempt as a new trace linked to it, so the request that caused a failure is one click away
   ([ADR 0013](../adr/0013-resilience.md#across-the-network)).
+- **Measured.** `OutboxMetrics`, on the `JSdotNet.UnitOfWork` meter and tagged with the handler, counts
+  `jsdotnet.outbox.handled` by `outcome` (`completed`, `retried`, `gave_up`), times each row in
+  `jsdotnet.outbox.duration`, and, at most every 15 seconds per handler, records the backlog as
+  `jsdotnet.outbox.pending` and `jsdotnet.outbox.oldest_age`. A growing age means a handler is stuck: alert
+  on it ([ADR 0012](../adr/0012-observability.md#metrics)).
 - The dispatcher polls. A retry and a restart need that anyway, and a second of delay is no harm to work
   that is already asynchronous.
 - The order, the retries and giving up are the outbox's, in

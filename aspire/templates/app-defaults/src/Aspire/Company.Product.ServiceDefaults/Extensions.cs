@@ -52,11 +52,13 @@ public static class Extensions
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation()
-                .AddMeter(SignalPrefix))
+                .AddMeter(SignalPrefix)
+                .AddMeter("JSdotNet.UnitOfWork")) // UnitOfWorkTelemetry.Name: OutboxMetrics
             .WithTracing(tracing => tracing
                 .AddSource(builder.Environment.ApplicationName)
                 .AddSource(SignalPrefix)
                 .AddSource("JSdotNet.Handlers") // HandlerTelemetry.Name: a span per use case
+                .AddSource("JSdotNet.UnitOfWork") // UnitOfWorkTelemetry.Name: a trace per durable handler run
                 .AddAspNetCoreInstrumentation(options =>
                     options.Filter = context =>
                         !context.Request.Path.StartsWithSegments(HealthEndpointPath)
