@@ -3,7 +3,8 @@
 //
 //   node .devbook/_tools/devbook-meta/build.mjs           # check every adopted scope, write nothing
 //   node .devbook/_tools/devbook-meta/build.mjs --check   # the same, spelled out; CI runs this,
-//                                                         # demo-template.mjs --check included
+//                                                         # demo-template.mjs --check and
+//                                                         # code-links.mjs included
 //   node .devbook/_tools/devbook-meta/build.mjs --print   # check, and emit the documents as JSON on stdout
 //   node .devbook/_tools/devbook-meta/build.mjs --write   # check, and write the derived _meta/ artifacts
 //   node .devbook/_tools/devbook-meta/build.mjs --scope tech     # .tech and .devbook/tech spell the same scope
@@ -12,6 +13,10 @@
 //                                                         # also join the chapters' tests with one
 //                                                         # run's evidence manifest; writes trace.md
 //                                                         # and trace.json beside the manifest
+//   node .devbook/_tools/devbook-meta/build.mjs --check --results <manifest.json> --base <ref>
+//                                                         # also mark each trace row the working
+//                                                         # tree added or touched against the
+//                                                         # merge base of HEAD and <ref>
 //
 // Checking is this tool's own job and the default. Writing is opt-in, for a
 // reader outside the marketplace that wants the documents on disk; nothing in
@@ -56,6 +61,7 @@ import { buildNamingDocument, namingPathFor } from "./naming.mjs";
 import { buildScenariosDocument, scenariosPathFor } from "./scenarios-index.mjs";
 import { templateProblems } from "./demo-template.mjs";
 import { writeTrace } from "./trace.mjs";
+import { checkCodeLinks } from "./code-links.mjs";
 
 const args = process.argv.slice(2);
 const printMode = args.includes("--print");
@@ -185,6 +191,16 @@ for (const problem of await templateProblems(REPO_ROOT, folders)) {
     if (problem.severity === "error") errorCount++;
 }
 
+// Every devbook link a code comment carries, after "See": the one pass that reads
+// outside .devbook/, so a comment's link to a moved or deleted chapter fails here
+// and not in review. Written to no artifact: it is a property of the code.
+const codeLinks = await checkCodeLinks(REPO_ROOT);
+log(`checked code comments              ${String(codeLinks.links).padStart(4)} devbook links`);
+for (const problem of codeLinks.problems) {
+    log(`  [${problem.severity}] ${problem.message}`);
+    if (problem.severity === "error") errorCount++;
+}
+
 // The trace table: the chapters' `tests` joined with one run's evidence
 // manifest. It reads the whole graph whatever --scope says, since a run's
 // claims cross folders.
@@ -193,8 +209,18 @@ if (args.includes("--results") && !resultsFile) {
     console.error("--results needs the path of an evidence manifest.");
     process.exit(2);
 }
+// `--base` marks the trace's rows, so it means nothing without `--results`.
+const baseRef = optionValue("--base");
+if (args.includes("--base") && (!baseRef || baseRef.startsWith("--"))) {
+    console.error("--base needs a git ref to compare the working tree with.");
+    process.exit(2);
+}
+if (baseRef && !resultsFile) {
+    console.error("--base is valid only beside --results: it marks the trace's rows.");
+    process.exit(2);
+}
 if (resultsFile) {
-    const trace = await writeTrace(REPO_ROOT, graph, resultsFile);
+    const trace = await writeTrace(REPO_ROOT, graph, resultsFile, { base: baseRef });
     if (trace.written.length) log(`wrote   ${trace.written.join(", ")}  ${String(trace.rows).padStart(4)} rows`);
     for (const problem of trace.problems) {
         log(`  [${problem.severity}] ${problem.message}`);
