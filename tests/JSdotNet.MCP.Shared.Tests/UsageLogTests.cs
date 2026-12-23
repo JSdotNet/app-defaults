@@ -158,6 +158,45 @@ public sealed class UsageLogTests : IDisposable
         Assert.Equal(["valid", "also-valid"], results.Select(r => r.ToolName).ToArray());
     }
 
+    // --- Other processes' files ---
+
+    [Fact]
+    public async Task GetRecentAsync_ReadsEveryProcessesFile_InTimeOrder()
+    {
+        var other = new JsonFileUsageLog(TempFile("usage-1.jsonl"), "shop");
+        var sut = new JsonFileUsageLog(TempFile("usage-2.jsonl"), "bakery");
+        var start = DateTimeOffset.UtcNow;
+        await sut.RecordAsync(MakeEntry("second") with { Timestamp = start.AddMinutes(1) }, TestContext.Current.CancellationToken);
+        await other.RecordAsync(MakeEntry("third") with { Timestamp = start.AddMinutes(2) }, TestContext.Current.CancellationToken);
+        await other.RecordAsync(MakeEntry("first") with { Timestamp = start }, TestContext.Current.CancellationToken);
+
+        var results = await sut.GetRecentAsync(10, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["first", "second", "third"], results.Select(r => r.ToolName).ToArray());
+        Assert.Equal(["shop", "bakery", "shop"], results.Select(r => r.Repository).ToArray());
+    }
+
+    [Fact]
+    public async Task GetRecentAsync_ReadsAFileAnotherProcessHoldsOpenForWriting()
+    {
+        var other = new JsonFileUsageLog(TempFile("usage-1.jsonl"));
+        await other.RecordAsync(MakeEntry("list_guides"), TestContext.Current.CancellationToken);
+        await using var writer = new FileStream(other.FilePath, FileMode.Append, FileAccess.Write, FileShare.Read);
+
+        var results = await new JsonFileUsageLog(TempFile("usage-2.jsonl")).GetRecentAsync(10, TestContext.Current.CancellationToken);
+
+        Assert.Single(results);
+    }
+
+    [Fact]
+    public async Task GetRecentAsync_FolderDeleted_ReturnsEmpty()
+    {
+        var sut = new JsonFileUsageLog(TempFile());
+        Directory.Delete(_tempDir, recursive: true);
+
+        Assert.Empty(await sut.GetRecentAsync(10, TestContext.Current.CancellationToken));
+    }
+
     // --- Concurrency ---
 
     [Fact]

@@ -10,5 +10,6 @@ public sealed record UsageLogEntry(
     string[] ResultDocumentIds,
     int ResultCount,
     bool Succeeded,
-    string? ErrorMessage
+    string? ErrorMessage,
+    string? Repository = null
 );

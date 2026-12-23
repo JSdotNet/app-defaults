@@ -23,7 +23,7 @@ builder.Services.AddSingleton<IUsageLog>(_ =>
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
             "JSdotNet", "AppDefaultsMcpServer");
     var logFile = Path.Join(baseDir, $"usage-{Environment.ProcessId}.jsonl");
-    return new JsonFileUsageLog(logFile);
+    return new JsonFileUsageLog(logFile, RepositoryName.Of(Directory.GetCurrentDirectory()));
 });
 
 builder.Services.AddMemoryCache();

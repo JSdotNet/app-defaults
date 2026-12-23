@@ -1,6 +1,6 @@
 ---
 name: c4-code
-description: "Generate the C4 code level of a .NET repository's devbook model from its domain abstractions: load the solution with Roslyn, find the types that implement or derive from the marker types (JSdotNet.Domain's IAggregateRoot, IEntity and IDomainEvent by default, configurable), write one Mermaid class diagram per component and code.dsl under .devbook/arc42/c4/generated/, and report types with no domain/ alias. Use when: a c4-code recipe names this skill, the code fragment is missing or stale, or an aggregate, entity or value object changed."
+description: "Generate the C4 code level of a .NET repository's devbook model, a class diagram per component, from its domain types, and report what a person must decide. Use when: a c4-code recipe names this skill, code.dsl is missing or stale, or an aggregate, entity or value object changed."
 ---
 
 # C4 code from the domain types

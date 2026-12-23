@@ -1,7 +1,7 @@
 # jsdotnet-app-defaults reference
 
-The catalog the `jsdotnet-app-defaults` skill works over. `defaults/index.json` is the source;
-`list_guides` returns the live list.
+How to reach the catalog the `jsdotnet-app-defaults` skill works over. The server holds the live
+list of ids and tags: `list_guides_by_type` for one category, `list_guides` for all of it.
 
 ## Tools
 
@@ -9,10 +9,10 @@ The catalog the `jsdotnet-app-defaults` skill works over. `defaults/index.json` 
 |---|---|
 | `list_guides` | Every document: id, title, description, category, path, tags |
 | `list_guides_by_type(category)` | The documents of one category |
-| `search_guides(query)` | Documents whose id, title or description match the text |
+| `search_guides(query)` | Documents whose title or description holds the query as one phrase |
 | `search_guides_by_tag(tag)` | Documents carrying the tag |
 | `get_guide(id)` | One document's full markdown |
-| `get_usage_logs(count)` | The latest tool calls this server process recorded |
+| `get_usage_logs(count, days)` | The latest tool calls every session on this machine recorded |
 
 Every document is also a resource at `defaults://<path without .md>`, for example
 `defaults://arc42/adr/0004-solution-structure`.
@@ -28,12 +28,12 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 
 | Category | Holds |
 |---|---|
-| `adrs` | ADRs `0001`–`0019` and `09-architecture-decisions`, which indexes them |
-| `designs` | arc42 chapters `02-constraints`, `04-solution-strategy`, `07-deployment-view`, `08-crosscutting-concepts` |
-| `structures` | `05-building-block-view`, which lists the building blocks and maps each part an app writes to its ADR or chapter, and the blocks `results`, `domain-rules`, `validation`, `handler-pipeline`, `c4-generator` and `pipeline` |
-| `ai` | `agent-skill-authoring`, `copilot-instruction-file-setup` |
-| `config` | `config-mcp-json`, `config-github-app-yml` |
-| `tech` | `technology-graph`, `shared`, `backend`, `desktop-and-phone`, `web`, `testing`, `tooling` |
+| `adrs` | The decisions, and `09-architecture-decisions`, which indexes them |
+| `designs` | arc42 chapters on constraints, strategy, deployment and crosscutting concepts |
+| `structures` | `05-building-block-view` and a page per building block |
+| `ai` | Instruction-file setup and skill authoring |
+| `config` | Standard configuration files |
+| `tech` | Technology ratings per layer |
 
 ## Where to start
 
@@ -57,16 +57,10 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | HTTP endpoints, Problem Details | `get_guide("0009-http-api")` |
 | Authentication, authorization, audit | `get_guide("0011-security")` |
 | Frontend | `get_guide("0010-frontend")` |
+| CI/CD workflows | `get_guide("ci-cd-pipeline")` |
+| The shared Aspire hosting integration | `get_guide("aspire-hosting")` |
 | Test stack | `get_guide("0014-testing")` |
 | An MCP server in an app | `get_guide("0016-setting-up-mcp")` |
 | Agents inside an app | `get_guide("0017-agents-in-applications")` |
 | Instruction files, `.mcp.json` | `get_guide("copilot-instruction-file-setup")` |
 | Caching, flags, idempotency, code style | `get_guide("08-crosscutting-concepts")` |
-
-## Common tags
-
-- Architecture: `modular-monolith`, `feature-slices`, `cqrs`, `handler-pipeline`, `ddd`, `domain-model`, `building-blocks`
-- API and data: `minimal-api`, `openapi`, `problem-details`, `validation`, `ef-core`, `migrations`, `unit-of-work`, `outbox`
-- Platform: `aspire`, `apphost`, `service-defaults`, `configuration`, `secrets`, `deployment`
-- Quality: `testing`, `playwright`, `opentelemetry`, `logging`, `resilience`, `security`, `zero-trust`
-- Agents: `mcp`, `skills`, `agents-md`, `instructions`

@@ -5,13 +5,15 @@ description: "Use the jsdotnet-app-defaults MCP server: which tool, category or 
 
 # jsdotnet-app-defaults
 
-The server's own skill (ADR 0016). Tools, categories, document ids and tags are in
+The server's own skill (ADR 0016). Tools, categories and the document per question are in
 [reference.md](reference.md).
 
 ## Workflow
 
-1. **Find the documents.** A known id → `get_guide(id)`. A known topic →
-   `search_guides_by_tag(tag)`. Otherwise → `search_guides(query)`. A whole kind (every ADR,
+1. **Find the documents.** A known id → `get_guide(id)`. A question the reference's
+   "Where to start" lists → its document. Otherwise → `search_guides(query)` with one keyword: the
+   query is matched as one phrase, so a sentence finds nothing. A known tag →
+   `search_guides_by_tag(tag)`. A whole kind (every ADR,
    every crosscutting chapter) → `list_guides_by_type(category)`.
 2. **Read before applying.** Call `get_guide` on every document a step relies on; a search
    result is a pointer, not the rule.
