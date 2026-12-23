@@ -1,6 +1,6 @@
 ---
 name: c4-components
-description: "Generate the C4 component level of a .NET repository's devbook model from its .csproj graph: one component per bounded context's context.md or building block whose code folder holds a project, tags from a <C4Tags> project property, one relationship per ProjectReference between them, written to .devbook/arc42/c4/generated/components.dsl, with a report of what a person must decide. Use when: a c4-components recipe names this skill, the components fragment is missing or stale, or a project, reference, context or building block changed."
+description: "Generate the C4 component level of a .NET repository's devbook model from its .csproj graph, and report what a person must decide. Use when: a c4-components recipe names this skill, components.dsl is missing or stale, or a project, context or building block changed."
 ---
 
 # C4 components from the project graph

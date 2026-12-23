@@ -1,6 +1,6 @@
 ---
 name: c4-containers
-description: "Generate the C4 container level of a .NET repository's devbook model from its Aspire AppHost: start an isolated instance, describe its resources, map them through .devbook/arc42/c4/aspire-map.json, write .devbook/arc42/c4/generated/containers.dsl, stop the instance, and report what a person must decide. Use when: a c4-containers recipe names this skill, the containers fragment is missing or stale, or an AppHost resource was added, renamed or removed."
+description: "Generate the C4 container level of a .NET repository's devbook model from its Aspire AppHost, and report what a person must decide. Use when: a c4-containers recipe names this skill, containers.dsl is missing or stale, or an AppHost resource changed."
 ---
 
 # C4 containers from the AppHost

@@ -26,6 +26,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check the plugin version was raised with its skills
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          manifest=plugins/app-defaults/.claude-plugin/plugin.json
+          base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          if git diff --quiet "$base" HEAD -- plugins/app-defaults/skills; then
+            echo "No skill changed."
+            exit 0
+          fi
+          before="$(git show "$base:$manifest" | jq -r .version)"
+          after="$(jq -r .version "$manifest")"
+          if [ "$before" = "$after" ] || [ "$(printf '%s\n' "$before" "$after" | sort -V | tail -n 1)" != "$after" ]; then
+            echo "::error file=$manifest::A skill changed, so raise the version above $before in both plugin manifests."
+            exit 1
+          fi
+          echo "Version raised from $before to $after."
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:

@@ -1,6 +1,6 @@
 ---
 name: feedback-loop
-description: "Analyze MCP usage logs, identify improvement opportunities, and propose new ADRs or documentation enhancements as GitHub issues."
+description: "Turn the jsdotnet-app-defaults server's usage log on this machine into improvement issues: searches that found nothing, failing calls, missing documents, tags or cross-links. Use when: reviewing how the defaults are used over a period, or deciding which guide to write next."
 ---
 
 # Feedback loop
@@ -10,8 +10,9 @@ Turns how the `jsdotnet-app-defaults` server is used into improvement issues for
 
 ## Workflow
 
-1. **Collect**: `get_usage_logs(count)` with a count large enough for the period. The log
-   holds this server process's calls only; say which period it covers.
+1. **Collect**: `get_usage_logs(count: 500, days: <period>)`. The log holds the calls of every
+   session on this machine; say which period and repositories it covers, and when 500 entries
+   came back, that older ones may be missing.
 2. **Analyse**: tool call counts, searches that returned nothing, documents read most, and
    failed calls.
 3. **Find the opportunities**:

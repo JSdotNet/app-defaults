@@ -15,7 +15,7 @@ public sealed class UsageLogToolsTests
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("list_guides"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Single(entries);
@@ -27,7 +27,7 @@ public sealed class UsageLogToolsTests
     {
         var log = new FakeUsageLog();
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Empty(entries);
@@ -53,23 +53,35 @@ public sealed class UsageLogToolsTests
         for (var i = 0; i < 5; i++)
             log.Entries.Add(MakeEntry($"tool-{i}"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 0, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 0, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Single(entries);
     }
 
     [Fact]
-    public async Task GetUsageLogsAsync_CountAbove100_ClampsTo100()
+    public async Task GetUsageLogsAsync_CountAboveMaximum_ClampsToMaximum()
     {
         var log = new FakeUsageLog();
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 510; i++)
             log.Entries.Add(MakeEntry($"tool-{i}"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 200, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 1000, ct: TestContext.Current.CancellationToken);
 
-        var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
-        Assert.Equal(5, entries.Length);
+        Assert.Equal(500, JsonSerializer.Deserialize<JsonElement[]>(result)!.Length);
+    }
+
+    [Fact]
+    public async Task GetUsageLogsAsync_Days_LeavesOutOlderEntries()
+    {
+        var log = new FakeUsageLog();
+        log.Entries.Add(MakeEntry("old") with { Timestamp = DateTimeOffset.UtcNow.AddDays(-8) });
+        log.Entries.Add(MakeEntry("recent") with { Timestamp = DateTimeOffset.UtcNow.AddDays(-6) });
+
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 100, 7, TestContext.Current.CancellationToken);
+
+        var entry = Assert.Single(JsonSerializer.Deserialize<JsonElement[]>(result)!);
+        Assert.Equal("recent", entry.GetProperty("toolName").GetString());
     }
 
     [Fact]
@@ -78,21 +90,20 @@ public sealed class UsageLogToolsTests
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("search_guides"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
 
         Assert.Contains("toolName", result);
         Assert.Contains("succeeded", result);
     }
 
     [Fact]
-    public async Task GetUsageLogsAsync_ReturnsFormattedJson()
+    public async Task GetUsageLogsAsync_ReturnsCompactJson()
     {
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("get_guide"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: TestContext.Current.CancellationToken);
 
-        // WriteIndented = true produces multi-line output
-        Assert.Contains(Environment.NewLine, result);
+        Assert.DoesNotContain("\n", result);
     }
 }

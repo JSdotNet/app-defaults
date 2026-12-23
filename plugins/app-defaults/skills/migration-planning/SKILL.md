@@ -1,6 +1,6 @@
 ---
 name: migration-planning
-description: "Plan and execute incremental refactoring to align code with guidelines. Break into phases, manage dependencies, and track progress."
+description: "Plan an incremental migration of a .NET repository to the JSdotNet application defaults: steps that each ship as one pull request, ordered by dependency, each with its proof and doc id. Use when: a gap-analysis report or a review against the defaults leaves gaps that take several steps to close."
 ---
 
 # Migration planning

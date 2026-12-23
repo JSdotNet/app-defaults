@@ -8,6 +8,6 @@ public interface IUsageLog
     /// <summary>Append a single tool invocation record.</summary>
     ValueTask RecordAsync(UsageLogEntry entry, CancellationToken ct = default);
 
-    /// <summary>Return the most recent <paramref name="count"/> entries in chronological order.</summary>
+    /// <summary>Return the most recent <paramref name="count"/> entries of every server process, in chronological order.</summary>
     Task<IReadOnlyList<UsageLogEntry>> GetRecentAsync(int count, CancellationToken ct = default);
 }

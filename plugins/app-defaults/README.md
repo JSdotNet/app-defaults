@@ -34,7 +34,8 @@ plugins/app-defaults/
   skills/<name>/reference.md   the tables and templates SKILL.md points at
 ```
 
-Both manifests are hand-authored: a change to one is owed to the other. The repository root's
+Both manifests are hand-authored: a change to one is owed to the other. A change
+under `skills/` raises the version in both; `pr-check.yml` fails without it. The repository root's
 `.claude-plugin/marketplace.json` lists the plugin for both hosts.
 
 ## Server
