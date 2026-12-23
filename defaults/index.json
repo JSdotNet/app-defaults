@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-22T23:32:01Z",
+  "generated": "2026-12-23T00:55:05Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -277,7 +277,7 @@
     {
       "id": "0012-observability",
       "title": "ADR 0012: Observability",
-      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, sampling, retention and the Application Insights daily cap as the cost guard, and Application Insights with its caps and six Azure Monitor alert rules added by AddMonitoring from the shared hosting integration that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
+      "description": "Prescribes OpenTelemetry through ServiceDefaults with the Aspire dashboard locally and Azure Monitor when deployed, use-case logging from the handler pipeline and [LoggerMessage] for the rest, a module's own measurements in one IMetrics class per area registered with AddMetrics, sampling, retention and the Application Insights daily cap as the cost guard, and Application Insights with its caps and six Azure Monitor alert rules added by AddMonitoring from the shared hosting integration that open a GitHub issue through a relay. It carries what ServiceDefaults wires and its rules.",
       "category": "adrs",
       "relativePath": "arc42/adr/0012-observability.md",
       "tags": [
@@ -291,7 +291,10 @@
         "alerts",
         "health-checks",
         "aspire",
-        "adr"
+        "adr",
+        "imetrics",
+        "meter-factory",
+        "custom-metrics"
       ]
     },
     {

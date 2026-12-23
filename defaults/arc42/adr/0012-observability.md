@@ -2,7 +2,7 @@
 title: "ADR 0012: Observability"
 date: 2026-12-23
 status: Accepted
-tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr]
+tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr, imetrics, meter-factory, custom-metrics]
 ---
 # ADR 0012: Observability
 
@@ -71,6 +71,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 |---|---|
 | Telemetry | OpenTelemetry logs, traces and metrics; OTLP to the Aspire dashboard locally, Azure Monitor when deployed, each switched on by the AppHost |
 | Module signals | Registers every module's `ActivitySource` and `Meter` by name |
+| Metrics classes | `IMetrics` and `AddMetrics<T>()`, below |
 | Use-case spans | Registers the `ActivitySource` of the [handler pipeline](../building-blocks/handler-pipeline.md#tracing) by name, `JSdotNet.Handlers`, and the outbox dispatcher's, `JSdotNet.UnitOfWork` |
 | Health | `/health` (ready) and `/alive` (live) endpoints; the AppHost waits on `/health` through `WithHealthCheck` ([Aspire Hosting](../building-blocks/aspire-hosting.md)) |
 | Discovery | Service discovery for every `HttpClient` |
@@ -81,6 +82,42 @@ app.MapDefaultEndpoints();      // /health and /alive
 
 - Services never configure exporters, health endpoints or HTTP resilience themselves.
 - Nothing domain-specific goes in this project; it references no module.
+
+### Metrics
+
+A module's own measurements sit in one metrics class per area, never in the code that measures:
+
+```csharp
+// Company.Product.Orders/Outbox/OutboxMetrics.cs
+public sealed class OutboxMetrics : IMetrics
+{
+    public const string MeterName = "Company.Product.Orders.Outbox";
+
+    private readonly Gauge<int> _pending;
+
+    public OutboxMetrics(IMeterFactory meters, IServiceScopeFactory scopes)
+    {
+        var meter = meters.Create(MeterName);
+        _pending = meter.CreateGauge<int>("orders.outbox.pending", description: "Outbox rows not yet handled");
+        meter.CreateObservableGauge("orders.outbox.oldest_age", () => OldestAgeSeconds(scopes), unit: "s",
+            description: "Age of the oldest unhandled row");
+    }
+
+    public void Dispatched(int pending) => _pending.Record(pending);   // named for what happened
+}
+
+builder.Services.AddMetrics<OutboxMetrics>();   // in AddOrdersModule
+```
+
+- The class creates its `Meter` from `IMeterFactory` and every instrument once, in its constructor; a
+  caller injects it and calls a method named for what happened, never an instrument.
+- `MeterName` starts with `Company.Product`, so ServiceDefaults exports it with no registration of its
+  own; an instrument is named `{module}.{area}.{measure}`, lowercase with dots.
+- `AddMetrics<T>()` registers the class as a singleton and creates it when the host starts, so an
+  observable instrument reports from the first collection, before anything injects it.
+- An observable instrument opens its own scope for what it reads; it never holds a scoped service.
+- A count that alerts or a dashboard reads is a metric, never a log line counted by a query: metrics are
+  never sampled.
 
 ### Limits
 
