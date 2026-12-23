@@ -32,8 +32,12 @@ public static class HttpResults
                 : Error.Unexpected("http.empty-body", $"The Api answered {(int)response.StatusCode} without a body.");
         }
 
-        var problem = await ReadProblemAsync(response, ct).ConfigureAwait(false);
-        return response.StatusCode switch
+        return Failed<TValue>(response, await ReadProblemAsync(response, ct).ConfigureAwait(false));
+    }
+
+    // The status picks the error type; the Problem Details, when there are any, give the code and message.
+    private static Result<TValue> Failed<TValue>(HttpResponseMessage response, JsonElement? problem) =>
+        response.StatusCode switch
         {
             HttpStatusCode.BadRequest when ValidationErrors(problem) is { IsDefaultOrEmpty: false } errors => errors,
             HttpStatusCode.BadRequest => Error.Validation(Code(problem, "http.400"), Detail(problem, response)),
@@ -42,7 +46,6 @@ public static class HttpResults
             HttpStatusCode.Conflict => Error.Conflict(Code(problem, "http.409"), Detail(problem, response)),
             _ => Error.Unexpected(Code(problem, $"http.{(int)response.StatusCode}"), Detail(problem, response)),
         };
-    }
 
     private static async Task<JsonElement?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
     {

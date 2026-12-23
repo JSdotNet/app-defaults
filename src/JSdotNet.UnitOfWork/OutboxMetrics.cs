@@ -12,7 +12,7 @@ public sealed record OutboxBacklog(int Pending, DateTimeOffset? OldestSince);
 /// The outbox dispatcher's instruments (ADR 0012), on the <see cref="UnitOfWorkTelemetry.Name"/> meter, each
 /// tagged with the durable handler: rows handled by outcome, how long a handler took, and the backlog.
 /// </summary>
-public sealed class OutboxMetrics
+public sealed class OutboxMetrics : IDisposable
 {
     /// <summary>The <c>outcome</c> of a row that completed.</summary>
     public const string Completed = "completed";
@@ -23,6 +23,7 @@ public sealed class OutboxMetrics
     /// <summary>The <c>outcome</c> of a row that failed its last attempt.</summary>
     public const string GaveUp = "gave_up";
 
+    private readonly Meter? _owned; // created here without a factory, so disposed here
     private readonly Counter<long> _handled;
     private readonly Histogram<double> _duration;
     private readonly Gauge<int> _pending;
@@ -32,7 +33,16 @@ public sealed class OutboxMetrics
     /// <param name="meters">The host's meter factory.</param>
     public OutboxMetrics(IMeterFactory? meters)
     {
-        var meter = meters?.Create(UnitOfWorkTelemetry.Name) ?? new Meter(UnitOfWorkTelemetry.Name);
+        Meter meter;
+        if (meters is null)
+        {
+            meter = _owned = new Meter(UnitOfWorkTelemetry.Name);
+        }
+        else
+        {
+            meter = meters.Create(UnitOfWorkTelemetry.Name); // the factory owns and disposes it
+        }
+
         _handled = meter.CreateCounter<long>("jsdotnet.outbox.handled", unit: "{row}",
             description: "Outbox rows a durable handler ran, by outcome");
         _duration = meter.CreateHistogram<double>("jsdotnet.outbox.duration", unit: "s",
@@ -42,6 +52,9 @@ public sealed class OutboxMetrics
         _oldestAge = meter.CreateGauge<double>("jsdotnet.outbox.oldest_age", unit: "s",
             description: "Age of the oldest pending outbox row");
     }
+
+    /// <summary>Disposes the meter when this class created it without a factory.</summary>
+    public void Dispose() => _owned?.Dispose();
 
     /// <summary>A durable handler finished one row.</summary>
     /// <param name="handler">The handler's class name.</param>
