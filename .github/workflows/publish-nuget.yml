@@ -331,7 +331,7 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
-  # 3b3. Publish the five domain packages (only when one of them changed)
+  # 3b3. Publish the domain packages (only when one of them changed)
   publish-domain:
     name: Publish domain packages
     runs-on: ubuntu-latest

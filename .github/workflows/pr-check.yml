@@ -97,7 +97,7 @@ jobs:
           DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
           DOTNET_NOLOGO: true
 
-      # Proves they pack; nothing publishes them yet.
+      # Proves they pack; publish-nuget.yml publishes them after the merge.
       - name: Pack the domain packages
         run: |
           for id in JSdotNet.Results JSdotNet.Domain JSdotNet.Domain.Testing JSdotNet.Validation JSdotNet.Validation.Blazor JSdotNet.Handlers JSdotNet.UnitOfWork; do

@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Results"
-date: 2026-12-21
+date: 2026-12-24
 status: Accepted
 tags: [building-blocks, results, result-pattern, unions, csharp-15, errors, problem-details, analyzers, jsdotnet-results]
 ---
@@ -81,9 +81,9 @@ The `ErrorType` of the first error chooses the Problem Details status
 | `Forbidden` | `Error.Forbidden`, after a failed resource-based authorization check ([ADR 0011](../adr/0011-security.md)) | 403 |
 | `Unexpected`, `Failure` | `Error.Unexpected`, or an `Error` given no type | 500 |
 
-The package knows no HTTP, so the app writes the mapping once, in ServiceDefaults, and every
-endpoint calls it. A 400 keys each message by its error code: a refused rule by its id, another
-attribute by the member it sits on:
+The package does not map a result to an HTTP answer, so the app writes that direction once, in
+ServiceDefaults, and every endpoint calls it. A 400 keys each message by its error code: a refused
+rule by its id, another attribute by the member it sits on:
 
 ```csharp
 public static class FailureProblems
@@ -108,6 +108,17 @@ The `_` arm here is over the `ErrorType` enum, which the compiler never treats a
 rule against `_` is for the result. A 401 is never a result: the authentication middleware answers
 a caller it does not know before any handler runs. A switch over `ErrorType` without the `_` arm
 stops building, with CS8509 as an error, when the package adds a kind.
+
+The package ships the reverse for a typed client: `ToResultAsync<TValue>` on `HttpResponseMessage`
+reads the Api's answer back into a `Result<TValue>`:
+
+| Answer | Result |
+|---|---|
+| Success with a value | `Ok<TValue>`, read from the body |
+| 400 with `errors` | One validation error per message, keyed by its code |
+| 400 without `errors` | One validation error |
+| 403, 404, 409 | Its `ErrorType`, with the `code` and `detail` of the Problem Details |
+| Any other status, or a success with a `null` body | `Error.Unexpected` |
 
 ## Rules
 
