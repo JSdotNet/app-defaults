@@ -39,6 +39,21 @@ public sealed class ModuleNameUnitOfWorkTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_MutableAggregateRaisesOneEventObjectTwice_DispatchesBoth()
+    {
+        var changed = new Raised("changed");
+        var aggregate = new MutableSample(Guid.NewGuid());
+        Assert.IsType<Ok>(aggregate.Record(changed).Value);
+        Assert.IsType<Ok>(aggregate.Record(changed).Value);
+        _unitOfWork.Track(aggregate);
+
+        var result = await _unitOfWork.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Assert.IsType<Ok>(result.Value);
+        Assert.Equal(["changed", "changed"], _handler.Handled);
+    }
+
+    [Fact]
     public async Task Save_ImmutableAggregate_DispatchesItsEventOnce()
     {
         _unitOfWork.Track(new ImmutableSample(Guid.NewGuid()).Change("changed"));
@@ -95,9 +110,11 @@ public sealed class ModuleNameUnitOfWorkTests : IDisposable
 
     private sealed class MutableSample(Guid id) : AggregateRoot<Guid>(id)
     {
-        public Result Change(string name)
+        public Result Change(string name) => Record(new Raised(name));
+
+        public Result Record(Raised raised)
         {
-            Raise(new Raised(name));
+            Raise(raised);
             return Result.Success();
         }
     }

@@ -19,6 +19,11 @@ public interface IUnitOfWork
     /// its own transaction, or the one <see cref="InTransactionAsync{T}"/> opened. A refused event handler
     /// writes nothing; a write another one changed first is a <see cref="ErrorType.Conflict"/>.
     /// </summary>
+    /// <remarks>
+    /// Each event is dispatched once, also when a later version of an immutable aggregate still carries it, and
+    /// after a refusal it is not dispatched again. Only a step <see cref="InTransactionAsync{T}"/> rolled back
+    /// dispatches its events again when it runs again.
+    /// </remarks>
     /// <param name="ct">Cancels the save.</param>
     Task<Result> SaveChangesAsync(CancellationToken ct);
 
