@@ -21,8 +21,8 @@ public interface IUnitOfWork
     /// </summary>
     /// <remarks>
     /// Each event is dispatched once, also when a later version of an immutable aggregate still carries it, and
-    /// after a refusal it is not dispatched again. Only a step <see cref="InTransactionAsync{T}"/> rolled back
-    /// dispatches its events again when it runs again.
+    /// after a save that failed it is not dispatched again. Only a step <see cref="InTransactionAsync{T}"/> rolled
+    /// back dispatches again when it runs again, for the aggregates it loaded itself.
     /// </remarks>
     /// <param name="ct">Cancels the save.</param>
     Task<Result> SaveChangesAsync(CancellationToken ct);

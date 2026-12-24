@@ -223,9 +223,13 @@ internal sealed class Handler(
   transaction; only the outer one commits, and a `Failure` from any of them rolls all of it back.
 - Inside an open transaction `InTransactionAsync` joins it, so a step can itself be such a handler.
 - The execution strategy may run the whole step again after a transient fault; it starts from a clean
-  change tracker and dispatches again what the rolled-back attempt dispatched. The step loads its aggregates itself:
-  a mutable one from before it handed over its events in the first attempt. A step that did not commit
-  leaves nothing tracked.
+  change tracker and dispatches again what the rolled-back attempt dispatched.
+- Load aggregates inside the step. A mutable one loaded before it hands over its events in the first
+  attempt, so a retry would not dispatch them.
+- A step that did not commit leaves nothing tracked. Load an aggregate again before changing it, or a
+  later save writes nothing.
+- After an exception from `InTransactionAsync` the commit may still have reached the database, so
+  abandon the scope.
 - **Across modules there is no shared transaction**: each module owns its data and may own its database.
   What another module must do goes out through a [durable event handler](#durable-event-handlers) and
   its own command. [ADR 0005a](../adr/0005a-shared-transaction-across-modules.md) proposes one shared
@@ -242,8 +246,10 @@ internal sealed class Handler(
   never through a command handler and never by saving: the command's save writes its changes. It leaves
   the aggregate that raised the event alone, because the command has already built its response from
   that version.
-- Each event is dispatched once. A unit of work whose event handler refused is finished: the command
-  handler returns the failure, because a later save in the same scope does not dispatch those events again.
+- Each event is dispatched once. A unit of work whose save failed outside a step, by a refusal, a
+  conflict or an exception, is finished: the command handler returns the failure, because a later save in
+  the same scope does not dispatch those events again. For the same reason, an immutable aggregate raises
+  a new event object each time.
 - An in-process event handler makes no remote call and writes no file, for the same reason a command
   handler does not ([Handler Pipeline: command rules](handler-pipeline.md#command-rules)).
 - What another module must know goes out through a durable handler.
