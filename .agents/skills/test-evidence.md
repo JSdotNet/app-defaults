@@ -12,10 +12,8 @@ wrapper's goal and the manifest shape in `.devbook/_tools/devbook-meta/evidence-
 
 ## Run
 
-<!-- This seed runs .NET tests. Replace the command for another runner, then delete this comment. -->
-
 ```bash
-dotnet test --logger "trx" --results-directory .evidence/tests
+dotnet test --solution JSdotNet.AppDefaults.slnx --report-xunit-trx --results-directory .evidence/tests
 ```
 
 One TRX file per test project lands under `.evidence/tests/`, which is never committed: keep
@@ -24,8 +22,11 @@ say so and return no items. For a new test's failing run — red first, before t
 makes it pass — run only that test into its own folder:
 
 ```bash
-dotnet test --filter "FullyQualifiedName~<test>" --logger "trx;LogFileName=red.trx" --results-directory .evidence/red
+dotnet test --project <test project> --filter "FullyQualifiedName~<test>" --report-xunit-trx --results-directory .evidence/red
 ```
+
+Leave out `--report-xunit-trx-filename`: the default name carries the time, so a later run never
+overwrites an earlier failing run.
 
 ## Map
 
