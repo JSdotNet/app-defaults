@@ -167,18 +167,19 @@ internal sealed class OrderRepository(OrdersDbContext db, IOrdersUnitOfWork unit
 
 The repository and the unit of work share the `DbContext` of the command's scope, so the handler's one
 `SaveChangesAsync` writes what the repositories loaded and added. The unit of work marks every tracked
-root as modified before it saves, so the concurrency token guards the whole aggregate and not only the
-root's own columns; a root mapped to a row of its own is
-[marked by its repository](0006a-immutable-domain-layer.md#fit-with-the-layering); a stale token comes back as `Conflict`, which the handler maps to its aggregate's
-error. The repository never calls `DequeueEvents()`; the
+root it maps as modified before it saves, so the concurrency token guards the whole aggregate and not
+only the root's own columns. A root mapped to a row of its own is
+[marked by its repository](0006a-immutable-domain-layer.md#fit-with-the-layering), and only when it is
+replaced: one that was only loaded is not checked. A stale token comes back as `Conflict`, which the
+handler maps to its aggregate's error. The repository never calls `DequeueEvents()`; the
 [unit of work](../building-blocks/unit-of-work-and-outbox.md#unit-of-work-and-events) does, for every
 aggregate it tracks.
 
 `IsRowVersion()` on a `uint` maps PostgreSQL's `xmin`. A provider without a row version the
 model can hold as a number, such as SQL Server, maps `Version` with `IsConcurrencyToken()` and
 increments it in the unit of work before the save, because behaviour never moves the `Version` of an
-`AggregateRoot<TId>`. The golden-setup template's `Item`, not on that base yet, increments an
-`int Version` itself.
+`AggregateRoot<TId>`. For a root mapped to a row of its own, its repository increments it. The
+golden-setup template's `Item`, not on that base yet, increments an `int Version` itself.
 
 #### Read side
 

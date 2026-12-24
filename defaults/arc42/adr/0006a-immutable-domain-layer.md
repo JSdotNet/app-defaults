@@ -279,15 +279,27 @@ checks the root's version, and of two writers that change only a line the last o
 of work cannot do this for an explicitly mapped aggregate, because its `DbContext` does not know the type:
 
 ```csharp
-// Storage/OrderRepository.cs, explicit mapping; the lines are staged the same way, by what changed.
+// Storage/OrderRepository.cs, explicit mapping
+if (db.Orders.Local.FindEntry(next.Id) is { State: EntityState.Unchanged } saved)
+    saved.State = EntityState.Detached; // written by an earlier save in this transaction
+
 var root = db.Entry(OrderRow.From(next));
-root.State = EntityState.Modified;
+root.State = EntityState.Modified; // the root's own columns only
 root.Property(r => r.Version).OriginalValue = expectedVersion;
+root.Property(r => r.Version).CurrentValue = expectedVersion + 1; // only without a row version (ADR 0005)
 ```
 
-A provider without a row version (ADR 0005) also needs the row's new `Version` set to
-`expectedVersion + 1` here. An integration test changes only a child from two stale copies and expects
-the second save to be a `Conflict`.
+- **Stage each line and each owned value object too**, by what changed; the root's state does not cover
+  them, and the save skips them silently. A row an earlier save wrote is detached first, like the root's.
+- **Without a row version**, the repository sets the new `Version` of an explicitly mapped root, as above.
+  With constructor binding the unit of work increments it, as for a mutable aggregate.
+- **An aggregate is staged once per save.** A second `Replace`, or a `Replace` after `Add`, throws: a load
+  does not see what is staged, so the second state would drop the first. Reactions that change one
+  aggregate share one `Replace`.
+- **A new aggregate goes through `Add`**, which stages its rows as `Added` and calls `Track`; it has no
+  version to check.
+- **An integration test** changes only a child from two stale copies and expects the second save to be a
+  `Conflict`.
 
 Either way the repository stages `next` on the unit of work's `DbContext` and calls `Track(next)`; the
 handler's `SaveChangesAsync` writes it.
