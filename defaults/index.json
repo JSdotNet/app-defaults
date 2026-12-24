@@ -777,7 +777,7 @@
     {
       "id": "config-mcp-json",
       "title": "MCP Server Configuration (.mcp.json)",
-      "description": "Standard .mcp.json setup for GitHub Copilot CLI, including required fields, baseline server entries for Microsoft Learn, jsdotnet-app-defaults run through dnx, and Aspire, plus maintenance best practices.",
+      "description": "Standard .mcp.json setup for GitHub Copilot CLI, including required fields, baseline server entries for Microsoft Learn and jsdotnet-app-defaults run through dnx, no Aspire or Playwright server because agents use their CLIs, plus maintenance best practices.",
       "category": "config",
       "relativePath": "ai/config/.mcp.json.md",
       "tags": [
