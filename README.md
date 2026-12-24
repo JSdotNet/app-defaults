@@ -21,7 +21,7 @@ source, so `aspire new` scaffolds an app that already follows them.
 | Solution shape | Modular monolith with one file per use case; a small app has one module; storage inside the module, other code through `{Module}.Contracts`; tests under root `tests/` | [0004](defaults/arc42/adr/0004-solution-structure.md) |
 | Observability and resilience | OpenTelemetry and the standard resilience handler from ServiceDefaults; the Aspire dashboard locally and Azure Monitor alerts once deployed; `[LoggerMessage]` logging | [0012](defaults/arc42/adr/0012-observability.md), [0013](defaults/arc42/adr/0013-resilience.md) |
 | Persistence and messaging | EF Core, database chosen per app in its own ADR; a concurrency token on every aggregate; a command handler that saves its unit of work in one transaction, with its domain events handled inside it; queries project through a read port; an outbox only for a `[Durable]` handler; a broker, if any, chosen per app; change notices to the screens after the commit | [0005](defaults/arc42/adr/0005-persistence.md), [0008](defaults/arc42/adr/0008-messaging.md) |
-| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union, each in one pipeline: tracing, validation, errors, unit of work, events | [0007](defaults/arc42/adr/0007-application-layer.md) |
+| Application flow | Hand-rolled CQRS handlers (no mediator) returning a `Result<T>` union, each in one pipeline: tracing, validation and errors | [0007](defaults/arc42/adr/0007-application-layer.md) |
 | Domain model | `JSdotNet.Results` and `JSdotNet.Domain`: `Result`, `AggregateRoot<TId>`/`Entity<TId>` and the domain markers, named `Guard`/`Effect` rules, each proved by a `[ProofFact]` knockout test | [0006](defaults/arc42/adr/0006-domain-layer.md), [0014](defaults/arc42/adr/0014-testing.md) |
 | HTTP API | Minimal APIs mapped in each use case's file, native OpenAPI and Scalar; validation in the handler pipeline; Problem Details for every error | [0009](defaults/arc42/adr/0009-http-api.md) |
 | Security | External OIDC identity provider, full JWT validation, zero-trust authorization policies | [0011](defaults/arc42/adr/0011-security.md) |
@@ -77,7 +77,7 @@ framework — as its own ADRs:
 ## Organization defaults
 
 This application follows the JSdotNet app defaults at commit `<sha>`:
-[ADRs 0001–0013](https://github.com/JSdotNet/app-defaults/tree/<sha>/defaults/arc42/adr).
+[ADRs 0001–0019](https://github.com/JSdotNet/app-defaults/tree/<sha>/defaults/arc42/adr).
 Deviations are recorded below as this application's own ADRs.
 ```
 

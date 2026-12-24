@@ -5,6 +5,6 @@
   </PropertyGroup>
 
   <!-- No project references on purpose: these tests read the build files of the
-       JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation projects. -->
+       library families RepositoryPolicy.LibraryPrefixes names. -->
 
 </Project>
