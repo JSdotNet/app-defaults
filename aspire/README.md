@@ -66,7 +66,8 @@ EF Core 11 provider is GA; an app that chooses another database changes the prov
 own ADR (ADR 0005).
 
 - **AppHost** — calls `AddDefaultsSqlServer` and `WithDefaultsHealthCheck` from
-  `JSdotNet.Aspire.Hosting`, pinned in `Directory.Packages.props`. When published it adds
+  `JSdotNet.AppDefaults.Hosting`, the integration's id before it became `JSdotNet.Aspire.Hosting`,
+  pinned in `Directory.Packages.props`. When published it adds
   Application Insights and passes its connection string to the Api; ServiceDefaults turns the
   Azure Monitor exporter on only when that string is set (ADR 0012).
 - **`nuget.config`** — nuget.org only, with `minPublishAgeHours="72"` for every package but our own `JSdotNet.*` (ADR 0002).

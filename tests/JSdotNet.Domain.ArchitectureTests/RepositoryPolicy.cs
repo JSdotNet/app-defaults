@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace JSdotNet.Domain.ArchitectureTests;
 
 /// <summary>
-/// What keeps the JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation projects buildable from
+/// What keeps the projects of the <see cref="LibraryPrefixes"/> families buildable from
 /// this repository alone: none references a <c>Backlog.*</c> project, a package the root
 /// <c>Directory.Packages.props</c> does not declare, or a path outside the repository.
 /// </summary>
@@ -13,7 +13,10 @@ internal static class RepositoryPolicy
     public const string SolutionFileName = "JSdotNet.AppDefaults.slnx";
 
     /// <summary>The library families, each the name of its first project and the prefix of the rest.</summary>
-    public static readonly string[] LibraryPrefixes = ["JSdotNet.Results", "JSdotNet.Domain", "JSdotNet.Validation"];
+    public static readonly string[] LibraryPrefixes =
+    [
+        "JSdotNet.Results", "JSdotNet.Domain", "JSdotNet.Validation", "JSdotNet.Handlers", "JSdotNet.UnitOfWork",
+    ];
 
     // Items whose Include names a package, an assembly or a namespace, never a path.
     private static readonly HashSet<string> NonPathItems = new(StringComparer.Ordinal)

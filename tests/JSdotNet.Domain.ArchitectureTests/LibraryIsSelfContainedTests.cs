@@ -1,7 +1,7 @@
 namespace JSdotNet.Domain.ArchitectureTests;
 
 /// <summary>
-/// The JSdotNet.Results, JSdotNet.Domain and JSdotNet.Validation projects build from this repository
+/// The projects of the <see cref="RepositoryPolicy.LibraryPrefixes"/> families build from this repository
 /// alone: none references a <c>Backlog.*</c> project, a package outside the root
 /// <c>Directory.Packages.props</c>, or a path outside the repository.
 /// </summary>

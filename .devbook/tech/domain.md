@@ -4,7 +4,9 @@
 rating: adopted
 ```
 
-The packages behind the `JSdotNet.Results`, `JSdotNet.Domain` and `JSdotNet.Validation` libraries.
+The packages behind the `JSdotNet.Results`, `JSdotNet.Domain`, `JSdotNet.Validation`,
+`JSdotNet.Handlers` and `JSdotNet.UnitOfWork` libraries. The one package of `JSdotNet.UnitOfWork`,
+`Microsoft.EntityFrameworkCore.Relational`, has no chapter here yet.
 
 ## Roslyn Compiler
 

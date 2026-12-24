@@ -1,6 +1,6 @@
 ---
 title: "Backend Technologies"
-date: 2026-12-21
+date: 2026-12-24
 status: Accepted
 tags: [tech, ratings, backend, aspnet-core, minimal-apis, ef-core, resilience, authentication, mcp, scalar, service-discovery, azure-identity, kiota, agent-framework, microsoft-extensions-ai, microsoft-extensions-validation, jsdotnet-results, jsdotnet-domain, jsdotnet-validation, jsdotnet-handlers, signalr, blob-storage]
 ---
@@ -97,7 +97,8 @@ The Api host, application layer, persistence, security, MCP and agents. Ratings 
 
 ## JSdotNet.UnitOfWork
 
-- **Rating:** reviewing · **Version:** not yet published ([source](../../src/JSdotNet.UnitOfWork/README.md))
+- **Rating:** reviewing · **Version:** 1.0.35 ([nuget.org](https://www.nuget.org/packages/JSdotNet.UnitOfWork/1.0.35),
+  [source](../../src/JSdotNet.UnitOfWork/README.md))
 - **Depends on:** [JSdotNet.Domain](#jsdotnetdomain), [Entity Framework Core](#entity-framework-core)
 - **Used for:** the unit of work and domain event handler contracts, the outbox dispatcher of a
   `[Durable]` event handler, the transaction modules in one database share, and the read-only `DbContext`

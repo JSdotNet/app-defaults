@@ -31,8 +31,8 @@ c4: [system]
   `JSdotNet.Domain.ArchitectureTests` checks their project files. This repository holds the only
   source of these packages; `JSdotNet/Backlog` consumes them from nuget.org.
 - `defaults/` prescribes the domain packages, in the `building-blocks/` pages `results.md`,
-  `domain-rules.md`, `validation.md` and `handler-pipeline.md`, chapter `08`, ADR 0005, ADR 0007,
-  ADR 0014, ADR 0006 and ADR 0008, so a
+  `domain-rules.md`, `validation.md`, `handler-pipeline.md` and `unit-of-work-and-outbox.md`,
+  chapter `08`, ADR 0005, ADR 0007, ADR 0014, ADR 0006 and ADR 0008, so a
   change to their public API changes those documents with it. The golden-setup
   template references `JSdotNet.Results`, `JSdotNet.Domain`, `JSdotNet.Validation`,
   `JSdotNet.Handlers` and, in its unit tests, `JSdotNet.Domain.Testing`. Its
