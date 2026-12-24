@@ -1,6 +1,6 @@
 ---
 title: "ADR 0006a: Immutable Domain Layer"
-date: 2026-12-21
+date: 2026-12-24
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, decider, time-provider, concurrency, adr]
 ---
@@ -246,8 +246,8 @@ public interface IOrderRepository
 {
     Task<Order?> GetByIdAsync(Guid id, CancellationToken ct);
 
-    // Stages next in place of the loaded state, with expectedVersion as the original concurrency
-    // token, and hands it to the unit of work, whose save takes next.PendingEvents.
+    // Stages next in place of the loaded state: its root always as modified, with expectedVersion as the
+    // original concurrency token. Hands it to the unit of work, whose save takes next.PendingEvents.
     void Replace(Order next, uint expectedVersion);
 }
 ```
@@ -273,6 +273,21 @@ changed, so the repository decides per aggregate:
   constructor and owned or complex types directly; the repository detaches the loaded
   instance, calls `Update(next)` and sets the `Version` property's original value to
   `expectedVersion`. `PendingEvents` is ignored in the mapping.
+
+`Replace` always marks the root row `Modified`, also when only a child changed. Otherwise the save never
+checks the root's version, and of two writers that change only a line the last one wins unseen. The unit
+of work cannot do this for an explicitly mapped aggregate, because its `DbContext` does not know the type:
+
+```csharp
+// Storage/OrderRepository.cs, explicit mapping; the lines are staged the same way, by what changed.
+var root = db.Entry(OrderRow.From(next));
+root.State = EntityState.Modified;
+root.Property(r => r.Version).OriginalValue = expectedVersion;
+```
+
+A provider without a row version (ADR 0005) also needs the row's new `Version` set to
+`expectedVersion + 1` here. An integration test changes only a child from two stale copies and expects
+the second save to be a `Conflict`.
 
 Either way the repository stages `next` on the unit of work's `DbContext` and calls `Track(next)`; the
 handler's `SaveChangesAsync` writes it.

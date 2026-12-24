@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005: Persistence"
-date: 2026-12-23
+date: 2026-12-24
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, read-model, data, repository, storage, adr]
 ---
@@ -168,7 +168,8 @@ internal sealed class OrderRepository(OrdersDbContext db, IOrdersUnitOfWork unit
 The repository and the unit of work share the `DbContext` of the command's scope, so the handler's one
 `SaveChangesAsync` writes what the repositories loaded and added. The unit of work marks every tracked
 root as modified before it saves, so the concurrency token guards the whole aggregate and not only the
-root's own columns; a stale token comes back as `Conflict`, which the handler maps to its aggregate's
+root's own columns; a root mapped to a row of its own is
+[marked by its repository](0006a-immutable-domain-layer.md#fit-with-the-layering); a stale token comes back as `Conflict`, which the handler maps to its aggregate's
 error. The repository never calls `DequeueEvents()`; the
 [unit of work](../building-blocks/unit-of-work-and-outbox.md#unit-of-work-and-events) does, for every
 aggregate it tracks.
