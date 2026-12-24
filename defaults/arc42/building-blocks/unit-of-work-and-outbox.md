@@ -87,9 +87,13 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, DomainEventDispatcher
 
         foreach (var aggregate in _tracked)
         {
+            if (db.Model.FindEntityType(aggregate.GetType()) is null)
+                continue; // mapped to a row of its own, which its repository marked (ADR 0006a)
+
             var root = db.Entry(aggregate);
             if (root.State == EntityState.Unchanged)
-                root.State = EntityState.Modified; // only a child changed: the root's version still moves
+                root.State = EntityState.Modified; // only a child changed: the root is checked too
+            // Without a row version, increment the root's Version here, whatever its state (ADR 0005).
         }
 
         try

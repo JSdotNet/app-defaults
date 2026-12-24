@@ -1,6 +1,6 @@
 ---
 title: "ADR 0006a: Immutable Domain Layer"
-date: 2026-12-21
+date: 2026-12-24
 status: Proposed
 tags: [ddd, domain-model, aggregates, immutability, records, always-valid, immutable-collections, decider, time-provider, concurrency, adr]
 ---
@@ -246,8 +246,8 @@ public interface IOrderRepository
 {
     Task<Order?> GetByIdAsync(Guid id, CancellationToken ct);
 
-    // Stages next in place of the loaded state, with expectedVersion as the original concurrency
-    // token, and hands it to the unit of work, whose save takes next.PendingEvents.
+    // Stages next in place of the loaded state: its root always as modified, with expectedVersion as the
+    // original concurrency token. Hands it to the unit of work, whose save takes next.PendingEvents.
     void Replace(Order next, uint expectedVersion);
 }
 ```
@@ -273,6 +273,33 @@ changed, so the repository decides per aggregate:
   constructor and owned or complex types directly; the repository detaches the loaded
   instance, calls `Update(next)` and sets the `Version` property's original value to
   `expectedVersion`. `PendingEvents` is ignored in the mapping.
+
+`Replace` always marks the root row `Modified`, also when only a child changed. Otherwise the save never
+checks the root's version, and of two writers that change only a line the last one wins unseen. The unit
+of work cannot do this for an explicitly mapped aggregate, because its `DbContext` does not know the type:
+
+```csharp
+// Storage/OrderRepository.cs, explicit mapping
+if (db.Orders.Local.FindEntry(next.Id) is { State: EntityState.Unchanged } saved)
+    saved.State = EntityState.Detached; // written by an earlier save in this transaction
+
+var root = db.Entry(OrderRow.From(next));
+root.State = EntityState.Modified; // the root's own columns only
+root.Property(r => r.Version).OriginalValue = expectedVersion;
+root.Property(r => r.Version).CurrentValue = expectedVersion + 1; // only without a row version (ADR 0005)
+```
+
+- **Stage each line and each owned value object too**, by what changed; the root's state does not cover
+  them, and the save skips them silently. A row an earlier save wrote is detached first, like the root's.
+- **Without a row version**, the repository sets the new `Version` of an explicitly mapped root, as above.
+  With constructor binding the unit of work increments it, as for a mutable aggregate.
+- **An aggregate is staged once per save.** A second `Replace`, or a `Replace` after `Add`, throws: a load
+  does not see what is staged, so the second state would drop the first. Reactions that change one
+  aggregate share one `Replace`.
+- **A new aggregate goes through `Add`**, which stages its rows as `Added` and calls `Track`; it has no
+  version to check.
+- **An integration test** changes only a child from two stale copies and expects the second save to be a
+  `Conflict`.
 
 Either way the repository stages `next` on the unit of work's `DbContext` and calls `Track(next)`; the
 handler's `SaveChangesAsync` writes it.
