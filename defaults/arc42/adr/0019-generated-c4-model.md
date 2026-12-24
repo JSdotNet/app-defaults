@@ -1,6 +1,6 @@
 ---
 title: "ADR 0019: Generated C4 Model"
-date: 2026-12-20
+date: 2026-12-24
 status: Accepted
 tags: [c4, structurizr, devbook, architecture-documentation, aspire, csproj, domain-model, markers, jsdotnet-c4, adr]
 ---
@@ -47,7 +47,8 @@ components and code levels are generated from the code.
 The three skills are served by the `jsdotnet-app-defaults` server (prompts and `skill://`
 resources) and the `app-defaults` plugin, and each runs the `jsdotnet-c4` tool through `dnx`
 (`dnx JSdotNet.Generators.C4 --yes -- <level>`). The tool runs on any .NET repository with a
-devbook, so its package id says only what it does. Each repository recipe at
+devbook, so its package id says only what it does; it was renamed from `JSdotNet.AppDefaults.C4`
+on 2026-12-17, and the command stayed `jsdotnet-c4`. Each repository recipe at
 `.agents/skills/c4-<level>.md` names the skill of the same name. CI runs the components and
 code levels with `--check`, which fails a pull request whose fragment is stale; the container
 level, which starts the AppHost, runs with devbook's `c4-update`.
