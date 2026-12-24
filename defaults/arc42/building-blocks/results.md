@@ -118,7 +118,7 @@ reads the Api's answer back into a `Result<TValue>`:
 | 400 with `errors` | One validation error per message, keyed by its code |
 | 400 without `errors` | One validation error |
 | 403, 404, 409 | Its `ErrorType`, with the `code` and `detail` of the Problem Details |
-| Success without a body, such as a 204, or with a `null` one | `Error.Unexpected`, with the code `http.empty-body` |
+| Success without a body, such as a 204, or with `null` where a record is expected | `Error.Unexpected`, with the code `http.empty-body` |
 | Any other status | `Error.Unexpected` |
 
 ## Rules

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Pipelines;
 using System.Net;
 using System.Text;
@@ -16,7 +17,7 @@ public sealed class HttpResultsTests
 
     // A stream that cannot seek has no Content-Length and is read once, as a chunked answer.
     private static HttpResponseMessage Chunked(string json) =>
-        new(HttpStatusCode.OK) { Content = new StreamContent(PipeReader.Create(new MemoryStream(Encoding.UTF8.GetBytes(json))).AsStream()) };
+        new(HttpStatusCode.OK) { Content = new StreamContent(PipeReader.Create(new ReadOnlySequence<byte>(Encoding.UTF8.GetBytes(json))).AsStream()) };
 
     [Fact]
     public async Task A_success_reads_the_response_record()

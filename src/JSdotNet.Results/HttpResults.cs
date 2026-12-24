@@ -14,9 +14,10 @@ public static class HttpResults
 {
     /// <summary>
     /// A success status reads <typeparamref name="TValue"/> from the body; without one, as a 204, or with a
-    /// JSON <c>null</c>, it is unexpected, with the code <c>http.empty-body</c>. A 400 with <c>errors</c> becomes a
-    /// validation error per message, keyed by its code; 403, 404 and 409 become their error type with the
-    /// <c>code</c> and <c>detail</c> of the Problem Details; anything else is unexpected.
+    /// JSON <c>null</c> where a record is expected, it is unexpected, with the code <c>http.empty-body</c>.
+    /// A 400 with <c>errors</c> becomes a validation error per message, keyed by its code; 403, 404 and 409
+    /// become their error type with the <c>code</c> and <c>detail</c> of the Problem Details; anything else is
+    /// unexpected.
     /// </summary>
     /// <typeparam name="TValue">The use case's response record.</typeparam>
     /// <param name="response">The Api's answer.</param>
@@ -30,9 +31,7 @@ public static class HttpResults
         {
             // ReadFromJsonAsync throws on a body of zero length. Reading the bytes buffers the content, so it can be
             // read again, and a chunked answer has no Content-Length to go by.
-            var body = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
-
-            return body.Length > 0
+            return (await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false)).Length > 0
                 && await response.Content.ReadFromJsonAsync<TValue>(ct).ConfigureAwait(false) is { } value
                 ? value
                 : Error.Unexpected("http.empty-body", $"The Api answered {(int)response.StatusCode} without a body.");
