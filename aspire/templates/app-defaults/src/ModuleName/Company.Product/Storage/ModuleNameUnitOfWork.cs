@@ -12,6 +12,7 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
         "modulename.stale-version", "The data changed after it was read; read it again and retry.");
 
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
+    private readonly HashSet<IDomainEvent> _dispatched = new(ReferenceEqualityComparer.Instance); // by instance, not by value
 
     public void Track(IVersionedAggregateRoot aggregate)
     {
@@ -50,7 +51,7 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
         return db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
             db.ChangeTracker.Clear(); // a retry starts from nothing
-            _tracked.Clear();
+            Reset();
             await using var transaction = await db.Database.BeginTransactionAsync(token);
             var result = await work(token);
             if (result is Failure)
@@ -66,6 +67,14 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
         }, ct);
     }
 
+    // An immutable aggregate keeps its events, and so does the version built from it. The cleared copy cannot
+    // take its place in _tracked: EF Core knows only the instance the repository staged.
     private List<IDomainEvent> DequeueEvents() =>
-        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
+        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events).Where(_dispatched.Add)];
+
+    private void Reset()
+    {
+        _tracked.Clear();
+        _dispatched.Clear();
+    }
 }

@@ -39,10 +39,10 @@ built on. The module that owns a step runs it through `RunAsync`; every other mo
 ```csharp
 // The owner's IUnitOfWork.InTransactionAsync
 public Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
-    shared.RunAsync(db, _tracked.Clear, work, ct);
+    shared.RunAsync(db, Reset, work, ct); // Reset forgets the tracked aggregates and their dispatched events
 
 // Every module's SaveChangesAsync, before it writes
-shared.Enlist(db, _tracked.Clear);
+shared.Enlist(db, Reset);
 ```
 
 A `Failure` or an exception rolls back every module; an inner step runs behind a savepoint, so its own
