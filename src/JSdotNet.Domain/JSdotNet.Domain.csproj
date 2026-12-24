@@ -44,7 +44,7 @@
   </ItemGroup>
 
   <!--
-    The package carries its analyzers (JSDOM001-008) under analyzers/dotnet/cs, so
+    The package carries its analyzers (JSDOM001-009) under analyzers/dotnet/cs, so
     taking the package switches them on. Built first, never referenced as a library,
     and never a dependency of the package.
   -->

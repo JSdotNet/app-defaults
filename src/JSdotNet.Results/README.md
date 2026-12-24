@@ -37,7 +37,8 @@ The compiler reports a switch that misses the `Failure` arm as CS8509. Make it a
 A typed client over a module's `.Contracts` reads the Api's answer back into the same result:
 `await response.ToResultAsync<SubmitOrderResponse>(ct)` returns the body on success, one validation
 error per message of a 400, and the `code` and `detail` of a 403, 404 or 409 as their error type
-(ADR 0010). Only the BCL is used, so it runs in Blazor WebAssembly.
+(ADR 0010). A success without a body, such as a 204, is an unexpected error with the code
+`http.empty-body`. Only the BCL is used, so it runs in Blazor WebAssembly.
 
 ## Analyzers
 
