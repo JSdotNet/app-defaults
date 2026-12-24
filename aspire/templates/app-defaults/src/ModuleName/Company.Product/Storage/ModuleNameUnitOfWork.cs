@@ -12,6 +12,7 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
         "modulename.stale-version", "The data changed after it was read; read it again and retry.");
 
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
+    private readonly HashSet<IDomainEvent> _dispatched = new(ReferenceEqualityComparer.Instance); // by instance, not by value
 
     public void Track(IVersionedAggregateRoot aggregate)
     {
@@ -47,25 +48,61 @@ internal sealed class ModuleNameUnitOfWork(ModuleNameDbContext db, DomainEventDi
             return work(ct); // an outer handler opened it
         }
 
+        var reset = RestorePoint();
         return db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
-            db.ChangeTracker.Clear(); // a retry starts from nothing
-            _tracked.Clear();
+            reset(); // every attempt starts from nothing
+            var committed = false;
             await using var transaction = await db.Database.BeginTransactionAsync(token);
-            var result = await work(token);
-            if (result is Failure)
+            try
             {
-                await transaction.RollbackAsync(token);
-            }
-            else
-            {
-                await transaction.CommitAsync(token);
-            }
+                var result = await work(token);
+                if (result is Failure)
+                {
+                    await transaction.RollbackAsync(token);
+                }
+                else
+                {
+                    await transaction.CommitAsync(token);
+                    committed = true;
+                }
 
-            return result;
+                return result;
+            }
+            finally
+            {
+                if (!committed)
+                {
+                    reset(); // nothing of the rolled-back step is left for a later save
+                }
+            }
         }, ct);
     }
 
-    private List<IDomainEvent> DequeueEvents() =>
-        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
+    // An immutable aggregate keeps its events, and a later version built from it still carries them, so what was
+    // dispatched is remembered; a mutable one is emptied and answers only new events.
+    private List<IDomainEvent> DequeueEvents()
+    {
+        List<IDomainEvent> raised = [];
+        foreach (var aggregate in _tracked)
+        {
+            var (events, cleared) = aggregate.DequeueEvents();
+            raised.AddRange(ReferenceEquals(cleared, aggregate) ? events : events.Where(_dispatched.Add));
+        }
+
+        return raised;
+    }
+
+    // Tracks nothing afterwards, and forgets only the events dispatched since this call: their work was rolled back.
+    private Action RestorePoint()
+    {
+        IDomainEvent[] before = [.. _dispatched];
+        return () =>
+        {
+            db.ChangeTracker.Clear();
+            _tracked.Clear();
+            _dispatched.Clear();
+            _dispatched.UnionWith(before);
+        };
+    }
 }

@@ -1,6 +1,6 @@
 ---
 title: "Building Block: Unit of Work and Outbox"
-date: 2026-12-23
+date: 2026-12-24
 status: Accepted
 tags: [building-blocks, unit-of-work, transactions, domain-events, event-handlers, outbox, durable, dispatcher, jsdotnet-unitofwork, nuget, metrics, outbox-metrics]
 ---
@@ -67,6 +67,7 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, DomainEventDispatcher
         "orders.stale-version", "The data changed after it was read; read it again and retry.");
 
     private readonly HashSet<IVersionedAggregateRoot> _tracked = []; // equal by type and id
+    private readonly HashSet<IDomainEvent> _dispatched = new(ReferenceEqualityComparer.Instance); // by instance, not by value
 
     public IOutbox Outbox { get; } = new OrdersOutbox(db, time); // ADR 0008
 
@@ -107,22 +108,61 @@ internal sealed class OrdersUnitOfWork(OrdersDbContext db, DomainEventDispatcher
         if (db.Database.CurrentTransaction is not null)
             return work(ct); // an outer handler opened it
 
+        var reset = RestorePoint();
         return db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
-            db.ChangeTracker.Clear(); // a retry starts from nothing
-            _tracked.Clear();
+            reset(); // every attempt starts from nothing
+            var committed = false;
             await using var transaction = await db.Database.BeginTransactionAsync(token);
-            var result = await work(token);
-            if (result is Failure)
-                await transaction.RollbackAsync(token);
-            else
-                await transaction.CommitAsync(token);
-            return result;
+            try
+            {
+                var result = await work(token);
+                if (result is Failure)
+                {
+                    await transaction.RollbackAsync(token);
+                }
+                else
+                {
+                    await transaction.CommitAsync(token);
+                    committed = true;
+                }
+
+                return result;
+            }
+            finally
+            {
+                if (!committed)
+                    reset(); // nothing of the rolled-back step is left for a later save
+            }
         }, ct);
     }
 
-    private List<IDomainEvent> DequeueEvents() =>
-        [.. _tracked.SelectMany(aggregate => aggregate.DequeueEvents().Events)];
+    // An immutable aggregate keeps its events, and a later version built from it still carries them, so what was
+    // dispatched is remembered; a mutable one is emptied and answers only new events.
+    private List<IDomainEvent> DequeueEvents()
+    {
+        List<IDomainEvent> raised = [];
+        foreach (var aggregate in _tracked)
+        {
+            var (events, cleared) = aggregate.DequeueEvents();
+            raised.AddRange(ReferenceEquals(cleared, aggregate) ? events : events.Where(_dispatched.Add));
+        }
+
+        return raised;
+    }
+
+    // Tracks nothing afterwards, and forgets only the events dispatched since this call: their work was rolled back.
+    private Action RestorePoint()
+    {
+        IDomainEvent[] before = [.. _dispatched];
+        return () =>
+        {
+            db.ChangeTracker.Clear();
+            _tracked.Clear();
+            _dispatched.Clear();
+            _dispatched.UnionWith(before);
+        };
+    }
 }
 ```
 
@@ -183,7 +223,13 @@ internal sealed class Handler(
   transaction; only the outer one commits, and a `Failure` from any of them rolls all of it back.
 - Inside an open transaction `InTransactionAsync` joins it, so a step can itself be such a handler.
 - The execution strategy may run the whole step again after a transient fault; it starts from a clean
-  change tracker.
+  change tracker and dispatches again what the rolled-back attempt dispatched.
+- Load aggregates inside the step. A mutable one loaded before it hands over its events in the first
+  attempt, so a retry would not dispatch them.
+- A step that did not commit leaves nothing tracked. Load an aggregate again before changing it, or a
+  later save writes nothing.
+- After an exception from `InTransactionAsync` the commit may still have reached the database, so
+  abandon the scope.
 - **Across modules there is no shared transaction**: each module owns its data and may own its database.
   What another module must do goes out through a [durable event handler](#durable-event-handlers) and
   its own command. [ADR 0005a](../adr/0005a-shared-transaction-across-modules.md) proposes one shared
@@ -200,6 +246,10 @@ internal sealed class Handler(
   never through a command handler and never by saving: the command's save writes its changes. It leaves
   the aggregate that raised the event alone, because the command has already built its response from
   that version.
+- Each event is dispatched once. A unit of work whose save failed outside a step, by a refusal, a
+  conflict or an exception, is finished: the command handler returns the failure, because a later save in
+  the same scope does not dispatch those events again. For the same reason, an immutable aggregate raises
+  a new event object each time.
 - An in-process event handler makes no remote call and writes no file, for the same reason a command
   handler does not ([Handler Pipeline: command rules](handler-pipeline.md#command-rules)).
 - What another module must know goes out through a durable handler.

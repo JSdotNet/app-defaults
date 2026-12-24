@@ -12,7 +12,7 @@ public interface IVersionedAggregateRoot : IAggregateRoot
     /// <summary>The concurrency token: the version the aggregate was read at.</summary>
     uint Version { get; }
 
-    /// <summary>The domain events raised since they were last dequeued, oldest first.</summary>
+    /// <summary>The raised domain events this instance holds, oldest first.</summary>
     IReadOnlyList<IDomainEvent> DomainEvents { get; }
 
     /// <summary>
@@ -20,8 +20,9 @@ public interface IVersionedAggregateRoot : IAggregateRoot
     /// cleared of them.
     /// </summary>
     /// <returns>
-    /// The events raised since the last dequeue, and the aggregate cleared of them: the same
-    /// instance for a mutable aggregate, a copy for an immutable one.
+    /// The events this instance holds, and the aggregate cleared of them: the same instance for a
+    /// mutable aggregate, a copy for an immutable one. An immutable instance keeps its events, so
+    /// asking it again returns them again.
     /// </returns>
     (IReadOnlyList<IDomainEvent> Events, IVersionedAggregateRoot Cleared) DequeueEvents();
 }

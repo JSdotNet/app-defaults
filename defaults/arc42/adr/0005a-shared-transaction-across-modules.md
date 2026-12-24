@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005a: Shared Transaction Across Modules"
-date: 2026-12-23
+date: 2026-12-24
 status: Proposed
 tags: [persistence, ef-core, transactions, unit-of-work, modules, schema-per-module, cross-module, jsdotnet-unitofwork, adr]
 ---
@@ -95,11 +95,11 @@ Every module's unit of work hands the transaction to `SharedTransaction`:
 ```csharp
 // Company.Product.Orders/Storage/OrdersUnitOfWork.cs, the rest as in the building block
 public Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
-    shared.RunAsync(db, _tracked.Clear, work, ct); // opens it, or joins an open one
+    shared.RunAsync(db, RestorePoint(), work, ct); // opens it, or joins an open one
 
 public async Task<Result> SaveChangesAsync(CancellationToken ct)
 {
-    shared.Enlist(db, _tracked.Clear); // joins an open step of another module; nothing otherwise
+    shared.Enlist(db, RestorePoint()); // joins an open step of another module; nothing otherwise
     // dispatch the events, then one SaveChanges
 }
 ```
