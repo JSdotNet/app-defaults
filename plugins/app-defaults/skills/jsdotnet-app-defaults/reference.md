@@ -48,6 +48,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | Logging, tracing, alerts | `get_guide("0012-observability")` |
 | Retries, timeouts, circuit breakers | `get_guide("0013-resilience")` |
 | EF Core, migrations, transactions, `IReadOnly<T>` queries | `get_guide("0005-persistence")` |
+| A local database on a desktop or phone | `get_guide("0005b-local-first-persistence")` (proposed) |
 | Domain and integration events, the optional outbox, change notices to screens | `get_guide("0008-messaging")` |
 | Handlers, `Result<T>`, time | `get_guide("0007-application-layer")` |
 | Decorators, validating a command, command and query rules | `get_guide("handler-pipeline")` |

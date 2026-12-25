@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-21
+date: 2026-12-25
 status: Accepted
 tags: [arc42, adr, index, numbering]
 ---
@@ -24,6 +24,7 @@ one keeps that one's number with a letter.
 | **Persistence to frontend** | | | |
 | [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries that project from `IReadOnly<T>` over a read-only context |
 | [0005a](adr/0005a-shared-transaction-across-modules.md) | Shared Transaction Across Modules | Proposed | Modules in one database, a schema each, commit a cross-module step in one transaction; queries read through a read-only context |
+| [0005b](adr/0005b-local-first-persistence.md) | Local-First Persistence | Proposed | A local-first app keeps its modules in one SQLite file and migrates it at start, additively |
 | [0006](adr/0006-domain-layer.md) | Domain Layer | Accepted | Rich aggregates on `JSdotNet.Domain` that check named rules and return a `Result` |
 | [0006a](adr/0006a-immutable-domain-layer.md) | Immutable Domain Layer | Proposed | A trial for new apps: behaviours return the next state of an immutable aggregate |
 | [0007](adr/0007-application-layer.md) | Application Layer | Accepted | Hand-written CQRS handlers returning a `Result<T>` union, a pipeline per kind of tracing, validation and errors, and a command handler that saves its own unit of work |

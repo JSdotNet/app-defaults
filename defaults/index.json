@@ -124,6 +124,26 @@
       ]
     },
     {
+      "id": "0005b-local-first-persistence",
+      "title": "ADR 0005b: Local-First Persistence",
+      "description": "Proposes that an app hosting its modules in process on a device keeps them in one SQLite file with a table prefix per module, and migrates that file itself at start with additive migrations.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0005b-local-first-persistence.md",
+      "tags": [
+        "persistence",
+        "local-first",
+        "sqlite",
+        "ef-core",
+        "migrations",
+        "desktop",
+        "mobile",
+        "maui",
+        "modules",
+        "backup",
+        "adr"
+      ]
+    },
+    {
       "id": "0006-domain-layer",
       "title": "ADR 0006: Domain Layer",
       "description": "Prescribes a rich domain model on the base types of JSdotNet.Domain, whose behaviours check named rules and return a Result, and how far domain-driven design goes.",
