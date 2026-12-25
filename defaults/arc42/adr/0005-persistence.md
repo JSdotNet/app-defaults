@@ -1,6 +1,6 @@
 ---
 title: "ADR 0005: Persistence"
-date: 2026-12-24
+date: 2026-12-25
 status: Accepted
 tags: [persistence, ef-core, migrations, concurrency, unit-of-work, transactions, read-model, data, repository, storage, adr]
 ---
@@ -43,6 +43,7 @@ transaction, and a query reads through a port without loading an aggregate.
 - Each module carries two `DbContext` types over one model: one that writes and one that only reads.
 - A query uses EF Core's query operators, so it lives in the module's project like `Storage/`, never in
   `Domain/`.
+- A stored name can differ from the code's name after a rename, until a migration of its own changes it.
 - Fix-forward needs migrations that are safe to run before the code that uses them.
 
 ## How to apply
@@ -246,6 +247,20 @@ after the commit, in one of two ways:
 | A lost write would go unnoticed | A `[Durable]` handler writes it |
 
 Both ways can write twice, so the write is idempotent.
+
+#### Stored names
+
+A name that is stored outlives the code that wrote it. Renaming or moving a class, project or module
+therefore changes no stored name by itself.
+
+- Table and column names, containers, queues, blob paths, settings keys, feature-flag keys and stored enum
+  tokens are written out as literals. None is derived from a type, a namespace or an assembly.
+- An enum is stored as a token such as `in_progress`, never as its number, because a member added in the
+  middle changes every number after it.
+- Renaming what is stored is a change of its own, with a migration that expands first and contracts in a
+  later release. The app reads the old value until no writer of it is left.
+- The outbox is the one exception. Its row names a handler by type name, so renaming a durable handler
+  renames its rows in the same migration ([ADR 0008](0008-messaging.md#outbox)).
 
 #### Rules
 
