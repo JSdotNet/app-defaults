@@ -39,5 +39,6 @@ one keeps that one's number with a letter.
 | **Remaining** | | | |
 | [0015](adr/0015-scripts.md) | Scripts | Accepted | PowerShell 7 to run commands, a C# file-based app for logic |
 | [0016](adr/0016-setting-up-mcp.md) | Setting Up MCP | Accepted | C# SDK 2.x, stateless Streamable HTTP in the Api host, OAuth 2.1, audited |
+| [0016a](adr/0016a-mcp-server-in-a-local-first-app.md) | MCP Server in a Local-First App | Proposed | A desktop app hosts the server in process on loopback, with a scoped grant per agent |
 | [0017](adr/0017-agents-in-applications.md) | Agents in Applications | Proposed | Microsoft Agent Framework on `Microsoft.Extensions.AI`, Foundry models behind one adapter |
 | [0019](adr/0019-generated-c4-model.md) | Generated C4 Model | Accepted | The C4 containers, components and code levels generated from the code by `jsdotnet-c4` |
