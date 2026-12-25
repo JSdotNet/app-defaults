@@ -36,9 +36,9 @@ public sealed class CodeLevelTests : IDisposable
     private Task<Run> RunAsync(params string[] args) =>
         Command.RunAsync(_repo.Root, null, "", ["code", "--solution", Path.Join("src", "Shop.sln"), .. args]);
 
-    private static Dictionary<string, string> Tree(string root)
+    private static Dictionary<string, string> Tree(string root, string generated = Generated)
     {
-        var folder = Path.Join(root, Generated);
+        var folder = Path.Join(root, generated);
         return !Directory.Exists(folder) ? [] : Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .ToDictionary(f => Paths.Relative(folder, f), f => Paths.Lf(File.ReadAllText(f)), StringComparer.Ordinal);
     }
@@ -134,6 +134,21 @@ public sealed class CodeLevelTests : IDisposable
         Assert.Equal(0, (await RunAsync()).ExitCode);
         Assert.False(_repo.Exists(Generated + "/code/gone.mmd"));
         Assert.Contains("OrderLine \"1\" --> \"1\" Money : Discount", _repo.Read(Ordering), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Run_ReadsBlocksFromAndWritesToTheArchitectureFolderWhenTheRepositoryHasIt()
+    {
+        const string generated = ".devbook/architecture/c4/generated";
+        Directory.Move(_repo.PathOf(".devbook/arc42"), _repo.PathOf(".devbook/architecture"));
+        Directory.Delete(_repo.PathOf(generated), recursive: true);
+
+        var run = await RunAsync();
+
+        Assert.True(run.ExitCode == 0, run.Error);
+        Assert.Contains($"files under {generated}", run.Output, StringComparison.Ordinal);
+        Assert.Equal(Tree(Shop), Tree(_repo.Root, generated));
+        Assert.False(Directory.Exists(_repo.PathOf(".devbook/arc42")));
     }
 
     [Fact]

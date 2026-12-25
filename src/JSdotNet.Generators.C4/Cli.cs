@@ -47,12 +47,13 @@ internal static class Cli
     {
         var a = Arguments.Parse(args, ["--root", "--apphost", "--describe", "--map", "--output", "--aspire"], ["--check"]);
         var root = a.Root(currentDirectory);
+        var architecture = ArchitectureFolder.Of(root);
         var appHost = a.Value("--apphost");
         var describePath = a.Value("--describe");
         if ((appHost is null) == (describePath is null))
             throw new ArgumentException("containers: give one of --apphost <project>, which runs an isolated instance, or --describe <file>, the output of `aspire describe --format mermaid` (`-` reads stdin)");
 
-        var mapPath = Path.GetFullPath(a.Value("--map") ?? ContainersLevel.MapFile, root);
+        var mapPath = Path.GetFullPath(a.Value("--map") ?? architecture.AspireMap, root);
         JsonElement map;
         try
         {
@@ -85,7 +86,7 @@ internal static class Cli
             }
         }
 
-        var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/containers.dsl", root);
+        var file = Path.GetFullPath(a.Value("--output") ?? $"{architecture.Generated}/containers.dsl", root);
         var (text, reports) = ContainersLevel.Generate(describe, map);
         return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "containers", output, error);
     }
@@ -94,9 +95,10 @@ internal static class Cli
     {
         var a = Arguments.Parse(args, ["--root", "--blocks", "--domain", "--output"], ["--check"]);
         var root = a.Root(currentDirectory);
-        var blocks = Path.GetFullPath(a.Value("--blocks") ?? ComponentsLevel.BlocksFolder, root);
+        var architecture = ArchitectureFolder.Of(root);
+        var blocks = Path.GetFullPath(a.Value("--blocks") ?? architecture.BuildingBlocks, root);
         var domain = Path.GetFullPath(a.Value("--domain") ?? ComponentsLevel.ContextsFolder, root);
-        var file = Path.GetFullPath(a.Value("--output") ?? $"{Dsl.GeneratedFolder}/components.dsl", root);
+        var file = Path.GetFullPath(a.Value("--output") ?? $"{architecture.Generated}/components.dsl", root);
         var chapters = ComponentsLevel.ReadBlocks(root, blocks).Concat(ComponentsLevel.ReadContexts(root, domain)).ToList();
         var (text, reports) = ComponentsLevel.Generate(ComponentsLevel.ReadProjects(root), chapters);
         return GeneratedFile.Finish(root, file, text, a.Has("--check"), reports, "components", output, error);

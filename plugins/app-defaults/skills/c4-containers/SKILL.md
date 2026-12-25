@@ -12,10 +12,11 @@ format, report lines and exit codes are in [reference.md](reference.md).
 
 1. **Find the AppHost**: the project that references `Aspire.Hosting.AppHost` or uses the
    Aspire SDK. With none, write nothing and report that this level has no source.
-2. **Check the mapping**: `.devbook/arc42/c4/aspire-map.json` is a person's file, never
-   generated. When it is missing, draft one from the AppHost's resource names, each entry
-   with an `element` of `<system>.<container>` the workspace already declares, and stop for
-   the person to review it.
+2. **Check the mapping**: `c4/aspire-map.json` in the
+   [architecture folder](reference.md#architecture-folder) (`.devbook/architecture/`, else
+   `.devbook/arc42/`) is a person's file, never generated. When it is missing, draft one from
+   the AppHost's resource names, each entry with an `element` of `<system>.<container>` the
+   workspace already declares, and stop for the person to review it.
 3. **Run the level**, which starts an isolated instance, describes it, and always stops it:
    `dnx JSdotNet.Generators.C4 --yes -- containers --apphost <AppHost.csproj>`.
    Add `--check` to compare without writing.

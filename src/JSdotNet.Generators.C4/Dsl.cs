@@ -12,9 +12,6 @@ internal sealed record DslRelationship(string Source, string Destination, string
 /// <summary>What the container and component levels share: quoting, identifiers, and the file's shape.</summary>
 internal static partial class Dsl
 {
-    /// <summary>Where every level writes, relative to the repository root.</summary>
-    public const string GeneratedFolder = ".devbook/arc42/c4/generated";
-
     [GeneratedRegex("^[A-Za-z0-9_-]+$")]
     private static partial Regex Identifier();
 

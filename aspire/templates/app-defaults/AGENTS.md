@@ -20,7 +20,7 @@ A decision this app makes differently is recorded in its own ADR.
 | `src/ModuleName/Company.Product` | The ModuleName module (ADR 0004). `Items/` is its one area: a file per use case in `Commands/` or `Queries/`, the ports, `Domain/` and `Storage/` (EF Core on SQL Server, ADR 0005) |
 | `src/ModuleName/Company.Product.Contracts` | What other code may use of the module: `I…Spec` interfaces, and the commands and queries others send |
 | `src/ModuleName/Company.Product.Api` | The module's host: `Program.cs` and the route group (ADR 0009) |
-| `.devbook/arc42/c4/aspire-map.json` | The AppHost resources mapped to C4 containers; the one hand-written input of the generated C4 model (ADR 0019) |
+| `.devbook/architecture/c4/aspire-map.json` | The AppHost resources mapped to C4 containers; the one hand-written input of the generated C4 model (ADR 0019) |
 | `tests/` | Unit, integration and architecture tests; nothing test-only lives in `src/` (ADR 0014) |
 
 ## Working here

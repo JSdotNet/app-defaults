@@ -1,8 +1,13 @@
 # C4 containers reference
 
+## Architecture folder
+
+`.devbook/architecture/` when the repository has it, `.devbook/arc42/` otherwise. The tool picks it on
+every run and never reads or writes both; `c4/aspire-map.json` and `c4/generated/` below are inside it.
+
 ## `aspire-map.json`
 
-`.devbook/arc42/c4/aspire-map.json` sits beside `generated/`, never in it, because a person
+`c4/aspire-map.json` sits beside `generated/`, never in it, because a person
 edits it.
 
 ```json
@@ -27,7 +32,7 @@ fold into the server.
 
 ## What it writes
 
-`containers.dsl`: one `!element <system> { … }` per system holding its containers in
+`c4/generated/containers.dsl`: one `!element <system> { … }` per system holding its containers in
 identifier order, then one `"References"` relationship per reference between two different
 containers. `workspace.dsl` includes it after the systems it reopens. Output is LF and
 byte-stable for the same AppHost.
