@@ -1,5 +1,10 @@
 # C4 components reference
 
+## Architecture folder
+
+`.devbook/architecture/` when the repository has it, `.devbook/arc42/` otherwise. The tool picks it on
+every run and never reads or writes both; `building-blocks/` and `c4/generated/` below are inside it.
+
 ## Project properties
 
 ```xml
@@ -26,7 +31,7 @@ Every component's technology is `.NET`.
 
 ## What it writes
 
-`components.dsl`: one `!element <system>.<container> { … }` per container holding its
+`c4/generated/components.dsl`: one `!element <system>.<container> { … }` per container holding its
 components in identifier order, then one `"References"` relationship per project reference
 between two components. `workspace.dsl` includes it after the containers it reopens. Output
 is LF and byte-stable for the same projects.
@@ -35,7 +40,7 @@ is LF and byte-stable for the same projects.
 
 | Option | Meaning |
 |---|---|
-| `--blocks <folder>` | The building blocks folder; default `.devbook/arc42/building-blocks` |
+| `--blocks <folder>` | The building blocks folder; default `building-blocks/` in the architecture folder |
 | `--domain <folder>` | Where every `context.md` is read, at any depth; default `.devbook/domain` |
 | `--output`, `--root` | Override the output file, the repository root |
 | `--check` | Write nothing; exit `1` when the committed file differs |

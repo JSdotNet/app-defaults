@@ -14,7 +14,8 @@ internal static class CodeLevel
         if (!Directory.Exists(Path.Join(root, ".devbook"))) throw new ArgumentException($"code: {root} holds no .devbook folder; pass --root");
 
         var report = new CodeReport();
-        var devbook = DevbookCodeFolders.Read(root, report);
+        var architecture = ArchitectureFolder.Of(root);
+        var devbook = DevbookCodeFolders.Read(root, architecture, report);
         var types = await TypeFinder.FindAsync(solution, root, markers, report, cancellationToken).ConfigureAwait(false);
         if (types is null)
         {
@@ -25,11 +26,11 @@ internal static class CodeLevel
         }
 
         var files = CodeDiagrams.Generate(types, devbook, markers, report);
-        var drift = Apply(files, Path.Join(root, Dsl.GeneratedFolder), root, check);
+        var drift = Apply(files, Path.Join(root, architecture.Generated), root, check);
         Print(report, error);
         if (!check)
         {
-            output.WriteLine($"code: wrote {files.Count} files under {Dsl.GeneratedFolder}");
+            output.WriteLine($"code: wrote {files.Count} files under {architecture.Generated}");
             return 0;
         }
 
