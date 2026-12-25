@@ -300,7 +300,7 @@
     {
       "id": "0013-resilience",
       "title": "ADR 0013: Resilience",
-      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, no retry loops in handlers or domain code, and the answer to each of the eight fallacies of distributed computing: delivery through the outbox and idempotency keys, and correlation through W3C trace context that an outbox row carries to its durable handler.",
+      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, retrying reads and only the writes a client opts in, Polly v8 pipelines only for non-HTTP adapters, no retry loops in handlers or domain code, and the answer to each of the eight fallacies of distributed computing: delivery through the outbox and idempotency keys, and correlation through W3C trace context that an outbox row carries to its durable handler.",
       "category": "adrs",
       "relativePath": "arc42/adr/0013-resilience.md",
       "tags": [

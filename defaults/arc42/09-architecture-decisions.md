@@ -33,7 +33,7 @@ one keeps that one's number with a letter.
 | **Cross-cutting concerns** | | | |
 | [0011](adr/0011-security.md) | Security | Accepted | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0012](adr/0012-observability.md) | Observability | Accepted | OpenTelemetry from ServiceDefaults, use cases logged by the pipeline, sampling and caps against the Application Insights limits, alerts from the AppHost that open a GitHub issue |
-| [0013](adr/0013-resilience.md) | Resilience | Draft | The standard HTTP resilience handler, and Polly only in non-HTTP adapters |
+| [0013](adr/0013-resilience.md) | Resilience | Draft | The standard HTTP resilience handler, retrying only what is safe to repeat, and Polly only in non-HTTP adapters |
 | [0014](adr/0014-testing.md) | Testing | Accepted | xUnit v3 on Microsoft Testing Platform, NSubstitute and Bogus, bUnit for components, `WebApplicationFactory`, Playwright E2E in C# on `Aspire.Hosting.Testing` |
 | **Remaining** | | | |
 | [0015](adr/0015-scripts.md) | Scripts | Accepted | PowerShell 7 to run commands, a C# file-based app for logic |
