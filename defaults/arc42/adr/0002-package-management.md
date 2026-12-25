@@ -1,6 +1,6 @@
 ---
 title: "ADR 0002: Package Management"
-date: 2026-12-20
+date: 2026-12-25
 status: Accepted
 tags: [central-package-management, nuget, publish-age, lock-files, directory-build-props, msbuild, dotnet, adr]
 ---
@@ -35,6 +35,8 @@ project, and chosen only after it has been public for 72 hours, our own packages
 - Our own packages have no such delay, so their protection is the pipeline that publishes them.
 - Transitive pinning puts every package's pin in every lock file, so a Dependabot NuGet
   update needs a workflow and a `LOCKFILE_TOKEN` secret to regenerate them all.
+- A pin that lifts a transitive package past an advisory outlives its reason unless somebody removes it, so
+  each one says when it goes.
 - A nested `Directory.Build.props` without the import drops the build policy without a warning.
 
 ## How to apply
@@ -70,6 +72,25 @@ someone else. A package we publish ourselves has passed our own pipeline, so wai
 Each id prefix we own gets one `<package>` pattern: `JSdotNet.*`, and the app's own `Company.*` when it
 publishes packages. List only a prefix that is reserved on nuget.org, because a stranger can publish
 under any other.
+
+### Advisory pins
+
+With transitive pinning on, a `PackageVersion` that no project references still lifts a transitive package
+to the version it names. The app uses that for one reason only: to move a vulnerable transitive package past
+its advisory before the package that brings it does.
+
+```xml
+<!-- GHSA-xxxx-xxxx-xxxx: Some.Parent 4.2.0 still asks for the vulnerable 1.3.0.
+     Drop this pin once Some.Parent asks for 1.3.1 or later itself. -->
+<PackageVersion Include="Some.Transitive" Version="1.3.1" />
+```
+
+- The comment above the pin names the advisory, the package that brings the vulnerable version, and the
+  condition for dropping the pin.
+- The pull request shows the lift in the committed lock files.
+- A pin below what a dependency asks for fails the restore with NU1109. Raise the pin; transitive pinning
+  stays on.
+- An update of the package that brings it checks whether the pin can go.
 
 ### Build file inheritance
 

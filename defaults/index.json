@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-24T07:18:31Z",
+  "generated": "2026-12-25T12:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -22,7 +22,7 @@
     {
       "id": "0002-package-management",
       "title": "ADR 0002: Package Management",
-      "description": "Prescribes Central Package Management with transitive pinning, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
+      "description": "Prescribes Central Package Management with transitive pinning, commented advisory pins, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
       "category": "adrs",
       "relativePath": "arc42/adr/0002-package-management.md",
       "tags": [
@@ -320,7 +320,7 @@
     {
       "id": "0013-resilience",
       "title": "ADR 0013: Resilience",
-      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, Polly v8 pipelines only for non-HTTP adapters, no retry loops in handlers or domain code, and the answer to each of the eight fallacies of distributed computing: delivery through the outbox and idempotency keys, and correlation through W3C trace context that an outbox row carries to its durable handler.",
+      "description": "Drafts the standard HTTP resilience handler from ServiceDefaults for every HttpClient, retrying reads and only the writes a client opts in, Polly v8 pipelines only for non-HTTP adapters, no retry loops in handlers or domain code, and the answer to each of the eight fallacies of distributed computing: delivery through the outbox and idempotency keys, and correlation through W3C trace context that an outbox row carries to its durable handler.",
       "category": "adrs",
       "relativePath": "arc42/adr/0013-resilience.md",
       "tags": [

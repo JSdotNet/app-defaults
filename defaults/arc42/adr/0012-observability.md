@@ -1,6 +1,6 @@
 ---
 title: "ADR 0012: Observability"
-date: 2026-12-23
+date: 2026-12-25
 status: Accepted
 tags: [observability, opentelemetry, logging, loggermessage, service-defaults, azure-monitor, application-insights, alerts, health-checks, aspire, adr, imetrics, meter-factory, custom-metrics]
 ---
@@ -36,6 +36,7 @@ rules, deployed with it, that open a GitHub issue.
 - Feature code logs little: a use case's span and its refusal log come from the
   [handler pipeline](../building-blocks/handler-pipeline.md#tracing). What it does log is a
   `[LoggerMessage]` declaration per message.
+- The analyzers that hold this rule do not see a Razor component's `@code` block, so a test covers it.
 - Sampled traces are incomplete by design, so alerts read metrics, which are never sampled.
 - Alert limits need tuning per app before they stop raising false alarms.
 - The GitHub relay is one more resource per environment, with a token to rotate.
@@ -51,7 +52,25 @@ rules, deployed with it, that open a GitHub issue.
   [tracing decorator](../building-blocks/handler-pipeline.md#tracing) of the handler pipeline. A
   handler does not log its own start, end or failure.
 - What feature code logs beyond that, such as a step inside an adapter, is a `[LoggerMessage]`
-  source-generated method.
+  source-generated method. The build [enforces it](#enforcing-loggermessage).
+
+### Enforcing LoggerMessage
+
+Two analyzers are warnings in the root `.editorconfig`, and so errors in every build
+([ADR 0001](0001-platform-and-build.md)):
+
+| Rule | Refuses |
+|---|---|
+| CA1848 | A call to an `ILogger` extension method such as `LogWarning` |
+| CA2254 | A message template that is not a constant |
+
+- .NET has CA1848 off and CA2254 at suggestion, so an app without these two lines gets no error.
+- Analyzers skip generated code, so neither reports a call in a Razor component's `@code` block. An
+  architecture test scans the `.razor` files for `ILogger` extension calls.
+- A component declares its `[LoggerMessage]` methods in its `.razor.cs` file, because the logging generator
+  cannot see the code the Razor generator writes.
+- A level chosen at run time is a `LogLevel` parameter on a method whose attribute names no level.
+- Tests may call the extension methods.
 
 ### ServiceDefaults
 

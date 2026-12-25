@@ -41,7 +41,10 @@ dotnet_naming_style.underscore_camel.required_prefix = _
 # Analyzer severities
 dotnet_diagnostic.IDE0161.severity = warning   # file-scoped namespaces
 dotnet_diagnostic.CA1848.severity = warning    # [LoggerMessage], never interpolated log calls
+dotnet_diagnostic.CA2254.severity = warning    # a constant message template
 dotnet_diagnostic.CA2007.severity = none       # no ConfigureAwait in app code
 
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none       # test names use underscores
+dotnet_diagnostic.CA1848.severity = none       # tests may call the logging extension methods
+dotnet_diagnostic.CA2254.severity = none
