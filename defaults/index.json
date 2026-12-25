@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-24T07:18:31Z",
+  "generated": "2026-12-25T12:00:00Z",
   "documents": [
     {
       "id": "0001-platform-and-build",
@@ -22,7 +22,7 @@
     {
       "id": "0002-package-management",
       "title": "ADR 0002: Package Management",
-      "description": "Prescribes Central Package Management with transitive pinning, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
+      "description": "Prescribes Central Package Management with transitive pinning, commented advisory pins, lock files and a locked CI restore, a 72-hour NuGet minimum publish age with an exception for owned packages, and how nested Directory.Build.props files inherit the root's.",
       "category": "adrs",
       "relativePath": "arc42/adr/0002-package-management.md",
       "tags": [
