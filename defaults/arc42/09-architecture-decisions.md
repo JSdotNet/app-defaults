@@ -1,6 +1,6 @@
 ---
 title: "09 Architecture Decisions"
-date: 2026-12-21
+date: 2026-12-25
 status: Accepted
 tags: [arc42, adr, index, numbering]
 ---
@@ -24,6 +24,7 @@ one keeps that one's number with a letter.
 | **Persistence to frontend** | | | |
 | [0005](adr/0005-persistence.md) | Persistence | Accepted | EF Core, a concurrency token per aggregate, a command handler that saves its unit of work, queries that project from `IReadOnly<T>` over a read-only context |
 | [0005a](adr/0005a-shared-transaction-across-modules.md) | Shared Transaction Across Modules | Proposed | Modules in one database, a schema each, commit a cross-module step in one transaction; queries read through a read-only context |
+| [0005b](adr/0005b-local-first-persistence.md) | Local-First Persistence | Proposed | A local-first app keeps its modules in one SQLite file and migrates it at start, additively |
 | [0006](adr/0006-domain-layer.md) | Domain Layer | Accepted | Rich aggregates on `JSdotNet.Domain` that check named rules and return a `Result` |
 | [0006a](adr/0006a-immutable-domain-layer.md) | Immutable Domain Layer | Proposed | A trial for new apps: behaviours return the next state of an immutable aggregate |
 | [0007](adr/0007-application-layer.md) | Application Layer | Accepted | Hand-written CQRS handlers returning a `Result<T>` union, a pipeline per kind of tracing, validation and errors, and a command handler that saves its own unit of work |
@@ -33,7 +34,7 @@ one keeps that one's number with a letter.
 | **Cross-cutting concerns** | | | |
 | [0011](adr/0011-security.md) | Security | Accepted | An external OIDC identity provider, full JWT validation, zero-trust authorization policies |
 | [0012](adr/0012-observability.md) | Observability | Accepted | OpenTelemetry from ServiceDefaults, use cases logged by the pipeline, sampling and caps against the Application Insights limits, alerts from the AppHost that open a GitHub issue |
-| [0013](adr/0013-resilience.md) | Resilience | Draft | The standard HTTP resilience handler, and Polly only in non-HTTP adapters |
+| [0013](adr/0013-resilience.md) | Resilience | Draft | The standard HTTP resilience handler, retrying only what is safe to repeat, and Polly only in non-HTTP adapters |
 | [0014](adr/0014-testing.md) | Testing | Accepted | xUnit v3 on Microsoft Testing Platform, NSubstitute and Bogus, bUnit for components, `WebApplicationFactory`, Playwright E2E in C# on `Aspire.Hosting.Testing` |
 | **Remaining** | | | |
 | [0015](adr/0015-scripts.md) | Scripts | Accepted | PowerShell 7 to run commands, a C# file-based app for logic |
