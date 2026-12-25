@@ -398,6 +398,28 @@
       ]
     },
     {
+      "id": "0016a-mcp-server-in-a-local-first-app",
+      "title": "ADR 0016a: MCP Server in a Local-First App",
+      "description": "Proposes that a local-first desktop app hosts its MCP server in its own process on loopback, checks the Origin of every request, and gives each agent a revocable grant with scopes.",
+      "category": "adrs",
+      "relativePath": "arc42/adr/0016a-mcp-server-in-a-local-first-app.md",
+      "tags": [
+        "mcp",
+        "model-context-protocol",
+        "local-first",
+        "desktop",
+        "loopback",
+        "streamable-http",
+        "origin",
+        "dns-rebinding",
+        "grants",
+        "scopes",
+        "audit",
+        "security",
+        "adr"
+      ]
+    },
+    {
       "id": "0017-agents-in-applications",
       "title": "ADR 0017: Agents in Applications",
       "description": "Proposes Microsoft Agent Framework on Microsoft.Extensions.AI with Foundry behind one adapter, in-process agents by default, tools only from the app own MCP servers or handlers, A2A, human-in-the-loop, GenAI telemetry and baseline evaluation in CI.",

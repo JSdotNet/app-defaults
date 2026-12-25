@@ -60,7 +60,7 @@ Every document is also a resource at `defaults://<path without .md>`, for exampl
 | CI/CD workflows | `get_guide("ci-cd-pipeline")` |
 | The shared Aspire hosting integration | `get_guide("aspire-hosting")` |
 | Test stack | `get_guide("0014-testing")` |
-| An MCP server in an app | `get_guide("0016-setting-up-mcp")` |
+| An MCP server in an app | `get_guide("0016-setting-up-mcp")` (inside a desktop app, proposed: `0016a-mcp-server-in-a-local-first-app`) |
 | Agents inside an app | `get_guide("0017-agents-in-applications")` |
 | Instruction files, `.mcp.json` | `get_guide("copilot-instruction-file-setup")` |
 | Caching, flags, idempotency, code style | `get_guide("08-crosscutting-concepts")` |
