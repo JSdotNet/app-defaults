@@ -8,7 +8,7 @@ public sealed class ContainersCommandTests : IDisposable
     private const string Output = ".devbook/arc42/c4/generated/containers.dsl";
     private readonly TempRepository _repo = new();
 
-    public ContainersCommandTests() => _repo.Put(ContainersLevel.MapFile, Fixture.Read("containers", "aspire-map.json"));
+    public ContainersCommandTests() => _repo.Put(ArchitectureFolder.Of(_repo.Root).AspireMap, Fixture.Read("containers", "aspire-map.json"));
 
     public void Dispose() => _repo.Dispose();
 
@@ -39,6 +39,19 @@ public sealed class ContainersCommandTests : IDisposable
         Assert.Equal(1, drift.ExitCode);
         Assert.Contains("differs from what the code generates", drift.Error, StringComparison.Ordinal);
         Assert.Equal("// edited by hand\n", _repo.Read(Output));
+    }
+
+    [Fact]
+    public async Task ArchitectureFolder_HoldsTheMappingAndTheOutputWhenTheRepositoryHasIt()
+    {
+        _repo.Put(".devbook/architecture/c4/aspire-map.json", Fixture.Read("containers", "aspire-map.json"));
+        _repo.Put(".devbook/arc42/c4/aspire-map.json", "not json");
+
+        var run = await RunAsync("containers", "--describe", Fixture.PathOf("containers", "describe.mmd"));
+
+        Assert.True(run.ExitCode == 0, run.Error);
+        Assert.Equal(Fixture.Read("containers", "containers.dsl"), _repo.Read(".devbook/architecture/c4/generated/containers.dsl"));
+        Assert.False(_repo.Exists(Output));
     }
 
     [Fact]

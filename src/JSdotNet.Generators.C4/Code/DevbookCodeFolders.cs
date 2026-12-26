@@ -11,11 +11,11 @@ internal sealed class DevbookCodeFolders
     /// <summary>Every alias a <c>domain/</c> chapter carries; null when <c>domain/</c> is not adopted.</summary>
     public required IReadOnlySet<string>? Aliases { get; init; }
 
-    public static DevbookCodeFolders Read(string root, CodeReport report)
+    public static DevbookCodeFolders Read(string root, ArchitectureFolder architecture, CodeReport report)
     {
         var devbook = Path.Join(root, ".devbook");
         var folders = new List<CodeFolder>();
-        var blocks = Path.Join(devbook, "arc42", "building-blocks");
+        var blocks = Path.Join(root, architecture.BuildingBlocks);
         var domain = Path.Join(devbook, "domain");
         var chapters = (Directory.Exists(blocks) ? Directory.EnumerateFiles(blocks, "*.md", SearchOption.AllDirectories) : [])
             .Concat(Directory.Exists(domain) ? Directory.EnumerateFiles(domain, "context.md", SearchOption.AllDirectories) : [])

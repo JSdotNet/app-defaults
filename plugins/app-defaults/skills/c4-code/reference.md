@@ -19,6 +19,9 @@ longest such folder wins.
 
 ## What it writes
 
+Under `c4/generated/` in the architecture folder: `.devbook/architecture/` when the repository has it,
+`.devbook/arc42/` otherwise. The building blocks are read from that same folder.
+
 | File | Content |
 |---|---|
 | `code/<component>.mmd` | A Mermaid `classDiagram`: each root of the component, with the entities and value objects it holds through a public property or field, and theirs in turn. A collection or array at any depth is `many`. An entity is held by composition (`*--`), a value object by association (`-->`), each labelled by the member. Another root is a boundary and is not entered; domain events are found but not drawn |

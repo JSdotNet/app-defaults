@@ -15,7 +15,8 @@ internal sealed record CodeChapter(string File, string? Title, IReadOnlyList<str
 /// <summary>
 /// The C4 component level, from the .NET project graph: one component per building block or bounded
 /// context whose <c>code</c> folder holds a project, one relationship per <c>ProjectReference</c>
-/// from a project of one chapter to a project of another, written to <c>.devbook/arc42/c4/generated/components.dsl</c>.
+/// from a project of one chapter to a project of another, written to <c>components.dsl</c>
+/// in <see cref="ArchitectureFolder.Generated"/>.
 /// </summary>
 /// <remarks>
 /// A module the repository writes is a bounded context, whose <c>context.md</c> under
@@ -28,8 +29,6 @@ internal sealed record CodeChapter(string File, string? Title, IReadOnlyList<str
 /// </remarks>
 internal static partial class ComponentsLevel
 {
-    public const string BlocksFolder = ".devbook/arc42/building-blocks";
-
     public const string ContextsFolder = ".devbook/domain";
 
     private static readonly string[] Header =

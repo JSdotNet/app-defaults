@@ -54,7 +54,7 @@ public sealed class ComponentsLevelTests : IDisposable
     private (string Text, List<string> Reports) GenerateShop()
     {
         Shop();
-        return ComponentsLevel.Generate(ComponentsLevel.ReadProjects(_repo.Root), ComponentsLevel.ReadBlocks(_repo.Root, _repo.PathOf(ComponentsLevel.BlocksFolder)));
+        return ComponentsLevel.Generate(ComponentsLevel.ReadProjects(_repo.Root), ComponentsLevel.ReadBlocks(_repo.Root, _repo.PathOf(ArchitectureFolder.Of(_repo.Root).BuildingBlocks)));
     }
 
     [Fact]
@@ -189,6 +189,20 @@ public sealed class ComponentsLevelTests : IDisposable
         Assert.Contains("quality = component \"Quality\" \"Proves the orders.\"", text, StringComparison.Ordinal);
         Assert.Contains("shop.api.quality -> shop.api.orders \"References\"", text, StringComparison.Ordinal);
         Assert.DoesNotContain("sits in no building block", run.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Command_ReadsBlocksFromAndWritesToTheArchitectureFolderWhenTheRepositoryHasIt()
+    {
+        Shop();
+        Directory.Move(_repo.PathOf(".devbook/arc42"), _repo.PathOf(".devbook/architecture"));
+        _repo.Put(".devbook/arc42/building-blocks/stale.md", Block("Stale", "shop.api.stale", "tests"));
+
+        var run = await Command.RunAsync(_repo.Root, null, "", "components");
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Equal(Fixture.Read("components", "components.dsl"), _repo.Read(".devbook/architecture/c4/generated/components.dsl"));
+        Assert.False(_repo.Exists(Output));
     }
 
     [Theory]
