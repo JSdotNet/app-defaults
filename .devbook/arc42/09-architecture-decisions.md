@@ -8,7 +8,7 @@ This repository is a JSdotNet .NET repository and follows the defaults it serves
 ADR 0001 (platform and build), ADR 0016 (setting up MCP) and
 ADR 0019 (generated C4 model) are the ones that shape it most.
 
-No decision of its own is recorded yet. A choice here whose reversal would cost a migration —
-such as reading the documents from GitHub at run time instead of packing them — gets its
-record in `adr/`, numbered after the defaults' set (`0020-<concern>.md`), and a row in this
+No decision of its own is recorded yet. A choice here whose reversal would cost a migration,
+such as reading the documents from GitHub instead of packing them, gets its record in `adr/`.
+The record is numbered after the defaults' set (`0020-<concern>.md`) and gets a row in this
 chapter.
