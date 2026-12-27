@@ -33,7 +33,7 @@ depends-on: [".devbook/tech/aspire.md#aspirehosting"]
 
 - **Used for** — the database resources: an Azure server when deployed, a persistent container with a
   data volume under `aspire run`.
-- **Why** — the two providers the defaults' template offers, [ADR 0005](../../defaults/arc42/adr/0005-persistence.md).
+- **Why** — the two database providers the defaults support, [ADR 0005](../../defaults/arc42/adr/0005-persistence.md).
 
 ## Aspire Azure Monitoring Integrations
 
