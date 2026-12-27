@@ -48,6 +48,6 @@ The platform and the contracts every layer uses. Ratings and layers:
 ## Structurizr DSL
 
 - **Rating:** adopted
-- **Used for:** the C4 model, one workspace in `.devbook/arc42/workspace.dsl` that includes the
+- **Used for:** the C4 model, one workspace in `.devbook/architecture/workspace.dsl` that includes the
   generated levels.
 - **Why:** [ADR 0019](../arc42/adr/0019-generated-c4-model.md).
