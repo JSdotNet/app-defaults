@@ -19,7 +19,7 @@ application can take as packages, listed in the [building block view](05-buildin
 | --- | --- |
 | One answer per concern | `defaults/` states one default per concern; nothing here offers variants. |
 | A merged default reaches every project at once | The server reads documents from `main`, so a merge needs no package release. |
-| Linked, not copied | A project's `.devbook/` links the defaults; the server, the plugin and the Aspire source carry them to it. |
+| Linked, not copied | A project's `.devbook/` links the defaults; the server, plugin and Aspire source carry them. |
 | Agents cite their source | Every architectural answer an agent gives names the ADR or document behind it. |
 
 ## Stakeholders
