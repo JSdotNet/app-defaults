@@ -42,7 +42,7 @@ architecture, patterns, C# style, testing, observability, or another technical d
 | `scripts/` | C# standalone automation scripts |
 | `src/` | Production code: the MCP server, the C4 generator, and the `JSdotNet.Results*`, `JSdotNet.Domain*`, `JSdotNet.Validation*` and `JSdotNet.Handlers` packages |
 | `tests/` | Test projects of everything in `src/` and `aspire/` |
-| `.devbook/` | This repository's own devbook — arc42, tech and ai for the server, generator, Aspire source and plugin; not the defaults it serves |
+| `.devbook/` | This repository's own devbook — architecture, tech and ai for the server, generator, Aspire source and plugin; not the defaults it serves |
 | `JSdotNet.AppDefaults.slnx` | Solution file |
 | `.agents/rules/` | Path-scoped rules, wrapped per host in `.claude/rules/` and `.github/instructions/` |
 | `AGENTS.md` | This file; `CLAUDE.md` and `.github/copilot-instructions.md` wrap it per host |
