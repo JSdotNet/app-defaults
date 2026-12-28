@@ -1,7 +1,7 @@
 ---
 name: c4-components
-description: "Generate the C4 component level of this repository's arc42 workspace from its module or project graph into .devbook/architecture/c4/generated/components.dsl, against the c4 and code of each bounded context's context.md and building block, and report what has no chapter or description. Use when: devbook:c4-update runs, refresh the component level, the generated components are stale."
-goal: "Write .devbook/architecture/c4/generated/components.dsl from this repository's module graph — one component per context.md or building block whose code folder holds a module, reopened under its hand-written container with !element and tagged with its subdomain class where the source carries one, and one relationship per reference between two of them — or say the level was skipped and why; and report every module in no chapter's code folder and every component with no description, inventing neither."
+description: "Generate the C4 component level of this repository's arc42 workspace from its module or project graph into .devbook/architecture/c4/generated/components.dsl, against the c4 and code of each bounded context's context.md and building block, and report what has no code folder or description. Use when: devbook:c4-update runs, refresh the component level, the generated components are stale."
+goal: "Write .devbook/architecture/c4/generated/components.dsl from this repository's module graph — one component per context.md or building block whose code folder holds a module, reopened under its hand-written container with !element and tagged with its subdomain class where the source carries one, and one relationship per reference between two of them — or say the level was skipped and why; and report every module in no context.md's, building block's, or workspace element's code folder and every component with no description, inventing neither."
 ---
 
 # C4 Components
@@ -28,6 +28,6 @@ a tag from the source, since the checker refuses `!element` on a component.
 
 ## Report
 
-Each module in no `context.md`'s or building block's `code` folder, and each component with no description, one
-line each. A person decides every one: never invent a context, a block, a `code` folder, or a
-description to silence it.
+Each module in no `code` folder, a `context.md`'s, a building block's, or a workspace element's `code`
+property, and each component with no description, one line each. A person decides every one: never
+invent a context, a block, a `code` folder, or a description to silence it.
