@@ -33,19 +33,19 @@ The test runner `global.json` selects for `dotnet test`.
 - **Used for** — running the suites locally and in `pr-check.yml`.
 - **Why** — [ADR 0014](../../defaults/arc42/adr/0014-testing.md).
 
-## coverlet.MTP
+## Microsoft.Testing.Extensions.CodeCoverage
 
 ```meta
 rating: adopted
 type: tool
-version: "10.0.1"
+version: "18.12.0"
 depends-on: [".devbook/tech/tooling.md#microsoft-testing-platform"]
 ```
 
-Code coverage on the testing platform, configured by `coverlet.runsettings`.
+Code coverage on the testing platform, configured by `codecoverage.settings.xml`.
 
-- **Used for** — the coverage floor `.agents/rules/mcp-server.md` sets.
-- **Why** — the coverage collector that runs on the testing platform.
+- **Used for** — the line coverage a pull request reports; no build fails on it.
+- **Why** — [ADR 0014](../../defaults/arc42/adr/0014-testing.md).
 
 ## GitHub Actions
 

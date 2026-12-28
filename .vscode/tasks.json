@@ -66,11 +66,16 @@
       "args": [
         "test",
         "${workspaceFolder}/tests/JSdotNet.AppDefaults.Mcp.Tests/JSdotNet.AppDefaults.Mcp.Tests.csproj",
-        "--collect:XPlat Code Coverage",
         "--results-directory",
         "${workspaceFolder}/coverage",
-        "--settings",
-        "${workspaceFolder}/coverlet.runsettings"
+        "--",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "coverage.cobertura.xml",
+        "--coverage-settings",
+        "${workspaceFolder}/codecoverage.settings.xml"
       ],
       "problemMatcher": "$msCompile"
     }

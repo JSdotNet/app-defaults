@@ -1,6 +1,7 @@
 using System.Text.Json;
 using JSdotNet.MCP.Shared.Logging;
 using JSdotNet.MCP.Shared.Tools;
+using Microsoft.Extensions.Time.Testing;
 
 namespace JSdotNet.MCP.Shared.Tests;
 
@@ -15,7 +16,7 @@ public sealed class UsageLogToolsTests
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("list_guides"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 10, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Single(entries);
@@ -27,7 +28,7 @@ public sealed class UsageLogToolsTests
     {
         var log = new FakeUsageLog();
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 10, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Empty(entries);
@@ -40,7 +41,7 @@ public sealed class UsageLogToolsTests
         for (var i = 0; i < 30; i++)
             log.Entries.Add(MakeEntry($"tool-{i}"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, ct: TestContext.Current.CancellationToken);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, ct: TestContext.Current.CancellationToken);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Equal(20, entries.Length);
@@ -53,7 +54,7 @@ public sealed class UsageLogToolsTests
         for (var i = 0; i < 5; i++)
             log.Entries.Add(MakeEntry($"tool-{i}"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 0, ct: CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 0, ct: CancellationToken.None);
 
         var entries = JsonSerializer.Deserialize<JsonElement[]>(result)!;
         Assert.Single(entries);
@@ -66,7 +67,7 @@ public sealed class UsageLogToolsTests
         for (var i = 0; i < 510; i++)
             log.Entries.Add(MakeEntry($"tool-{i}"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 1000, ct: TestContext.Current.CancellationToken);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 1000, ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(500, JsonSerializer.Deserialize<JsonElement[]>(result)!.Length);
     }
@@ -74,11 +75,12 @@ public sealed class UsageLogToolsTests
     [Fact]
     public async Task GetUsageLogsAsync_Days_LeavesOutOlderEntries()
     {
+        var now = new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
         var log = new FakeUsageLog();
-        log.Entries.Add(MakeEntry("old") with { Timestamp = DateTimeOffset.UtcNow.AddDays(-8) });
-        log.Entries.Add(MakeEntry("recent") with { Timestamp = DateTimeOffset.UtcNow.AddDays(-6) });
+        log.Entries.Add(MakeEntry("old") with { Timestamp = now.AddDays(-7).AddTicks(-1) });
+        log.Entries.Add(MakeEntry("recent") with { Timestamp = now.AddDays(-7) });
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 100, 7, TestContext.Current.CancellationToken);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, new FakeTimeProvider(now), 100, 7, TestContext.Current.CancellationToken);
 
         var entry = Assert.Single(JsonSerializer.Deserialize<JsonElement[]>(result)!);
         Assert.Equal("recent", entry.GetProperty("toolName").GetString());
@@ -90,7 +92,7 @@ public sealed class UsageLogToolsTests
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("search_guides"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: CancellationToken.None);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 10, ct: CancellationToken.None);
 
         Assert.Contains("toolName", result);
         Assert.Contains("succeeded", result);
@@ -102,7 +104,7 @@ public sealed class UsageLogToolsTests
         var log = new FakeUsageLog();
         log.Entries.Add(MakeEntry("get_guide"));
 
-        var result = await UsageLogTools.GetUsageLogsAsync(log, 10, ct: TestContext.Current.CancellationToken);
+        var result = await UsageLogTools.GetUsageLogsAsync(log, TimeProvider.System, 10, ct: TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("\n", result);
     }

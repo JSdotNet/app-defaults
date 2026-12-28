@@ -16,7 +16,8 @@ paths:
   `JSdotNet.AppDefaults.Mcp`, serves all of `defaults/`; design is the `design` category.
 - Every document is also a resource at `defaults://<relative path without .md>`; list and read
   results carry `ttlMs`. Keep primitives in `JSdotNet.MCP.Shared` (`Hosting/DefaultsServer`) so
-  the coverage gate measures them.
+  the coverage report measures them.
 - Cache results; make no redundant GitHub API calls.
-- Keep merged line coverage over `src/` at 80% or more; CI fails the build below it. `Program`
-  classes and `GitHubDocumentCatalog` are excluded; the gate measures every other project there. New code ships with the tests that keep it there.
+- New code ships with its tests. Pull requests report merged line coverage over `src/`, and no build
+  fails on it (ADR 0014); `codecoverage.settings.xml` leaves out `Program` and
+  `GitHubDocumentCatalog`.

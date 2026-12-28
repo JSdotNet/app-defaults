@@ -25,7 +25,7 @@ c4: [system]
   `JSDOTNET_DOCS_PATH` is set, and from GitHub `main` otherwise. `index.json` is the catalog,
   and directory traversal is the fallback.
 - Every block builds from `JSdotNet.AppDefaults.slnx` under one `Directory.Packages.props`,
-  and the tests for it live under `tests/`. Server invariants and the coverage floor are
+  and the tests for it live under `tests/`. Server invariants are
   `.agents/rules/mcp-server.md`.
 - The domain packages reference no other block and no `Backlog.*` project, and
   `JSdotNet.Domain.ArchitectureTests` checks their project files. This repository holds the only

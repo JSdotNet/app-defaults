@@ -3,6 +3,7 @@ using JSdotNet.MCP.Shared.Abstractions;
 using JSdotNet.MCP.Shared.Logging;
 using JSdotNet.MCP.Shared.Tools;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace JSdotNet.MCP.Shared.Tests;
 
@@ -20,7 +21,7 @@ public sealed class GuidesToolsTests
             MakeDoc("doc-1", "adrs", ["tag-a"]),
             MakeDoc("doc-2", "recommendations", ["tag-b"]),
         ]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.ListGuidesAsync(CancellationToken.None);
 
@@ -32,9 +33,21 @@ public sealed class GuidesToolsTests
     }
 
     [Fact]
+    public async Task ListGuidesAsync_RecordsUsageAtTheProvidedTime()
+    {
+        var now = new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+        var usageLog = new FakeUsageLog();
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, new FakeTimeProvider(now), NullLogger<GuidesTools>.Instance);
+
+        await sut.ListGuidesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(now, Assert.Single(usageLog.Entries).Timestamp);
+    }
+
+    [Fact]
     public async Task ListGuidesAsync_EmptyCatalog_ReturnsEmptyJsonArray()
     {
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.ListGuidesAsync(CancellationToken.None);
 
@@ -46,7 +59,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([MakeDoc("d", "adrs", [])]);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.ListGuidesAsync(CancellationToken.None);
 
@@ -64,7 +77,7 @@ public sealed class GuidesToolsTests
             MakeDoc("doc-a", "adrs", []),
             MakeDoc("doc-b", "designs", []),
         ]);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.ListGuidesAsync(CancellationToken.None);
 
@@ -80,7 +93,7 @@ public sealed class GuidesToolsTests
             MakeDoc("adr-1", "adrs", []),
             MakeDoc("rec-1", "recommendations", []),
         ]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.ListGuidesByTypeAsync("adrs", CancellationToken.None);
 
@@ -93,7 +106,7 @@ public sealed class GuidesToolsTests
     public async Task ListGuidesByTypeAsync_FilterIsCaseInsensitive()
     {
         var catalog = new FakeDocumentCatalog([MakeDoc("d", "ADRs", [])]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.ListGuidesByTypeAsync("adrs", CancellationToken.None);
 
@@ -105,7 +118,7 @@ public sealed class GuidesToolsTests
     public async Task ListGuidesByTypeAsync_SubcategoryPath_MatchesOnFirstSegment()
     {
         var catalog = new FakeDocumentCatalog([MakeDoc("doc", "adrs/0001", [])]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.ListGuidesByTypeAsync("adrs", CancellationToken.None);
 
@@ -117,7 +130,7 @@ public sealed class GuidesToolsTests
     public async Task ListGuidesByTypeAsync_RecordsUsageWithCategory()
     {
         var usageLog = new FakeUsageLog();
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.ListGuidesByTypeAsync("adrs", CancellationToken.None);
 
@@ -134,7 +147,7 @@ public sealed class GuidesToolsTests
     {
         var doc = MakeDoc("found-doc", "adrs", []);
         var catalog = new FakeDocumentCatalog([], searchResults: [doc]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.SearchGuidesAsync("logging", CancellationToken.None);
 
@@ -146,7 +159,7 @@ public sealed class GuidesToolsTests
     [Fact]
     public async Task SearchGuidesAsync_NoResults_ReturnsEmptyArray()
     {
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.SearchGuidesAsync("unknown-query", CancellationToken.None);
 
@@ -157,7 +170,7 @@ public sealed class GuidesToolsTests
     public async Task SearchGuidesAsync_RecordsUsageWithQuery()
     {
         var usageLog = new FakeUsageLog();
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.SearchGuidesAsync("my query", CancellationToken.None);
 
@@ -173,7 +186,7 @@ public sealed class GuidesToolsTests
     {
         var doc = MakeDoc("tagged-doc", "adrs", ["persistence"]);
         var catalog = new FakeDocumentCatalog([], tagResults: [doc]);
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.SearchGuidesByTagAsync("persistence", CancellationToken.None);
 
@@ -185,7 +198,7 @@ public sealed class GuidesToolsTests
     [Fact]
     public async Task SearchGuidesByTagAsync_NoMatches_ReturnsEmptyArray()
     {
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.SearchGuidesByTagAsync("nonexistent-tag", CancellationToken.None);
 
@@ -196,7 +209,7 @@ public sealed class GuidesToolsTests
     public async Task SearchGuidesByTagAsync_RecordsUsageWithTag()
     {
         var usageLog = new FakeUsageLog();
-        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(new FakeDocumentCatalog([]), usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.SearchGuidesByTagAsync("cqrs", CancellationToken.None);
 
@@ -211,7 +224,7 @@ public sealed class GuidesToolsTests
     public async Task GetGuideAsync_ReturnsDocumentContent()
     {
         var catalog = new FakeDocumentCatalog([], content: "# My Doc\nContent here.");
-        var sut = new GuidesTools(catalog, new FakeUsageLog(), NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, new FakeUsageLog(), TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         var result = await sut.GetGuideAsync("doc-1", CancellationToken.None);
 
@@ -223,7 +236,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([], content: "# Content");
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await sut.GetGuideAsync("doc-1", CancellationToken.None);
 
@@ -238,7 +251,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([], throwOnGetContent: true);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await Assert.ThrowsAsync<FileNotFoundException>(
             () => sut.GetGuideAsync("missing-doc", CancellationToken.None));
@@ -256,7 +269,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([], throwOnList: true);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => sut.ListGuidesAsync(CancellationToken.None));
@@ -272,7 +285,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([], throwOnList: true);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => sut.ListGuidesByTypeAsync("adrs", CancellationToken.None));
@@ -287,7 +300,7 @@ public sealed class GuidesToolsTests
     {
         var usageLog = new FakeUsageLog();
         var catalog = new FakeDocumentCatalog([], throwOnSearch: true);
-        var sut = new GuidesTools(catalog, usageLog, NullLogger<GuidesTools>.Instance);
+        var sut = new GuidesTools(catalog, usageLog, TimeProvider.System, NullLogger<GuidesTools>.Instance);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => sut.SearchGuidesAsync("query", CancellationToken.None));
