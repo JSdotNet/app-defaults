@@ -13,7 +13,7 @@ rating: adopted
 type: runtime
 version: "11.0.100"
 depends-on: [".devbook/tech/shared.md#c"]
-related: [".devbook/arc42/09-architecture-decisions.md"]
+related: [".devbook/architecture/09-architecture-decisions.md"]
 ```
 
 The SDK pinned in `global.json` with `latestFeature` roll-forward; every project targets `net11.0`.
@@ -53,7 +53,7 @@ rating: adopted
 type: format
 ```
 
-The C4 model format devbook reads, written by the generator and by `.devbook/arc42/workspace.dsl`.
+The C4 model format devbook reads, written by the generator and by `.devbook/architecture/workspace.dsl`.
 
 - **Used for** — the generator's output and this repository's own C4 model.
 - **Why** — devbook's workspace format, [ADR 0019](../../defaults/arc42/adr/0019-generated-c4-model.md).

@@ -25,7 +25,7 @@ on a meaningful content change, not on a typo, grammar, or formatting-only edit.
 | `defaults/tech/` | Technology ratings: `technology-graph.md` plus one file per layer | `tech` |
 
 - **ADRs** — what earns a record, one record per concern and its sections are "Decision records" in
-  [devbook-arc42.md](devbook-arc42.md). A default record differs in six ways, because an app copies the
+  [devbook-architecture.md](devbook-architecture.md). A default record differs in six ways, because an app copies the
   set as its own first version:
   - Front matter replaces the `meta` block, and the title reads `ADR NNNN: Concern`, because agents
     search and cite by it.

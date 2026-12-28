@@ -7,7 +7,7 @@ type: adoption-map
 ```
 
 How this repository is developed with AI. What it ships to other repositories' agents — the
-server, the plugin, the defaults — is the product, in `.devbook/arc42/`; this folder records only
+server, the plugin, the defaults — is the product, in `.devbook/architecture/`; this folder records only
 how the work here gets done.
 
 **Files**
