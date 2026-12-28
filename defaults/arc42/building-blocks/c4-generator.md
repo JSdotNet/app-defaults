@@ -1,6 +1,6 @@
 ---
 title: "Building Block: C4 Generator"
-date: 2026-12-20
+date: 2026-12-28
 status: Accepted
 tags: [building-blocks, c4, structurizr, jsdotnet-c4, aspire-map, aspire, csproj, devbook]
 ---
@@ -13,7 +13,7 @@ an app's C4 model from its code ([ADR 0019](../adr/0019-generated-c4-model.md)).
 
 ## Interfaces
 
-| Command | Reads | Writes to `.devbook/arc42/c4/generated/` |
+| Command | Reads | Writes to `.devbook/architecture/c4/generated/` |
 |---|---|---|
 | `jsdotnet-c4 containers` | The AppHost's resources and the [container map](#the-container-map) | The container level |
 | `jsdotnet-c4 components` | The `.csproj` graph, `<Description>` and `<C4Tags>` | `components.dsl` |
@@ -26,7 +26,7 @@ an app's C4 model from its code ([ADR 0019](../adr/0019-generated-c4-model.md)).
 The `c4-containers`, `c4-components` and `c4-code` skills run the tool through `dnx`, so an app installs
 nothing. What the app keeps for that to work:
 
-- **`.devbook/arc42/c4/aspire-map.json`**, hand-written: one entry per AppHost resource
+- **`.devbook/architecture/c4/aspire-map.json`**, hand-written: one entry per AppHost resource
   naming its `<system>.<container>`, name, description and technology, and a `drop` list for
   resources the container view leaves out ([below](#the-container-map)).
 - **`<Description>` on every production `.csproj`** but a module's `Contracts`, one line,
@@ -35,7 +35,7 @@ nothing. What the app keeps for that to work:
 - **One chapter per component**: each module is a bounded context whose
   `.devbook/domain/<context>/context.md` names its component in `c4`
   (`<system>.<container>.<component>`) and its source folders in `code`. A part pulled in from
-  outside the repository does the same from its `.devbook/arc42/building-blocks/<slug>.md`.
+  outside the repository does the same from its `.devbook/architecture/building-blocks/<slug>.md`.
 - **The domain markers of `JSdotNet.Domain`**: `IAggregateRoot`, `IEntity` and `IDomainEvent`,
   which its base types carry ([Domain Rules](domain-rules.md#base-types)). They
   are the code level's defaults, so an app on the package passes no `--markers`. The package has
@@ -50,7 +50,7 @@ generated file.
 
 ### The container map
 
-`.devbook/arc42/c4/aspire-map.json` maps each resource to the C4 container it is, and is the
+`.devbook/architecture/c4/aspire-map.json` maps each resource to the C4 container it is, and is the
 only hand-written input of the generated container level ([ADR 0019](../adr/0019-generated-c4-model.md)). Resources sharing an
 `element` fold into one container; `drop` leaves resources out of the view.
 
