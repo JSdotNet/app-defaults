@@ -34,10 +34,12 @@ graph LR
   compiler[Roslyn Compiler] --> csharp
   validation[Microsoft.Extensions.Validation] --> dotnet
   forms[Blazor Forms] --> dotnet
+  efcore[Entity Framework Core] --> dotnet
   xunitext[xUnit v3 Extensibility] --> dotnet
   structurizr[Structurizr DSL]
   aspirehosting[Aspire.Hosting] --> dotnet
   aspiredb[Aspire database integrations] --> aspirehosting
+  aspiremonitoring[Aspire Azure monitoring integrations] --> aspirehosting
   xunit[xUnit v3] --> mtp[Microsoft Testing Platform]
   coverlet[coverlet.MTP] --> mtp
   mtp --> dotnet
