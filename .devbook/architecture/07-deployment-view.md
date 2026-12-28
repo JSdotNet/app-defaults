@@ -16,11 +16,12 @@ Nothing here runs as a service. Each deliverable ships to where its consumer fet
 | Aspire config source and template | The repository at `main`, read by the Aspire CLI | the merge itself |
 | Agent plugin | The repository's marketplace, installed by each host | the merge itself |
 
-`pr-check.yml` builds and tests every pull request with locked restore; `template-check.yml`
-scaffolds the template, then builds and tests the copy, when the template changes and daily,
-because a new advisory can break it without a commit; `auto-merge.yml`
-merges a green, non-draft pull request and, after a `GITHUB_TOKEN` merge, dispatches
-`publish-nuget.yml` itself. `GitVersion.yml` versions the packages.
+- `pr-check.yml` builds and tests every pull request with locked restore.
+- `template-check.yml` scaffolds the template, then builds and tests the copy. It runs when the
+  template changes, and daily because a new advisory can break it without a commit.
+- `auto-merge.yml` merges a green, non-draft pull request. After a `GITHUB_TOKEN` merge it
+  dispatches `publish-nuget.yml` itself.
+- `GitVersion.yml` versions the packages.
 
 `publish-nuget.yml` pushes with trusted publishing: no stored key, but a short-lived one from the
 policy the nuget.org account `JSdotNet` holds for that workflow. The policy decides which ids the

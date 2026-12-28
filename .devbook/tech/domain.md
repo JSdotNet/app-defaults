@@ -19,8 +19,8 @@ depends-on: [".devbook/tech/shared.md#c"]
 `Microsoft.CodeAnalysis.CSharp`: the compiler API the analyzers and the `RuleCatalog` generator build on.
 
 - **Used for** — the `JSRES` and `JSDOM` analyzers and the generator, and the compilations their tests run.
-- **Why** — an analyzer built on a newer Roslyn than the compiler that loads it fails to load, so it
-  stays at or below the version of the SDK `global.json` pins.
+- **Why** — an analyzer built on a newer Roslyn than the compiler that loads it fails to load. The
+  package stays at or below the version of the SDK `global.json` pins.
 
 ## Microsoft.Extensions.Validation
 
