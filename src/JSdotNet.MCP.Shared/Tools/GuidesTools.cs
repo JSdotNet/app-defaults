@@ -8,7 +8,7 @@ using ModelContextProtocol.Server;
 namespace JSdotNet.MCP.Shared.Tools;
 
 [McpServerToolType]
-public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, ILogger<GuidesTools> logger)
+public sealed partial class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, TimeProvider timeProvider, ILogger<GuidesTools> logger)
 {
     [McpServerTool(Name = "list_guides"), Description("Retrieves the complete catalog of all available documentation, including ADRs, designs, structures, AI setup, config, and technology ratings. Returns id, title, category, description, relative path, and tags for each document. Use this to get a full overview of available guidance before deciding which documents to read in detail.")]
     public async Task<string> ListGuidesAsync(CancellationToken ct)
@@ -27,7 +27,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex) when (Capture(ex, out errorMessage))
         {
-            logger.LogError(ex, "Error in list_guides");
+            LogListGuidesFailed(ex);
             throw;
         }
         finally
@@ -54,7 +54,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex) when (Capture(ex, out errorMessage))
         {
-            logger.LogError(ex, "Error in list_guides_by_type for category {Category}", category);
+            LogListGuidesByTypeFailed(ex, category);
             throw;
         }
         finally
@@ -80,7 +80,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex) when (Capture(ex, out errorMessage))
         {
-            logger.LogError(ex, "Error in search_guides for query {Query}", query);
+            LogSearchGuidesFailed(ex, query);
             throw;
         }
         finally
@@ -106,7 +106,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex) when (Capture(ex, out errorMessage))
         {
-            logger.LogError(ex, "Error in search_guides_by_tag for tag {Tag}", tag);
+            LogSearchGuidesByTagFailed(ex, tag);
             throw;
         }
         finally
@@ -128,7 +128,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex) when (Capture(ex, out errorMessage))
         {
-            logger.LogError(ex, "Error in get_guide for id {Id}", id);
+            LogGetGuideFailed(ex, id);
             throw;
         }
         finally
@@ -148,7 +148,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         try
         {
             await usageLog.RecordAsync(new UsageLogEntry(
-                DateTimeOffset.UtcNow,
+                timeProvider.GetUtcNow(),
                 toolName,
                 parameters,
                 resultDocumentIds,
@@ -158,7 +158,7 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to write usage log entry for {ToolName}", toolName);
+            LogUsageRecordFailed(ex, toolName);
         }
     }
 
@@ -168,4 +168,22 @@ public sealed class GuidesTools(IDocumentCatalog catalog, IUsageLog usageLog, IL
         message = ex.Message;
         return false;
     }
+
+    [LoggerMessage(LogLevel.Error, "Error in list_guides")]
+    private partial void LogListGuidesFailed(Exception exception);
+
+    [LoggerMessage(LogLevel.Error, "Error in list_guides_by_type for category {Category}")]
+    private partial void LogListGuidesByTypeFailed(Exception exception, string category);
+
+    [LoggerMessage(LogLevel.Error, "Error in search_guides for query {Query}")]
+    private partial void LogSearchGuidesFailed(Exception exception, string query);
+
+    [LoggerMessage(LogLevel.Error, "Error in search_guides_by_tag for tag {Tag}")]
+    private partial void LogSearchGuidesByTagFailed(Exception exception, string tag);
+
+    [LoggerMessage(LogLevel.Error, "Error in get_guide for id {Id}")]
+    private partial void LogGetGuideFailed(Exception exception, string id);
+
+    [LoggerMessage(LogLevel.Error, "Failed to write usage log entry for {ToolName}")]
+    private partial void LogUsageRecordFailed(Exception exception, string toolName);
 }

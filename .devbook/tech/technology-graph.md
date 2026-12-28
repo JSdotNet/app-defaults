@@ -41,7 +41,7 @@ graph LR
   aspiredb[Aspire database integrations] --> aspirehosting
   aspiremonitoring[Aspire Azure monitoring integrations] --> aspirehosting
   xunit[xUnit v3] --> mtp[Microsoft Testing Platform]
-  coverlet[coverlet.MTP] --> mtp
+  coverage[Microsoft.Testing.Extensions.CodeCoverage] --> mtp
   mtp --> dotnet
   actions[GitHub Actions]
   gitversion[GitVersion]

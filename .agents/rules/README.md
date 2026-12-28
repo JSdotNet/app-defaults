@@ -20,7 +20,7 @@ joined with commas, and its `description` is copied from the rule. Check that `a
 | Topic | Paths | Covers |
 |---|---|---|
 | [defaults](defaults.md) | `defaults/arc42/**`, `defaults/ai/**`, `defaults/tech/**`, `defaults/index.json` | Doc taxonomy, front matter, `defaults/index.json` |
-| [mcp-server](mcp-server.md) | `src/**`, `tests/**` | Server invariants and the coverage floor |
+| [mcp-server](mcp-server.md) | `src/**`, `tests/**` | Server invariants and coverage |
 | `devbook-*` | `.devbook/**` | This repository's own devbook; copied in and kept by `devbook:update`, never edited here |
 
 Rules that apply to the whole repository stay in [`AGENTS.md`](../../AGENTS.md), which points

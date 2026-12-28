@@ -53,7 +53,7 @@ Rules for one kind of file live in [.agents/rules/](.agents/rules/README.md), wr
 under `.claude/rules/` and `.github/instructions/`:
 
 - `defaults/` taxonomy, front matter and `defaults/index.json`: [defaults.md](.agents/rules/defaults.md).
-- `src/` and `tests/` server invariants and coverage floor: [mcp-server.md](.agents/rules/mcp-server.md).
+- `src/` and `tests/` server invariants and coverage: [mcp-server.md](.agents/rules/mcp-server.md).
 - `.devbook/` chapters: the `devbook-*.md` rules, per the Devbook folders section below.
 
 ## Contribution workflow

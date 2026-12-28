@@ -4,6 +4,7 @@ using JSdotNet.MCP.Shared.Resources;
 using JSdotNet.MCP.Shared.Skills;
 using JSdotNet.MCP.Shared.Tools;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using ModelContextProtocol.Protocol;
 
 namespace JSdotNet.MCP.Shared.Hosting;
@@ -27,6 +28,8 @@ public static class DefaultsServer
     /// <summary>Adds the tools, prompts, resources and list cache hints.</summary>
     public static IMcpServerBuilder WithDefaults(this IMcpServerBuilder builder)
     {
+        builder.Services.TryAddSingleton(TimeProvider.System);
+
         var assembly = typeof(GuidesTools).Assembly;
         return builder
             .WithToolsFromAssembly(assembly)
