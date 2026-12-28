@@ -92,9 +92,15 @@ own ADR (ADR 0005).
   [Handler Pipeline](../defaults/arc42/building-blocks/handler-pipeline.md) block. The sample uses no
   `AddEventHandlers` and no outbox, because it raises no event. The architecture tests check
   that every handler is wrapped in it, in order.
+- **Security** — `ApiSecurity.cs` closes every endpoint to a caller without a valid token and limits
+  each user to 100 requests a minute; only `/health` and `/alive` are anonymous, on a limit of their
+  own (ADR 0011). The OpenAPI document needs a token too. The app chooses its identity provider and
+  sets `Authentication:Schemes:Bearer:Authority` and `ValidAudiences`; until then every token is
+  refused. For a local token without a provider, run `dotnet user-jwts create` in the Api project.
 - **Left to the app.** The defaults ask for these and the template has none yet: the `MigrationRunner`
   with a first migration (ADR 0005), so a scaffolded app has no schema until one is added; Scalar
   (ADR 0009); Azure Container Apps (07 Deployment View); alert rules (ADR 0012); change notices (ADR 0008); an
+  identity provider, and named policies and audit records on its writes (ADR 0011); an
   E2E project (ADR 0014); and the workflows of the
   [pipeline](../defaults/arc42/building-blocks/ci-cd-pipeline.md).
 - **Lock files are not shipped.** The template excludes `packages.lock.json`; the app's first

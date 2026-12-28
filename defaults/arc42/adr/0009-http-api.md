@@ -1,6 +1,6 @@
 ---
 title: "ADR 0009: HTTP API"
-date: 2026-12-23
+date: 2026-12-28
 status: Accepted
 tags: [minimal-api, openapi, scalar, validation, problem-details, http, errors, contracts, typed-client, client-generation, kiota, adr, api, endpoints]
 ---
@@ -94,6 +94,7 @@ each in its use case's file.
 
 ```text
 Company.Product.Orders.Api/
+├── ApiSecurity.cs            # token validation, the fallback and named policies, the rate limits (ADR 0011)
 ├── OrdersRoutes.cs           # MapOrdersRoutes(): the /orders group: tags, auth, rate limits, DisableValidation()
 ├── Program.cs
 └── appsettings.json
@@ -139,6 +140,7 @@ builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<OrdersDbContext>("orders-db");
 builder.Services.AddOrdersModule();
 builder.Services.AddProblemDetails();
+builder.Services.AddApiSecurity();                       // ApiSecurity.cs, ADR 0011
 builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = type =>
     type.Type.DeclaringType is { } useCase
         ? useCase.Name + type.Type.Name                      // SubmitOrderCommand
@@ -146,6 +148,8 @@ builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = type =>
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.UseStatusCodePages();                                // a bare 401, 403 or 429 becomes Problem Details
+app.UseApiSecurity();
 app.MapDefaultEndpoints();
 app.MapOrdersRoutes();
 app.MapOpenApi();
@@ -162,7 +166,7 @@ The schema id is set because OpenAPI names a schema after its type alone. Withou
   ([ADR 0007](0007-application-layer.md)).
 - Authorization, rate limiting, tags and `DisableValidation()` are set on the route group; the fallback policy
   requires an authenticated user ([ADR 0011](0011-security.md)).
-- `Program.cs` composes the module and ServiceDefaults, and registers the module's `DbContext`,
+- `Program.cs` composes the module, ServiceDefaults and the Api's security, and registers the module's `DbContext`,
   nothing more. A module with a separate
   [data project](0005-persistence.md#when-storage-is-a-project-of-its-own) adds that,
   and a host whose module sends another module's commands adds that module.
