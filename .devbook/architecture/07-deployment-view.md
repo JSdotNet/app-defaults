@@ -1,7 +1,7 @@
 # 07. Deployment View
 
 ```meta
-related: [".devbook/arc42/05-building-block-view.md"]
+related: [".devbook/architecture/05-building-block-view.md"]
 ```
 
 Nothing here runs as a service. Each deliverable ships to where its consumer fetches it:

@@ -5,8 +5,7 @@ rating: adopted
 ```
 
 The packages behind the `JSdotNet.Results`, `JSdotNet.Domain`, `JSdotNet.Validation`,
-`JSdotNet.Handlers` and `JSdotNet.UnitOfWork` libraries. The one package of `JSdotNet.UnitOfWork`,
-`Microsoft.EntityFrameworkCore.Relational`, has no chapter here yet.
+`JSdotNet.Handlers` and `JSdotNet.UnitOfWork` libraries.
 
 ## Roslyn Compiler
 
@@ -51,6 +50,21 @@ depends-on: [".devbook/tech/shared.md#net-11"]
 
 - **Used for** — `JSdotNet.Validation.Blazor`, which shows a rule's error at its field.
 - **Why** — the defaults' UI framework for components, [ADR 0010](../../defaults/arc42/adr/0010-frontend.md).
+
+## Entity Framework Core
+
+```meta
+rating: candidate
+type: library
+version: "11.0.0"
+depends-on: [".devbook/tech/shared.md#net-11"]
+```
+
+`Microsoft.EntityFrameworkCore.Relational`, with `Microsoft.EntityFrameworkCore.Sqlite` in the tests.
+
+- **Used for** — `JSdotNet.UnitOfWork`: the transaction modules in one database share, and the read-only
+  `DbContext` a query reads through.
+- **Why** — the defaults' data access, [ADR 0005](../../defaults/arc42/adr/0005-persistence.md).
 
 ## xUnit v3 Extensibility
 

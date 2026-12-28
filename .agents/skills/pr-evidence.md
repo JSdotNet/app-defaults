@@ -47,7 +47,8 @@ Also: <every other item, one link each>
 
 - Tiers per `pr-body`: `S` a screenshot, `A` a test run, `B` a build or check.
 - Images: `screenshot` items and a `journey`'s shots, at most six — every `failed` one first,
-  then the `after` frame of each touched claim. Video, log, and the rest are links.
+  then the `after` frame of each touched claim, then each `after` frame with no claim, captioned
+  with the criterion its file is named after. Video, log, and the rest are links.
 - A red run never recorded, a marked row with no result, a claim with no frame: write the
   line with `missing` and the reason.
 

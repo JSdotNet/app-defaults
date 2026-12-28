@@ -1,7 +1,7 @@
 # 01. Introduction and Goals
 
 ```meta
-related: [".devbook/arc42/03-context-and-scope.md"]
+related: [".devbook/architecture/03-context-and-scope.md"]
 ```
 
 This repository holds the one golden setup every new JSdotNet .NET application starts from, and

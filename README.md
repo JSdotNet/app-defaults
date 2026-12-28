@@ -69,7 +69,7 @@ The source follows `main`; set `ASPIRE_INIT_SOURCE_REF` to a reviewed commit id 
 [aspire/README.md](aspire/README.md) says what accepting the source changes and how to opt out.
 
 **From a devbook project.** A decision the organization already records is linked, not
-copied. In the project's `.devbook/arc42/09-architecture-decisions.md`, link these ADRs and
+copied. In the project's `.devbook/architecture/09-architecture-decisions.md`, link these ADRs and
 record only the app's own decisions — its database, broker, identity provider and frontend
 framework — as its own ADRs:
 
