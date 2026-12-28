@@ -2,7 +2,7 @@
   "id": "app-defaults",
   "components": {
     "devbook": {
-      "pluginVersion": "1.51.0",
+      "pluginVersion": "1.52.0",
       "contractVersion": 52,
       "adopted": [
         "architecture",
@@ -20,8 +20,8 @@
       },
       "materialized": {
         ".agents/rules/devbook-ai.md": {
-          "from": "1.51.0",
-          "hash": "sha256:64146d94a96fa7b56c548a86f5c66451e6b2950b3896ec7334b007b488fb0082",
+          "from": "1.52.0",
+          "hash": "sha256:5cd39e2f40c80febd2b52e78f509d0c446bb8771a461c40849ab8ab65e77ce29",
           "managed": true
         },
         ".agents/rules/devbook-architecture.md": {
@@ -130,8 +130,8 @@
           "managed": true
         },
         ".devbook/_tools/devbook-meta": {
-          "from": "1.51.0",
-          "hash": "sha256:bfb44d5b54cd1a42f1eea5882747dd9dedb1f3a86b815744fe4a95e14d303871",
+          "from": "1.52.0",
+          "hash": "sha256:59249623b250837ef6c56cb665707ca3d268fd452ac6ec5f827e2604532dd2df",
           "managed": true
         },
         ".devbook/_tools/devbook-tech": {
@@ -392,7 +392,7 @@
       ]
     },
     "delivery": {
-      "pluginVersion": "1.51.0"
+      "pluginVersion": "1.52.0"
     },
     "schedule": {
       "enabled": [
