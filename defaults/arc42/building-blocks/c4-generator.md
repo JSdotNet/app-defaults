@@ -73,7 +73,7 @@ only hand-written input of the generated container level ([ADR 0019](../adr/0019
 
 | Direction | What | Through |
 |---|---|---|
-| Uses it | The app's `.devbook/arc42/workspace.dsl` | `!include` of the generated files |
+| Uses it | The app's `.devbook/architecture/workspace.dsl` | `!include` of the generated files |
 | Uses it | CI | `--check` on the components and code levels |
 | It needs | The AppHost ([ADR 0003](../adr/0003-aspire-configuration-and-infrastructure.md#apphost)) | An isolated run, for the container level |
 | It needs | [Domain Rules](domain-rules.md) | The domain markers, for the code level |

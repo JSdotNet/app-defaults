@@ -29,7 +29,24 @@ version: "17.0.0"
 depends-on: [".devbook/tech/aspire.md#aspirehosting"]
 ```
 
-`Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.SqlServer`.
+`Aspire.Hosting.Azure.PostgreSQL` and `Aspire.Hosting.Azure.Sql`.
 
-- **Used for** — the database resources with a persistent data volume.
-- **Why** — the two providers the defaults' template offers, [ADR 0005](../../defaults/arc42/adr/0005-persistence.md).
+- **Used for** — the database resources: an Azure server when deployed, a persistent container with a
+  data volume under `aspire run`.
+- **Why** — the two database providers the defaults support, [ADR 0005](../../defaults/arc42/adr/0005-persistence.md).
+
+## Aspire Azure Monitoring Integrations
+
+```meta
+rating: candidate
+type: library
+version: "17.0.0"
+depends-on: [".devbook/tech/aspire.md#aspirehosting"]
+```
+
+`Aspire.Hosting.Azure`, `Aspire.Hosting.Azure.ApplicationInsights` and
+`Aspire.Hosting.Azure.OperationalInsights`.
+
+- **Used for** — `AddMonitoring`: a Log Analytics workspace, Application Insights on it, and the alert
+  rules in `alerts.bicep`.
+- **Why** — the defaults' deployed telemetry backend, [ADR 0012](../../defaults/arc42/adr/0012-observability.md).
