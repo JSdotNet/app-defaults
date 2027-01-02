@@ -17,9 +17,9 @@
       },
       "JSdotNet.Results": {
         "type": "Direct",
-        "requested": "[1.0.29, )",
-        "resolved": "1.0.29",
-        "contentHash": "xEGff/8ji2gB0DAUAiQ1aSZdHgBCOBvIZ/VnQQv83H771lU7d7nlCcDlRxLERESeOW0p6tVT+iy6MoXjn9R99A=="
+        "requested": "[1.0.37, )",
+        "resolved": "1.0.37",
+        "contentHash": "OSWaXx5Vnt5LdjPO584/BJzrCeHEnDtvcZuC4wPgheMksXd32dqdB2cXEMb0gy8VF/JDiDmAHCXttsVAT8p9Dw=="
       },
       "Microsoft.Extensions.Http.Resilience": {
         "type": "Direct",
